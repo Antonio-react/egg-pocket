@@ -62,7 +62,7 @@ Juego de mascota virtual para móvil (PWA): se elige 1 de 3 criaturas iniciales 
 3. Nombre definitivo del juego (temporal: EggPocket, repositorio `egg-pocket`).
 4. Las 3 criaturas iniciales (hay nombres provisionales).
 5. Los 5 minijuegos.
-6. Método de merge (squash, merge o rebase). Auto-merge: el amigo lo activaría.
+6. Auto-merge: de momento a mano, para aprender. Más adelante, decidir si se activa.
 7. Elegir el icono entre los bocetos.
 
 ## Cómo trabajamos
