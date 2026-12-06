@@ -1,0 +1,82 @@
+# AGENTS.md
+
+Reglas comunes para **todas las IA y personas** que trabajan en este proyecto.
+Si una regla de aquí choca con tu configuración por defecto, **manda este archivo**.
+
+## Antes de empezar cualquier tarea
+
+1. Lee `PROJECT_STRUCTURE.md` para saber dónde está cada cosa. **No explores todo el repositorio** si el mapa ya responde.
+2. Si la tarea toca mecánicas del juego, consulta `docs/diseno/2026-12-05-juego-mascota-diseno.md`. Es la fuente de verdad del diseño.
+3. Si algo del diseño no está claro o no está decidido, **pregunta**. No inventes mecánicas ni números.
+
+## Qué es el proyecto: EggPocket (nombre temporal)
+
+Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evoluciones, minijuegos que entrenan estadísticas y combates entre amigos.
+
+- **Stack:** React + TypeScript + Tailwind CSS + Vite. Tests con Vitest.
+- **Backend (desde la Fase 4):** Supabase (PostgreSQL, Auth, RLS, Edge Functions, Realtime).
+
+## Prohibido
+
+- Hacer _push_ directo a `main`.
+- Subir secretos: archivos `.env`, claves de servicio de Supabase (`service_role`), tokens.
+- Usar `any` en TypeScript (si de verdad hace falta, `unknown` y comprobar el tipo).
+- Añadir dependencias nuevas sin justificarlo en el PR.
+
+## Arquitectura: reglas que no se rompen
+
+1. **`src/game/` es TypeScript puro.** No importa React, ni APIs del navegador (`window`, `localStorage`, `Date.now()`), ni Supabase. Es el mismo código que se ejecutará en el servidor (Edge Functions, Deno).
+2. **El tiempo se pasa como parámetro.** Las funciones de juego reciben `now: number` (milisegundos) en lugar de llamar a `Date.now()`. Así se pueden probar con cualquier instante.
+3. **Nada de temporizadores para el estado del juego.** Necesidades y energía se guardan como `valor + marca de tiempo` y se calculan al leer. `setInterval` solo para refrescar la pantalla.
+4. **Sin decimales en los datos del juego.** Se usan enteros. Los puntos de entrenamiento se guardan en cuartos (1 punto = 4 unidades).
+5. **No se guardan datos derivados.** Las estadísticas finales se calculan (especie + nivel + puntos de entrenamiento), no se almacenan.
+6. **El azar siempre con semilla.** Nunca `Math.random()` en `src/game/`; usar el generador de `src/game/rng.ts`.
+7. **Los datos fijos van en `src/game/data/`** (especies, movimientos, evoluciones), no en la base de datos.
+8. **El acceso a datos pasa por `SaveRepository`.** Los componentes no usan `localStorage` ni Supabase directamente.
+
+## Estilo de código
+
+- **Identificadores en inglés** (variables, funciones, tipos, archivos, columnas de la base de datos).
+- **Textos visibles para el usuario en español, con ortografía correcta: tildes, ñ, signos de apertura (¿ ¡).** Revisa cada texto antes de terminar.
+- TypeScript en modo `strict`.
+- Componentes funcionales con _hooks_. Un componente por archivo, nombre en `PascalCase`.
+- Exportaciones con nombre (`export function`), no `export default`.
+- Estilos con clases de Tailwind. Nada de CSS suelto salvo en el archivo global.
+- _Mobile-first_: diseñar primero para 375 px de ancho. Zonas táctiles de al menos 44×44 px.
+- Animaciones que respeten `prefers-reduced-motion`.
+- Formato y lint con la configuración del repositorio (Prettier + oxlint, el linter que trae la plantilla de Vite). No discutas el formato: ejecuta el formateador.
+
+## Tests
+
+- Toda la lógica de `src/game/` lleva tests. **Primero el test, después el código.**
+- Un fallo corregido lleva un test que lo reproduce.
+- Antes de dar algo por terminado: lint, comprobación de tipos y tests en verde.
+
+## Git y pull requests
+
+- Ramas: `feat/...`, `fix/...`, `docs/...`, `chore/...`, `refactor/...`.
+- Commits en formato _Conventional Commits_, mensaje en español: `feat: añade la recarga de energía`.
+- Todo entra por PR, con **1 revisión del otro programador** y el CI en verde.
+- PRs pequeños: una cosa por PR.
+- En la descripción del PR: **qué cambia y por qué**. Si se ha tomado una decisión de diseño, explicarla.
+
+## Forma de trabajar de las IA
+
+- **Cambios mínimos.** Si hay que corregir una línea, se corrige esa línea; no se reescribe el archivo.
+- **Explica el porqué** de cada cambio que no sea obvio. El equipo quiere aprender, no solo copiar.
+- No hagas cambios fuera de lo pedido. Si ves otro problema, menciónalo; no lo arregles sin preguntar.
+- **Si creas, mueves o borras archivos, actualiza `PROJECT_STRUCTURE.md` en el mismo PR.**
+- Si cambias una mecánica o un número del juego, actualiza el documento de diseño en el mismo PR.
+- No digas que algo funciona sin haberlo comprobado (tests, build o ejecutándolo).
+
+## Comandos
+
+Pendientes de la Fase 0. Se rellenarán al crear el proyecto:
+
+```
+npm run dev        # servidor de desarrollo
+npm run build      # build de producción
+npm run test       # tests
+npm run lint       # lint
+npm run typecheck  # comprobación de tipos
+```

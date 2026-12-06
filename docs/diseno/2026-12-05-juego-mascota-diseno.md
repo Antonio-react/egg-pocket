@@ -1,0 +1,410 @@
+# Documento de diseño — EggPocket (nombre temporal)
+
+> Estado: **borrador para revisión**. Nada se construye hasta su aprobación.
+> Lo marcado como **[Propuesta]** lo ha decidido Claude y se puede cambiar.
+
+---
+
+## 1. Qué es y por qué
+
+Juego de mascota virtual para el móvil, con criaturas, que mezcla los cuidados de una mascota virtual con la progresión de un juego de rol: niveles, evoluciones, movimientos y combates.
+
+**Para quién:** el autor y su grupo de amigos. Secundariamente, pieza de portafolio.
+
+**Equipo:** dos programadores (el autor y un amigo). Los dos escriben código y prueban.
+
+**Éxito:**
+
+- Los amigos lo abren a diario para cuidar a su criatura.
+- Los combates entre amigos están igualados porque todos progresan a un ritmo parecido.
+- El código está limpio y probado, y se puede enseñar en un portafolio.
+
+## 2. Objetivos, no objetivos y anti-objetivos
+
+**Objetivos**
+
+- Elegir 1 de 3 criaturas iniciales (planta, fuego, agua) y cuidar su huevo hasta que eclosione.
+- Cuidar a la criatura: comer, limpiar, jugar.
+- Entrenar con minijuegos y combates para subir de nivel, aprender movimientos y evolucionar.
+- Combatir contra amigos: primero de forma asíncrona, después en tiempo real.
+
+**No objetivos (por ahora)**
+
+- Colección de varias criaturas: **una criatura por persona**.
+- Publicar en Google Play o App Store: se distribuye como PWA mediante una URL.
+- Combates en tiempo real y notificaciones push antes de la Fase 5.
+
+**Anti-objetivos (aunque funcione, sería un fracaso)**
+
+- Que la criatura muera o se pierda el progreso por descuidarla.
+- Que quien más horas juega se dispare de nivel y desequilibre los combates.
+- Que un jugador pueda hacer trampas modificando datos desde el navegador (a partir de la Fase 4).
+
+## 3. Restricciones
+
+- **Stack:** React + TypeScript + Tailwind CSS, con Vite.
+- **Plataforma:** PWA para móvil, diseñada primero para pantallas pequeñas (_mobile-first_).
+- **Backend (Fase 4+):** Supabase (PostgreSQL, Auth, Row Level Security, Edge Functions, Realtime).
+- **Coste:** plan gratuito. Ojo: los proyectos gratuitos de Supabase se pausan si no tienen actividad durante unos días; revisar las condiciones actuales.
+- **Arte:** ninguno de los dos dibuja, así que las criaturas se hacen en SVG con código.
+- **iPhone:** las notificaciones web solo funcionan con la PWA instalada en la pantalla de inicio.
+
+## 4. Enfoques considerados
+
+| Enfoque                                             | Ventajas                                                                                     | Inconvenientes                                                                  |
+| --------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| **A. Primero en local y luego Supabase** ✅ elegido | Juego jugable enseguida; aprendizaje por partes; lógica en funciones puras fáciles de probar | Las partidas locales de prueba no pasan a la nube                               |
+| B. Supabase desde el primer día                     | Sin migración; multijugador antes                                                            | Mucha configuración antes de ver nada; aprender React, juego y backend a la vez |
+
+**Por qué la A:** el mayor riesgo del proyecto es que no sea divertido, no la base de datos. La lógica se escribe una vez como TypeScript puro y luego se reutiliza en el servidor.
+
+## 5. Mecánicas del juego
+
+### 5.1 Criaturas iniciales [Propuesta]
+
+Nombres y conceptos provisionales, pendientes de decidir.
+
+| Tipo   | Nombre provisional | Concepto                                                     |
+| ------ | ------------------ | ------------------------------------------------------------ |
+| Planta | Brotín             | Semilla redonda con patitas y un brote en la cabeza          |
+| Fuego  | Ascuín             | Trocito de carbón redondo con brillo de brasa en el interior |
+| Agua   | Gotín              | Gota gelatinosa y translúcida que rebota                     |
+
+- Cada una tiene **3 fases**: bebé, juvenil y adulta.
+- **Triángulo de tipos:** planta > agua > fuego > planta.
+  - Daño a un tipo débil ×1,5.
+  - Daño a un tipo resistente ×0,67.
+
+### 5.2 Huevo [Propuesta]
+
+- Al elegir una criatura se recibe su huevo.
+- Eclosiona **1 hora** después.
+- La acción **"Dar calor"** adelanta 5 minutos. Se puede usar una vez cada 10 minutos.
+- Nada malo le pasa al huevo si no se le hace caso.
+
+### 5.3 Necesidades (tiempo real)
+
+Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté cerrada**.
+
+| Necesidad | Baja por hora [Propuesta] | Se recupera con                                                            |
+| --------- | ------------------------- | -------------------------------------------------------------------------- |
+| Saciedad  | 6                         | **Comer:** +30                                                             |
+| Higiene   | 4                         | **Limpiar:** vuelve a 100                                                  |
+| Felicidad | 5                         | **Mimar:** +10, gratis, una vez cada 30 min · **Minijuegos:** +15 cada uno |
+
+> **Por qué existe "Mimar":** si la felicidad solo subiera con minijuegos (que gastan energía), con unos 8 puntos de energía al día no se compensaría lo que baja (120 al día). La criatura acabaría triste aunque se la cuidara bien.
+
+**Técnica:** no se usan temporizadores. Se guardan los valores y la marca de tiempo `needsUpdatedAt`. Al leer, se calcula lo que han bajado desde entonces:
+
+```
+valorActual = max(0, valorGuardado − ritmoPorHora × horasTranscurridas)
+```
+
+**Si se descuida (opción B elegida):** nunca muere. Por debajo de 25 en alguna necesidad se pone triste o sucia (cambia su expresión) y **no gana experiencia**.
+
+### 5.4 Energía y descanso
+
+- Máximo **5 puntos de energía** [Propuesta].
+- Cada minijuego o combate iniciado **gasta 1**.
+- Se recupera **1 punto cada 3 horas** [Propuesta]: de 0 a 5 en 15 horas.
+- **Sin energía**, la criatura está cansada y descansa (estado visual de dormir).
+- Usa la **misma técnica que las necesidades**: valor + `energyUpdatedAt`. No depende de la medianoche ni de la zona horaria.
+- En los combates asíncronos **solo gasta energía quien ataca**. Que te reten no te cuesta nada.
+
+### 5.5 Experiencia, niveles y evolución
+
+- **Fuentes de experiencia [Propuesta]:**
+  - Minijuego: de 20 a 40 según la puntuación.
+  - Combate ganado: 50.
+  - Combate perdido: 15.
+- **Los cuidados no dan experiencia**, pero la multiplican:
+
+| Estado                     | Multiplicador |
+| -------------------------- | ------------- |
+| Alguna necesidad < 25      | ×0            |
+| Normal                     | ×1            |
+| Todas las necesidades > 70 | ×1,5          |
+
+- **Niveles:** del 1 al 50. Curva: `xpToNextLevel(n) = round(20 × n^1,5)` [Propuesta, se ajustará probando].
+- **Evolución:** a juvenil en el nivel 15 y a adulta en el nivel 30 [Propuesta].
+- **Estadísticas:** PS, fuerza (ataque), defensa y velocidad. Crecen con el nivel según una base por especie, más los puntos de entrenamiento de los minijuegos (ver 5.7 y 5.8).
+
+### 5.6 Movimientos
+
+- Cada especie tiene una **lista de movimientos por nivel**.
+- Un máximo de **4 movimientos**. Al aprender un quinto, el jugador elige cuál olvidar o rechaza el nuevo.
+- Cada movimiento tiene: tipo, potencia, precisión y, opcionalmente, un efecto sencillo (subir o bajar una estadística).
+
+### 5.7 Minijuegos y entrenamiento de estadísticas
+
+**Cada minijuego entrena una estadística concreta.** Así cada jugador configura a su criatura como quiere: dos criaturas de la misma especie pueden acabar muy distintas (una rápida y frágil, otra lenta y resistente).
+
+- Habrá **un minijuego por estadística**: PS, fuerza (ataque), defensa y velocidad.
+- **Los minijuegos concretos están pendientes de diseñar.** Cada partida debería durar menos de un minuto.
+- Cada partida da:
+  - **Experiencia** (de 20 a 40 según la puntuación).
+  - **Puntos de entrenamiento** en su estadística (de 1 a 3 según la puntuación) [Propuesta].
+- Además habrá **un minijuego general** que sube todas las estadísticas un poco, pero es **menos eficiente** [Propuesta]:
+
+  | Minijuego  | Puntos por partida             | Total máximo |
+  | ---------- | ------------------------------ | ------------ |
+  | Específico | 1 a 3 en una estadística       | 3            |
+  | General    | 0,25 a 0,5 en cada estadística | 2            |
+
+  Especializarse es lo más rápido para destacar; el general es cómodo y equilibrado, pero más lento.
+
+- El multiplicador de bienestar (×0 / ×1 / ×1,5) se aplica también a los puntos de entrenamiento.
+- **Sin decimales:** internamente los puntos se guardan como **enteros en cuartos** (1 punto = 4 unidades), igual que los precios se guardan en céntimos. Así se evitan errores de coma flotante (`0.1 + 0.2 !== 0.3`). Se dividen entre 4 solo al mostrarlos.
+- Los puntos de entrenamiento se **suman** a las estadísticas base de la especie y a su crecimiento por nivel.
+
+### 5.8 Límites del entrenamiento (tope blando)
+
+| Regla                           | Valor [Propuesta]                              | Objetivo                                                                                  |
+| ------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Hasta 100 puntos en total       | Coste normal                                   | Que el progreso se note                                                                   |
+| A partir de 100 puntos en total | Cada punto cuesta cada vez más (×2, ×3, ×4...) | Que siempre haya algo por lo que esforzarse, pero cada vez más despacio                   |
+| Máximo por estadística          | 50                                             | Que nunca se puedan tener las 4 al máximo, para mantener la personalidad de cada criatura |
+
+**Por qué un tope blando y no uno duro:** con un tope duro, al llegar a 100 el entrenamiento deja de tener sentido. Sin el máximo por estadística, con tiempo suficiente todas las criaturas acabarían iguales y un amigo que empezara más tarde no podría alcanzar a los demás.
+
+### 5.9 Combate
+
+- **Por turnos.** Cada criatura elige un movimiento y actúa primero la más rápida.
+- **Motor determinista:** una función pura `resolveTurn(state, actions, rng) → newState`.
+  - El azar (precisión, críticos) sale de un **generador aleatorio con semilla**.
+  - Con la misma semilla y las mismas acciones el resultado es siempre idéntico, así que el servidor puede repetir un combate y validarlo.
+- **Máximo de 30 turnos.** Si se llega al límite, gana quien tenga más porcentaje de PS.
+- **Modos:**
+  1. Contra la máquina (Fase 3): un rival de nivel parecido.
+  2. **Asíncrono contra un amigo (Fase 4):** luchas contra una copia de su criatura, controlada por la máquina.
+  3. En tiempo real (Fase 5): las acciones del rival llegan por Supabase Realtime.
+
+Los tres modos usan **el mismo motor**. Solo cambia de dónde llegan las acciones del rival.
+
+## 6. Arquitectura
+
+### 6.1 Estructura de carpetas [Propuesta]
+
+```
+src/
+  game/          ← TypeScript puro: SIN React, SIN navegador, SIN Supabase
+    data/        ← especies, movimientos, evoluciones (datos fijos)
+    needs.ts     ← necesidades y su desgaste
+    energy.ts
+    xp.ts        ← experiencia, niveles, multiplicador
+    battle/      ← motor de combate
+    rng.ts       ← generador aleatorio con semilla
+  storage/
+    SaveRepository.ts      ← interfaz: cargar / guardar
+    localRepository.ts     ← implementación con localStorage (Fases 1–3)
+    supabaseRepository.ts  ← implementación con Supabase (Fase 4)
+  ui/
+    creatures/   ← componentes SVG de las criaturas
+    screens/     ← elegir inicial, huevo, casa, minijuegos, combate
+    components/
+  hooks/
+```
+
+**Regla clave:** `src/game/` no importa nada de React ni del navegador. Así:
+
+- se prueba con tests sin interfaz;
+- en la Fase 4 el mismo código se ejecuta en las Edge Functions de Supabase (Deno).
+
+### 6.2 Datos fijos en código, no en la base de datos
+
+Las especies, los movimientos y las evoluciones van en `src/game/data/`:
+
+- solo cambian al publicar una versión nueva;
+- se versionan con Git;
+- no gastan consultas.
+
+### 6.3 Criaturas en SVG
+
+Cada criatura es un componente de React:
+
+```tsx
+<Creature species="brotin" stage={1} mood="sad" />
+```
+
+Las partes (ojos, boca, adornos) cambian según el ánimo: contenta, normal, triste, sucia o dormida. Las animaciones (respirar, rebotar) se hacen con CSS y respetan `prefers-reduced-motion`.
+
+## 7. Base de datos (Fase 4)
+
+### 7.1 Tablas
+
+| Tabla       | Campos principales                                                                                                                                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`  | `id` (= usuario de Auth), `username`                                                                                                                                                                                                            |
+| `creatures` | `id`, `owner_id` (único: una por persona), `species_id`, `nickname`, `stage`, `level`, `xp`, `satiety`, `hygiene`, `happiness`, `needs_updated_at`, `energy`, `energy_updated_at`, `hatch_at`, `training_points` (JSON: puntos por estadística) |
+
+> Las estadísticas finales **no se guardan**: se calculan con especie + nivel + `training_points`. Guardar un dato que se puede calcular es duplicarlo, y los duplicados acaban desincronizándose.
+> | `creature_moves` | `creature_id`, `move_id`, `slot` (1–4) |
+> | `friendships` | `user_id`, `friend_id`, `status` (pendiente / aceptada) |
+> | `battles` | `id`, `attacker_id`, `defender_id`, `seed`, `status`, `winner_id`, `created_at` |
+> | `battle_turns` | `battle_id`, `turn`, `actor`, `move_id`, `result` (JSON) |
+
+### 7.2 Seguridad
+
+- **Row Level Security** activado en todas las tablas. Un usuario solo lee y modifica lo suyo; puede **leer** la criatura de sus amigos aceptados.
+- **El cliente nunca escribe directamente** la experiencia, el nivel, las estadísticas ni el resultado de un combate. Pide acciones ("dar de comer", "terminar minijuego", "combatir") a Edge Functions que reutilizan `src/game/`.
+- Antes de la Fase 4 todo es local y modificable por el jugador. Se acepta porque son partidas de prueba.
+
+## 8. Fases
+
+| Fase | Contenido                                                                               | Resultado jugable      |
+| ---- | --------------------------------------------------------------------------------------- | ---------------------- |
+| 0    | Repositorio, herramientas, CI, despliegue                                               | URL vacía publicada    |
+| 1    | Elegir inicial, huevo, necesidades, guardado local, SVG de las fases bebé               | Cuidar a la criatura   |
+| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, SVG juvenil y adulta | Entrenar y evolucionar |
+| 3    | Motor de combate + combate contra la máquina                                            | Combatir               |
+| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos             | Jugar con amigos       |
+| 5    | Combates en tiempo real, notificaciones push                                            | Retos en directo       |
+
+### 8.1 Partes de cada fase
+
+Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia cómo se planifica la siguiente.
+
+**Columna "Escribe / revisa":** propuesta siguiendo el principio "escribe quien menos domina esa capa" (el autor es de frontend y el amigo de backend). **Todo está pendiente de decidir entre los dos, salvo la Fase 0.**
+
+#### Fase 0 — Preparar el proyecto ✅ decidida
+
+| #   | Parte         | Qué es                                                                | Capa         | Escribe / revisa  |
+| --- | ------------- | --------------------------------------------------------------------- | ------------ | ----------------- |
+| 0.1 | Repositorio   | Crear el repositorio, añadir al colaborador, proteger `main`          | —            | **Autor**         |
+| 0.2 | Proyecto base | Vite + React + TypeScript + Tailwind, oxlint, Prettier y carpetas     | Herramientas | **Autor** / Amigo |
+| 0.3 | CI            | Vitest + GitHub Actions (lint, tipos, tests y build en cada PR)       | DevOps       | **Autor** / Amigo |
+| 0.4 | Despliegue    | URL de previsualización por PR (proveedor pendiente, ver apartado 10) | DevOps       | **Amigo** / Autor |
+
+#### Fase 1 — Cuidar a la criatura
+
+| #    | Parte                 | Qué es                                                                                  | Capa           | Escribe / revisa                    |
+| ---- | --------------------- | --------------------------------------------------------------------------------------- | -------------- | ----------------------------------- |
+| 1.1  | Contrato de tipos     | `types.ts`: la forma de los datos (criatura, necesidades, ánimo, fases). **Va primero** | Lógica         | Autor / Amigo                       |
+| 1.2  | Datos de las especies | Las 3 criaturas: nombre, tipo, estadísticas base, fases                                 | Lógica (datos) | Autor / Amigo                       |
+| 1.3  | Huevo                 | Cuándo eclosiona y "Dar calor", con tests                                               | Lógica         | Autor / Amigo                       |
+| 1.4  | Necesidades y ánimo   | Desgaste con el tiempo, comer, limpiar, mimar y cálculo del ánimo, con tests            | Lógica         | Autor / Amigo                       |
+| 1.5  | Guardado              | `SaveRepository` + `localStorage` + versión para migraciones                            | Lógica / datos | Autor / Amigo                       |
+| 1.6  | Criaturas en SVG      | 3 bebés × 5 ánimos, con animaciones                                                     | Interfaz       | **Pendiente** (probablemente Amigo) |
+| 1.7  | Componentes           | Barras de necesidades y botones de acción                                               | Interfaz       | Amigo / Autor                       |
+| 1.8  | Pantallas             | Elegir inicial, huevo y casa (primero con datos de prueba)                              | Interfaz       | Amigo / Autor                       |
+| 1.9  | Unirlo todo           | `useGame`: conecta pantallas, lógica y guardado                                         | Las dos        | Juntos                              |
+| 1.10 | PWA                   | Manifest e iconos, cuando estén el nombre y las criaturas                               | Interfaz       | Amigo / Autor                       |
+| 1.11 | Probar en los móviles | Jugar unos días y apuntar fallos como _issues_                                          | —              | Juntos                              |
+
+#### Fase 2 — Entrenar y evolucionar
+
+| #    | Parte                    | Qué es                                                                  | Capa     | Escribe / revisa |
+| ---- | ------------------------ | ----------------------------------------------------------------------- | -------- | ---------------- |
+| 2.1  | Energía                  | Gasto, recarga con el tiempo y estado de cansancio, con tests           | Lógica   | Autor / Amigo    |
+| 2.2  | Experiencia y niveles    | Curva de niveles y multiplicador de bienestar, con tests                | Lógica   | Autor / Amigo    |
+| 2.3  | Puntos de entrenamiento  | Puntos en cuartos, tope blando y máximo por estadística, con tests      | Lógica   | Autor / Amigo    |
+| 2.4  | Estadísticas finales     | Cálculo con especie + nivel + puntos, con tests                         | Lógica   | Autor / Amigo    |
+| 2.5  | Movimientos              | Datos de movimientos, aprender por nivel y elegir cuál olvidar          | Lógica   | Autor / Amigo    |
+| 2.6  | Evolución                | Cuándo y cómo cambia de fase, con tests                                 | Lógica   | Autor / Amigo    |
+| 2.7  | Diseño de los minijuegos | Definir en papel los 5 minijuegos: mecánica, duración, puntuación       | Diseño   | Juntos           |
+| 2.8  | Minijuegos               | Los 5 minijuegos jugables (se pueden repartir entre los dos)            | Interfaz | Amigo / Autor    |
+| 2.9  | SVG juvenil y adulto     | 6 diseños nuevos con sus ánimos                                         | Interfaz | Amigo / Autor    |
+| 2.10 | Pantallas de progreso    | Energía y cansancio, nivel, aprender movimiento, animación de evolución | Interfaz | Amigo / Autor    |
+| 2.11 | Unirlo todo              | Ampliar `useGame` con todo lo nuevo                                     | Las dos  | Juntos           |
+| 2.12 | Probar y equilibrar      | Jugar y ajustar los números (desgaste, energía, experiencia)            | —        | Juntos           |
+
+#### Fase 3 — Combatir
+
+| #   | Parte                           | Qué es                                                                                   | Capa           | Escribe / revisa                       |
+| --- | ------------------------------- | ---------------------------------------------------------------------------------------- | -------------- | -------------------------------------- |
+| 3.1 | Generador aleatorio con semilla | `rng.ts`: mismo resultado con la misma semilla, con tests                                | Lógica         | Autor / Amigo                          |
+| 3.2 | Motor de combate                | Turnos, daño, tipos, precisión, críticos y efectos. **La lógica más compleja del juego** | Lógica         | Autor / Amigo (recomendable en pareja) |
+| 3.3 | IA del rival                    | Cómo elige movimiento la máquina                                                         | Lógica         | Autor / Amigo                          |
+| 3.4 | Rivales de la máquina           | Datos de los rivales y cómo se elige uno de nivel parecido                               | Lógica (datos) | Autor / Amigo                          |
+| 3.5 | Pantalla de combate             | Criaturas enfrentadas, barras de vida, elegir movimiento, registro de turnos             | Interfaz       | Amigo / Autor                          |
+| 3.6 | Animaciones de combate          | Ataques, daño recibido, victoria y derrota                                               | Interfaz       | Amigo / Autor                          |
+| 3.7 | Unirlo todo                     | Conectar la pantalla con el motor                                                        | Las dos        | Juntos                                 |
+| 3.8 | Probar y equilibrar             | Ajustar daño, tipos y estadísticas                                                       | —              | Juntos                                 |
+
+#### Fase 4 — Jugar con amigos (Supabase)
+
+| #    | Parte                          | Qué es                                                             | Capa            | Escribe / revisa |
+| ---- | ------------------------------ | ------------------------------------------------------------------ | --------------- | ---------------- |
+| 4.1  | Proyecto Supabase y cuentas    | Crear el proyecto y configurar Auth                                | Backend         | Autor / Amigo    |
+| 4.2  | Tablas                         | Migraciones SQL de todas las tablas del apartado 7                 | Backend         | Autor / Amigo    |
+| 4.3  | Seguridad (RLS)                | Políticas: cada uno lo suyo; leer la criatura de los amigos        | Backend         | Autor / Amigo    |
+| 4.4  | Edge Functions                 | Acciones del juego en el servidor reutilizando `src/game/`         | Backend         | Autor / Amigo    |
+| 4.5  | Guardado en la nube            | `supabaseRepository` y qué hacer con la partida local              | Backend / datos | Autor / Amigo    |
+| 4.6  | Amigos (servidor)              | Buscar, invitar y aceptar                                          | Backend         | Autor / Amigo    |
+| 4.7  | Combates asíncronos (servidor) | El servidor resuelve el combate con el motor y guarda el resultado | Backend         | Autor / Amigo    |
+| 4.8  | Pantallas de cuenta            | Registro, inicio de sesión, perfil                                 | Interfaz        | Amigo / Autor    |
+| 4.9  | Pantallas de amigos            | Lista, invitaciones, ver la criatura de un amigo                   | Interfaz        | Amigo / Autor    |
+| 4.10 | Pantallas de retos             | Retar, historial de combates y resultados                          | Interfaz        | Amigo / Autor    |
+| 4.11 | Probar entre los dos           | Combates reales entre vuestras criaturas                           | —               | Juntos           |
+
+> Esta fase es casi toda backend: con el principio actual, el autor carga con mucho más trabajo. Valorar repartir alguna parte de backend al amigo o hacerlas en pareja.
+
+#### Fase 5 — Extras
+
+| #   | Parte                              | Qué es                                                     | Capa           | Escribe / revisa |
+| --- | ---------------------------------- | ---------------------------------------------------------- | -------------- | ---------------- |
+| 5.1 | Service worker                     | Abrir sin conexión y aviso de "hay una versión nueva"      | Interfaz / PWA | Amigo / Autor    |
+| 5.2 | Notificaciones (servidor)          | Enviar avisos: "tu criatura tiene hambre", "te han retado" | Backend        | Autor / Amigo    |
+| 5.3 | Notificaciones (interfaz)          | Pedir permiso y gestionar los avisos en el móvil           | Interfaz       | Amigo / Autor    |
+| 5.4 | Combates en tiempo real (servidor) | Canales de Supabase Realtime, turnos y desconexiones       | Backend        | Autor / Amigo    |
+| 5.5 | Combates en tiempo real (interfaz) | Esperando rival, turno a turno, tiempo para elegir         | Interfaz       | Amigo / Autor    |
+| 5.6 | Probar entre los dos               | Retos en directo                                           | —              | Juntos           |
+
+## 9. Trabajo en equipo [Propuesta]
+
+- **`AGENTS.md`:** reglas comunes para las IA y las personas del equipo (arquitectura, estilo, Git, tests). `CLAUDE.md` solo lo importa, para que haya una única fuente de reglas.
+- **`PROJECT_STRUCTURE.md`:** mapa de carpetas y archivos con su propósito, para que las IA no exploren todo el repositorio y gasten menos tokens. Se actualiza en el mismo PR que crea, mueve o borra archivos.
+- **Identificadores en inglés** y **textos visibles en español** con ortografía correcta.
+
+- **GitHub:** repositorio compartido con la rama `main` protegida.
+- **Ramas:** `feat/...`, `fix/...`, `chore/...`.
+- **Commits:** formato _Conventional Commits_ (`feat: añade energía`).
+- **Pull requests:** obligatorios, con 1 revisión del otro y el CI en verde.
+- **CI (GitHub Actions):** lint, comprobación de tipos y tests en cada PR.
+- **Calidad:** oxlint (el linter que trae la plantilla de Vite) + Prettier con la misma configuración para los dos; tests con Vitest para `src/game/`.
+- **Despliegue:** pendiente de decidir (ver apartado 10), con una URL de previsualización para cada PR.
+- **Fallos e ideas:** _issues_ de GitHub con etiquetas (`bug`, `idea`, `equilibrio`).
+- **Reparto: cada uno trabaja en la capa que menos domina, para aprender.** El autor es de frontend y el amigo de backend.
+  - **Escribe** quien menos domina esa parte; **revisa** quien más la domina, explicando el porqué.
+  - El autor escribe el código a mano; el amigo trabaja con IA. Quien abre un PR responde de cada línea, aunque la haya escrito la IA.
+  - Se reparte **por partes** dentro de cada fase (ver apartado 8.1).
+
+  **Fase 0 — Preparar el proyecto (cerrada):**
+
+  | Tarea                                                             | Escribe                                                                     | Revisa |
+  | ----------------------------------------------------------------- | --------------------------------------------------------------------------- | ------ |
+  | Repositorio, colaborador y proteger `main`                        | Autor                                                                       | —      |
+  | Vite + React + TypeScript + Tailwind, oxlint, Prettier y carpetas | Autor                                                                       | Amigo  |
+  | Vitest + CI con GitHub Actions                                    | Autor                                                                       | Amigo  |
+  | Despliegue con URL de previsualización por PR                     | Amigo                                                                       | Autor  |
+  | Manifest de la PWA e iconos                                       | **Al final de la Fase 1**, cuando estén decididos el nombre y las criaturas | —      |
+
+  **Fases 1 a 5:** propuesta en el apartado 8.1, pendiente de decidir entre los dos.
+
+## 10. Pendiente de decidir
+
+**Por el equipo:**
+
+1. Nombre definitivo del juego (temporal: **EggPocket**, repositorio `egg-pocket`).
+2. Confirmar o cambiar las 3 criaturas iniciales.
+3. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en SVG (1.6).
+4. Diseñar los 5 minijuegos (uno por estadística y uno general).
+5. **Repositorio público o privado, y dónde desplegar:**
+
+   |                                     | Privado                                            | Público                            |
+   | ----------------------------------- | -------------------------------------------------- | ---------------------------------- |
+   | Despliegue gratuito                 | Solo Cloudflare Pages                              | Vercel, Netlify o Cloudflare Pages |
+   | Quién ve el código                  | Solo el equipo                                     | Cualquiera                         |
+   | Riesgo con contenido de franquicias | Bajo                                               | Alto (retiradas por DMCA)          |
+   | Portafolio                          | Hay que hacerlo público después o enseñarlo aparte | Directo                            |
+   - **Vercel (gratuito):** solo despliega los commits del propietario del proyecto en Vercel. Con repositorio privado no sirve para dos personas.
+   - **Netlify (gratuito):** en repositorios privados, las personas que abren PR cuentan como usuarios de pago. Condiciones confusas.
+   - **Cloudflare Pages (gratuito):** asientos ilimitados, repositorios privados y URL por PR según su información oficial. Sin verificar del todo: hacer la prueba antes de decidir.
+   - **Prueba (unos 10 minutos):** el amigo conecta el repositorio privado con su cuenta; el autor abre un PR desde una rama; si aparece la URL de previsualización con el build en verde, funciona para los dos.
+   - La visibilidad se puede cambiar en GitHub en cualquier momento. De privado a público es reversible; de público a privado no del todo (alguien puede haber copiado ya el código).
+   - La web desplegada es pública aunque el repositorio sea privado. Limitar quién juega se resuelve con las cuentas de Supabase (Fase 4).
+
+**Para quien construya (ajustable sin cambiar el diseño):**
+
+- Valores exactos de desgaste, energía, experiencia y estadísticas (se equilibran probando).
+- Diseño visual de las pantallas.
