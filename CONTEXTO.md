@@ -65,15 +65,26 @@ Juego de mascota virtual para móvil (PWA): se elige 1 de 3 criaturas iniciales 
 6. Método de merge (squash, merge o rebase). Auto-merge: el amigo lo activaría.
 7. Elegir el icono entre los bocetos.
 
+## Cómo trabajamos
+
+- **Tareas:** issues de GitHub (#2–#53), con título "código · nombre" (por ejemplo, "1.1 · Contrato de tipos" es la issue #6). En la descripción, "Depende de" usa el código de la tarea, no el número de issue.
+- **Tablero:** GitHub Projects "EggPocket" (pestaña Projects del repositorio). Columnas: Backlog (pendiente) → Ready (se puede empezar) → In progress → In review → Done.
+- **Coger una tarea:** asignármela, moverla a In progress y crear la rama con el número de la issue (`feat/6-contrato-de-tipos`).
+- **Terminar:** PR con qué cambia, por qué y `Closes #N`. El tablero la pasa solo a In review y, al fusionar, a Done.
+- **Después de cada merge:** `git switch main`, `git pull` y borrar la rama local.
+- **A mano solo:** mover a Ready (cuando sus dependencias están en Done) y a In progress (al cogerla).
+
 ## Estado actual
 
-- ✅ Repositorio `egg-pocket` en GitHub (público). Documentos en `main` (primer commit, directo).
-- ✅ `main` protegida con un ruleset: PR obligatorio con 1 aprobación, sin excepciones.
-- 🔄 En curso: PR `chore/setup-proyecto` (Vite + React + TS + Tailwind v4, Prettier, oxlint, limpieza de la plantilla, carpetas con `.gitkeep`, `desktop.ini` en `.gitignore` y documentos actualizados).
+- ✅ Repositorio `egg-pocket` en GitHub (público), amigo como colaborador.
+- ✅ `main` protegida con un ruleset: PR obligatorio con 1 aprobación, anula aprobaciones antiguas, conversaciones resueltas, sin force push ni borrado.
+- ✅ 52 issues creadas (#2–#53) con etiquetas por fase y capa. #2 (0.1) cerrada.
+- ✅ Tablero configurado: workflows automáticos, amigo como Admin.
+- 🔄 PR #1 (`chore/setup-proyecto`, issue #3, tarea 0.2): Vite + React + TS + Tailwind v4, Prettier, oxlint, limpieza de la plantilla, carpetas con `.gitkeep` y documentos. Esperando revisión.
 
 ## Siguiente paso
 
-1. Añadir al amigo como colaborador (si no está hecho) y fusionar el PR de `chore/setup-proyecto` tras su revisión.
-2. CI con Vitest + GitHub Actions (tarea 0.3). Ojo: sin tests, Vitest falla; usar `--passWithNoTests` al principio y quitarlo cuando haya tests. Después, añadir "Require status checks to pass" al ruleset de `main`.
-3. Despliegue con URL por PR (tarea 0.4, el amigo).
-4. Pasar todas las partes de las fases (apartado 8.1 del diseño) a issues de GitHub, con etiquetas y un tablero de GitHub Projects.
+1. Decidir el método de merge con el amigo y fusionar el PR #1 (lo hago yo, para aprender).
+2. Pasar a Ready: #4 (0.3 CI), #5 (0.4 Despliegue) y #6 (1.1 Contrato de tipos).
+3. **Yo: CI (#4)**, rama `chore/4-ci`. Instalar Vitest, script `test` con `--passWithNoTests`, `.github/workflows/ci.yml` (npm ci, lint, typecheck, format:check, test, build). Después, añadir "Require status checks to pass" al ruleset de `main`.
+4. **Amigo: despliegue (#5)**, cuando decidamos el proveedor.
