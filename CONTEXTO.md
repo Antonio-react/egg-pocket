@@ -34,7 +34,7 @@ Juego de mascota virtual para móvil (PWA): se elige 1 de 3 criaturas iniciales 
 - **Arquitectura:** `src/game/` en TypeScript puro (sin React, sin navegador, sin Supabase; el tiempo llega como `now`). Guardado a través de `SaveRepository`.
 - **Orden:** primero todo en local (Fases 1–3) y después Supabase (Fase 4).
 - **Código en inglés, textos de la interfaz en español.**
-- **Git:** una rama corta por tarea (`feat/...`, `fix/...`), PR con 1 revisión del otro, CI en verde, `main` protegida. Commits _Conventional Commits_ en español.
+- **Git:** una rama corta por tarea (`feat/...`, `fix/...`), PR con 1 revisión del otro, CI en verde, `main` protegida. Commits _Conventional Commits_ en español. Merge con merge commit (conserva todos los commits); para ver un commit por PR: `git log --oneline --first-parent main`.
 - **PWA (manifest + iconos):** al final de la Fase 1, cuando estén decididos el nombre y las criaturas.
 
 ## Fases
@@ -84,7 +84,7 @@ Juego de mascota virtual para móvil (PWA): se elige 1 de 3 criaturas iniciales 
 
 ## Siguiente paso
 
-1. Decidir el método de merge con el amigo y fusionar el PR #1 (lo hago yo, para aprender).
+1. Fusionar el PR #1 con merge commit tras la aprobación (lo hago yo, para aprender).
 2. Pasar a Ready: #4 (0.3 CI), #5 (0.4 Despliegue) y #6 (1.1 Contrato de tipos).
 3. **Yo: CI (#4)**, rama `chore/4-ci`. Instalar Vitest, script `test` con `--passWithNoTests`, `.github/workflows/ci.yml` (npm ci, lint, typecheck, format:check, test, build). Después, añadir "Require status checks to pass" al ruleset de `main`.
 4. **Amigo: despliegue (#5)**, cuando decidamos el proveedor.
