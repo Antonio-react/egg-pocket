@@ -54,11 +54,14 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 
 ## Git y pull requests
 
-- Ramas: `feat/...`, `fix/...`, `docs/...`, `chore/...`, `refactor/...`.
+- **Todo trabajo empieza en una issue de GitHub.** Antes de empezar: asígnatela y muévela a "En progreso" en el tablero.
+- Ramas con el número de la issue: `feat/12-contrato-de-tipos`, `fix/34-energia-negativa`, `docs/...`, `chore/...`, `refactor/...`.
 - Commits en formato _Conventional Commits_, mensaje en español: `feat: añade la recarga de energía`.
 - Todo entra por PR, con **1 revisión del otro programador** y el CI en verde.
 - PRs pequeños: una cosa por PR.
 - En la descripción del PR: **qué cambia y por qué**. Si se ha tomado una decisión de diseño, explicarla.
+- En la descripción del PR: `Closes #12`, para que la issue se cierre sola al fusionar.
+- Después de cada merge: `git switch main` y `git pull` antes de crear la siguiente rama.
 
 ## Forma de trabajar de las IA
 
@@ -71,12 +74,13 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 
 ## Comandos
 
-Pendientes de la Fase 0. Se rellenarán al crear el proyecto:
+```
+npm run dev           # servidor de desarrollo
+npm run build         # build de producción
+npm run lint          # lint (oxlint)
+npm run typecheck     # comprobación de tipos
+npm run format        # formatear con Prettier
+npm run format:check  # comprobar el formato (lo usa el CI)
+```
 
-```
-npm run dev        # servidor de desarrollo
-npm run build      # build de producción
-npm run test       # tests
-npm run lint       # lint
-npm run typecheck  # comprobación de tipos
-```
+`npm run test` llegará con el CI (tarea 0.3).
