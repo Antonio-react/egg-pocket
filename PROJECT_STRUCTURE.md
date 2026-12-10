@@ -7,23 +7,24 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## Raíz
 
-| Ruta                                               | Estado    | Para qué                                                    |
-| -------------------------------------------------- | --------- | ----------------------------------------------------------- |
-| `AGENTS.md`                                        | ✅        | Reglas comunes para IA y personas                           |
-| `CLAUDE.md`                                        | ✅        | Importa `AGENTS.md` (Claude Code lee este archivo)          |
-| `PROJECT_STRUCTURE.md`                             | ✅        | Este mapa                                                   |
-| `docs/diseno/`                                     | ✅        | Documentos de diseño. Fuente de verdad de las mecánicas     |
-| `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅        | Configuración del proyecto                                  |
-| `index.html`                                       | ✅        | Punto de entrada de Vite                                    |
-| `README.md`                                        | ✅        | Presentación del proyecto                                   |
-| `package-lock.json`                                | ✅        | Versiones exactas de las dependencias (lo usa `npm ci`)     |
-| `.gitignore`                                       | ✅        | Archivos que Git ignora (`node_modules`, `dist`, `.env`...) |
-| `.gitattributes`                                   | ✅        | Reglas de Git para los finales de línea                     |
-| `.oxlintrc.json`                                   | ✅        | Configuración del linter (oxlint)                           |
-| `.prettierrc`                                      | ✅        | Configuración de Prettier                                   |
-| `.prettierignore`                                  | ✅        | Archivos que Prettier no formatea                           |
-| `.github/workflows/`                               | 🕐 Fase 0 | CI: lint, tipos y tests en cada PR                          |
-| `public/`                                          | 🕐 Fase 1 | Iconos y manifest de la PWA (tarea 1.10)                    |
+| Ruta                                               | Estado    | Para qué                                                                 |
+| -------------------------------------------------- | --------- | ------------------------------------------------------------------------ |
+| `AGENTS.md`                                        | ✅        | Reglas comunes para IA y personas                                        |
+| `CLAUDE.md`                                        | ✅        | Importa `AGENTS.md` (Claude Code lee este archivo)                       |
+| `PROJECT_STRUCTURE.md`                             | ✅        | Este mapa                                                                |
+| `docs/diseno/`                                     | ✅        | Documentos de diseño. Fuente de verdad de las mecánicas                  |
+| `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅        | Configuración del proyecto                                               |
+| `index.html`                                       | ✅        | Punto de entrada de Vite                                                 |
+| `README.md`                                        | ✅        | Presentación del proyecto                                                |
+| `package-lock.json`                                | ✅        | Versiones exactas de las dependencias (lo usa `npm ci`)                  |
+| `.gitignore`                                       | ✅        | Archivos que Git ignora (`node_modules`, `dist`, `.env`...)              |
+| `.gitattributes`                                   | ✅        | Reglas de Git para los finales de línea                                  |
+| `.oxlintrc.json`                                   | ✅        | Configuración del linter (oxlint)                                        |
+| `.prettierrc`                                      | ✅        | Configuración de Prettier                                                |
+| `.prettierignore`                                  | ✅        | Archivos que Prettier no formatea                                        |
+| `wrangler.jsonc`                                   | ✅        | Configuración de Cloudflare Workers (assets estáticos y previews por PR) |
+| `.github/workflows/ci.yml`                         | ✅        | CI: formato, lint, tipos y build en cada PR y push a `main`              |
+| `public/`                                          | 🕐 Fase 1 | Iconos y manifest de la PWA (tarea 1.10)                                 |
 
 ## `src/` — entrada de la aplicación
 
