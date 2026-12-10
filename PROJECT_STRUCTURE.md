@@ -22,7 +22,6 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 | `.oxlintrc.json`                                   | ✅        | Configuración del linter (oxlint)                           |
 | `.prettierrc`                                      | ✅        | Configuración de Prettier                                   |
 | `.prettierignore`                                  | ✅        | Archivos que Prettier no formatea                           |
-| `CONTEXTO.md`                                      | ✅        | Resumen para retomar conversaciones con una IA              |
 | `.github/workflows/`                               | 🕐 Fase 0 | CI: lint, tipos y tests en cada PR                          |
 | `public/`                                          | 🕐 Fase 1 | Iconos y manifest de la PWA (tarea 1.10)                    |
 
