@@ -1,5 +1,3 @@
-# React + TypeScript + Vite
-
 # EggPocket
 
 Juego de mascota virtual para móvil (PWA). React + TypeScript + Tailwind + Vite.
