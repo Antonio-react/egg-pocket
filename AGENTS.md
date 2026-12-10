@@ -58,6 +58,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 - Ramas con el número de la issue: `feat/12-contrato-de-tipos`, `fix/34-energia-negativa`, `docs/...`, `chore/...`, `refactor/...`.
 - Commits en formato _Conventional Commits_, mensaje en español: `feat: añade la recarga de energía`.
 - Todo entra por PR, con **1 revisión del otro programador** y el CI en verde.
+- Los PR se fusionan con _merge commit_, que conserva todos los commits. Para ver un commit por PR: `git log --oneline --first-parent main`.
 - PRs pequeños: una cosa por PR.
 - En la descripción del PR: **qué cambia y por qué**. Si se ha tomado una decisión de diseño, explicarla.
 - En la descripción del PR: `Closes #12`, para que la issue se cierre sola al fusionar.
