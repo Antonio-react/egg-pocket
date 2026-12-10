@@ -28,3 +28,6 @@ dist-ssr
 *.sln
 *.sw?
 desktop.ini
+
+# Cloudflare Wrangler
+.wrangler/
