@@ -4,6 +4,7 @@
   "compatibility_date": "2026-12-11",
   "workers_dev": true,
   "preview_urls": true,
+  // Necesario para que Cloudflare Workers Builds despliegue las URLs de previsualización en los PR
   "previews": {},
   "assets": {
     "directory": "./dist",
