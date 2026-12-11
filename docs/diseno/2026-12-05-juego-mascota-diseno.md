@@ -393,13 +393,14 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
    |                                     | Privado                                            | Público                              |
    | ----------------------------------- | -------------------------------------------------- | ------------------------------------ |
-   | Despliegue gratuito                 | Solo Cloudflare Workers                            | Vercel, Netlify o Cloudflare Workers |
+   | Despliegue gratuito                 | Solo Cloudflare Workers (sin comprobar)            | Vercel, Netlify o Cloudflare Workers |
    | Quién ve el código                  | Solo el equipo                                     | Cualquiera                           |
    | Riesgo con contenido de franquicias | Bajo                                               | Alto (retiradas por DMCA)            |
    | Portafolio                          | Hay que hacerlo público después o enseñarlo aparte | Directo                              |
    - **Vercel (gratuito):** solo despliega los commits del propietario del proyecto en Vercel. Con repositorio privado no sirve para dos personas.
    - **Netlify (gratuito):** en repositorios privados, las personas que abren PR cuentan como usuarios de pago. Condiciones confusas.
-   - **Cloudflare Workers (gratuito):** asientos ilimitados, repositorios privados y URL de previsualización por PR mediante Workers Builds. Verificado y elegido como proveedor de despliegue.
+   - **Cloudflare Workers (gratuito):** funciona con repositorio público (comprobado en el PR #54), con URL de previsualización por PR mediante Workers Builds (límite del plan gratuito: 3.000 minutos de compilación al mes y 1 compilación a la vez). Con repositorio privado y con dos personas trabajando: sin comprobar; hacer la prueba antes de decidir.
+   - **Prueba si se pasa a privado (unos 10 minutos):** con el repositorio en privado conectado a Cloudflare Workers Builds desde la cuenta del amigo, el autor abre un PR desde una rama; si aparece la URL de previsualización con el build en verde, funciona para los dos.
    - La visibilidad se puede cambiar en GitHub en cualquier momento. De privado a público es reversible; de público a privado no del todo (alguien puede haber copiado ya el código).
    - **Decisión actual de despliegue:** Cloudflare Workers (Workers Builds) con `workers_dev` y `preview_urls` en `true`, dejando públicas tanto la web desplegada como las URLs de previsualización de los PR de momento. Limitar quién juega se resuelve con las cuentas de Supabase (Fase 4).
 
