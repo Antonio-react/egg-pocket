@@ -8,7 +8,7 @@ Juego de mascota virtual para móvil (PWA). React + TypeScript + Tailwind + Vite
 
 ## CI y despliegue
 
-- **CI (GitHub Actions):** El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en `pull_request` hacia `main` y en `push` a `main`. Valida formato (`npm run format:check`), lint (`npm run lint`), comprobación de tipos (`npm run typecheck`) y build de producción (`npm run build`), cancelando ejecuciones anteriores en PRs cuando llegan nuevos commits.
-- **Despliegue automático (Cloudflare Workers):** El repositorio está conectado directamente mediante Workers Builds usando `wrangler.jsonc` (sirviendo `./dist` con fallback SPA):
+- **CI (GitHub Actions):** el workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) se ejecuta en `pull_request` hacia `main` y en `push` a `main`. Valida formato (`npm run format:check`), lint (`npm run lint`), comprobación de tipos (`npm run typecheck`) y build de producción (`npm run build`), cancelando ejecuciones anteriores en PRs cuando llegan nuevos commits.
+- **Despliegue automático (Cloudflare Workers):** el repositorio está conectado directamente mediante Workers Builds usando `wrangler.jsonc` (sirviendo `./dist` con fallback SPA):
   - Cada cambio en `main` se despliega automáticamente a producción.
-  - Cada Pull Request genera automáticamente una URL de previsualización (_preview URL_).
+  - Cada pull request genera automáticamente una URL de previsualización (_preview URL_).

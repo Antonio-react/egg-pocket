@@ -362,7 +362,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 - **Pull requests:** obligatorios, con 1 revisión del otro y el CI en verde.
 - **CI (GitHub Actions):** lint, comprobación de tipos y tests en cada PR.
 - **Calidad:** oxlint (el linter que trae la plantilla de Vite) + Prettier con la misma configuración para los dos; tests con Vitest para `src/game/`.
-- **Despliegue:** pendiente de decidir (ver apartado 10), con una URL de previsualización para cada PR.
+- **Despliegue:** Cloudflare Workers (Workers Builds), con despliegue automático de `main` a producción y una URL de previsualización pública para cada PR (`workers_dev` y `preview_urls` en `true` de momento; ver apartado 10).
 - **Fallos e ideas:** _issues_ de GitHub con etiquetas (`bug`, `idea`, `equilibrio`).
 - **Reparto: cada uno trabaja en la capa que menos domina, para aprender.** El autor es de frontend y el amigo de backend.
   - **Escribe** quien menos domina esa parte; **revisa** quien más la domina, explicando el porqué.
@@ -402,7 +402,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
    - **Cloudflare Pages (gratuito):** asientos ilimitados, repositorios privados y URL por PR según su información oficial. Sin verificar del todo: hacer la prueba antes de decidir.
    - **Prueba (unos 10 minutos):** el amigo conecta el repositorio privado con su cuenta; el autor abre un PR desde una rama; si aparece la URL de previsualización con el build en verde, funciona para los dos.
    - La visibilidad se puede cambiar en GitHub en cualquier momento. De privado a público es reversible; de público a privado no del todo (alguien puede haber copiado ya el código).
-   - La web desplegada es pública aunque el repositorio sea privado. Limitar quién juega se resuelve con las cuentas de Supabase (Fase 4).
+   - **Decisión actual de despliegue:** Cloudflare Workers (Workers Builds) con `workers_dev` y `preview_urls` en `true`, dejando públicas tanto la web desplegada como las URLs de previsualización de los PR de momento. Limitar quién juega se resuelve con las cuentas de Supabase (Fase 4).
 
 **Para quien construya (ajustable sin cambiar el diseño):**
 
