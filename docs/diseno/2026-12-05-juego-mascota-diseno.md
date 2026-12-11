@@ -268,12 +268,12 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 #### Fase 0 — Preparar el proyecto ✅ decidida
 
-| #   | Parte         | Qué es                                                                | Capa         | Escribe / revisa  |
-| --- | ------------- | --------------------------------------------------------------------- | ------------ | ----------------- |
-| 0.1 | Repositorio   | Crear el repositorio, añadir al colaborador, proteger `main`          | —            | **Autor**         |
-| 0.2 | Proyecto base | Vite + React + TypeScript + Tailwind, oxlint, Prettier y carpetas     | Herramientas | **Autor** / Amigo |
-| 0.3 | CI            | Vitest + GitHub Actions (lint, tipos, tests y build en cada PR)       | DevOps       | **Autor** / Amigo |
-| 0.4 | Despliegue    | URL de previsualización por PR (proveedor pendiente, ver apartado 10) | DevOps       | **Amigo** / Autor |
+| #   | Parte         | Qué es                                                                  | Capa         | Escribe / revisa  |
+| --- | ------------- | ----------------------------------------------------------------------- | ------------ | ----------------- |
+| 0.1 | Repositorio   | Crear el repositorio, añadir al colaborador, proteger `main`            | —            | **Autor**         |
+| 0.2 | Proyecto base | Vite + React + TypeScript + Tailwind, oxlint, Prettier y carpetas       | Herramientas | **Autor** / Amigo |
+| 0.3 | CI            | Vitest + GitHub Actions (lint, tipos, tests y build en cada PR)         | DevOps       | **Autor** / Amigo |
+| 0.4 | Despliegue    | URL de previsualización por PR con Cloudflare Workers (ver apartado 10) | DevOps       | **Amigo** / Autor |
 
 #### Fase 1 — Cuidar a la criatura
 
@@ -362,7 +362,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 - **Pull requests:** obligatorios, con 1 revisión del otro y el CI en verde.
 - **CI (GitHub Actions):** lint, comprobación de tipos y tests en cada PR.
 - **Calidad:** oxlint (el linter que trae la plantilla de Vite) + Prettier con la misma configuración para los dos; tests con Vitest para `src/game/`.
-- **Despliegue:** pendiente de decidir (ver apartado 10), con una URL de previsualización para cada PR.
+- **Despliegue:** Cloudflare Workers (Workers Builds), con despliegue automático de `main` a producción y una URL de previsualización pública para cada PR (`workers_dev` y `preview_urls` en `true` de momento; ver apartado 10).
 - **Fallos e ideas:** _issues_ de GitHub con etiquetas (`bug`, `idea`, `equilibrio`).
 - **Reparto: cada uno trabaja en la capa que menos domina, para aprender.** El autor es de frontend y el amigo de backend.
   - **Escribe** quien menos domina esa parte; **revisa** quien más la domina, explicando el porqué.
@@ -389,20 +389,20 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 2. Confirmar o cambiar las 3 criaturas iniciales.
 3. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en SVG (1.6).
 4. Diseñar los 5 minijuegos (uno por estadística y uno general).
-5. **Repositorio público o privado, y dónde desplegar:**
+5. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
 
-   |                                     | Privado                                            | Público                            |
-   | ----------------------------------- | -------------------------------------------------- | ---------------------------------- |
-   | Despliegue gratuito                 | Solo Cloudflare Pages                              | Vercel, Netlify o Cloudflare Pages |
-   | Quién ve el código                  | Solo el equipo                                     | Cualquiera                         |
-   | Riesgo con contenido de franquicias | Bajo                                               | Alto (retiradas por DMCA)          |
-   | Portafolio                          | Hay que hacerlo público después o enseñarlo aparte | Directo                            |
+   |                                     | Privado                                            | Público                              |
+   | ----------------------------------- | -------------------------------------------------- | ------------------------------------ |
+   | Despliegue gratuito                 | Solo Cloudflare Workers (sin comprobar)            | Vercel, Netlify o Cloudflare Workers |
+   | Quién ve el código                  | Solo el equipo                                     | Cualquiera                           |
+   | Riesgo con contenido de franquicias | Bajo                                               | Alto (retiradas por DMCA)            |
+   | Portafolio                          | Hay que hacerlo público después o enseñarlo aparte | Directo                              |
    - **Vercel (gratuito):** solo despliega los commits del propietario del proyecto en Vercel. Con repositorio privado no sirve para dos personas.
    - **Netlify (gratuito):** en repositorios privados, las personas que abren PR cuentan como usuarios de pago. Condiciones confusas.
-   - **Cloudflare Pages (gratuito):** asientos ilimitados, repositorios privados y URL por PR según su información oficial. Sin verificar del todo: hacer la prueba antes de decidir.
-   - **Prueba (unos 10 minutos):** el amigo conecta el repositorio privado con su cuenta; el autor abre un PR desde una rama; si aparece la URL de previsualización con el build en verde, funciona para los dos.
+   - **Cloudflare Workers (gratuito):** funciona con repositorio público (comprobado en el PR #54), con URL de previsualización por PR mediante Workers Builds (límite del plan gratuito: 3.000 minutos de compilación al mes y 1 compilación a la vez). Con repositorio privado y con dos personas trabajando: sin comprobar; hacer la prueba antes de decidir.
+   - **Prueba si se pasa a privado (unos 10 minutos):** con el repositorio en privado conectado a Cloudflare Workers Builds desde la cuenta del amigo, el autor abre un PR desde una rama; si aparece la URL de previsualización con el build en verde, funciona para los dos.
    - La visibilidad se puede cambiar en GitHub en cualquier momento. De privado a público es reversible; de público a privado no del todo (alguien puede haber copiado ya el código).
-   - La web desplegada es pública aunque el repositorio sea privado. Limitar quién juega se resuelve con las cuentas de Supabase (Fase 4).
+   - **Decisión actual de despliegue:** Cloudflare Workers (Workers Builds) con `workers_dev` y `preview_urls` en `true`, dejando públicas tanto la web desplegada como las URLs de previsualización de los PR de momento. Limitar quién juega se resuelve con las cuentas de Supabase (Fase 4).
 
 **Para quien construya (ajustable sin cambiar el diseño):**
 
