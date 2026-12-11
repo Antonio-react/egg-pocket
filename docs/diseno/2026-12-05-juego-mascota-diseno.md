@@ -268,12 +268,12 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 #### Fase 0 — Preparar el proyecto ✅ decidida
 
-| #   | Parte         | Qué es                                                                | Capa         | Escribe / revisa  |
-| --- | ------------- | --------------------------------------------------------------------- | ------------ | ----------------- |
-| 0.1 | Repositorio   | Crear el repositorio, añadir al colaborador, proteger `main`          | —            | **Autor**         |
-| 0.2 | Proyecto base | Vite + React + TypeScript + Tailwind, oxlint, Prettier y carpetas     | Herramientas | **Autor** / Amigo |
-| 0.3 | CI            | Vitest + GitHub Actions (lint, tipos, tests y build en cada PR)       | DevOps       | **Autor** / Amigo |
-| 0.4 | Despliegue    | URL de previsualización por PR (proveedor pendiente, ver apartado 10) | DevOps       | **Amigo** / Autor |
+| #   | Parte         | Qué es                                                                  | Capa         | Escribe / revisa  |
+| --- | ------------- | ----------------------------------------------------------------------- | ------------ | ----------------- |
+| 0.1 | Repositorio   | Crear el repositorio, añadir al colaborador, proteger `main`            | —            | **Autor**         |
+| 0.2 | Proyecto base | Vite + React + TypeScript + Tailwind, oxlint, Prettier y carpetas       | Herramientas | **Autor** / Amigo |
+| 0.3 | CI            | Vitest + GitHub Actions (lint, tipos, tests y build en cada PR)         | DevOps       | **Autor** / Amigo |
+| 0.4 | Despliegue    | URL de previsualización por PR con Cloudflare Workers (ver apartado 10) | DevOps       | **Amigo** / Autor |
 
 #### Fase 1 — Cuidar a la criatura
 
@@ -389,18 +389,17 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 2. Confirmar o cambiar las 3 criaturas iniciales.
 3. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en SVG (1.6).
 4. Diseñar los 5 minijuegos (uno por estadística y uno general).
-5. **Repositorio público o privado, y dónde desplegar:**
+5. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
 
-   |                                     | Privado                                            | Público                            |
-   | ----------------------------------- | -------------------------------------------------- | ---------------------------------- |
-   | Despliegue gratuito                 | Solo Cloudflare Pages                              | Vercel, Netlify o Cloudflare Pages |
-   | Quién ve el código                  | Solo el equipo                                     | Cualquiera                         |
-   | Riesgo con contenido de franquicias | Bajo                                               | Alto (retiradas por DMCA)          |
-   | Portafolio                          | Hay que hacerlo público después o enseñarlo aparte | Directo                            |
+   |                                     | Privado                                            | Público                              |
+   | ----------------------------------- | -------------------------------------------------- | ------------------------------------ |
+   | Despliegue gratuito                 | Solo Cloudflare Workers                            | Vercel, Netlify o Cloudflare Workers |
+   | Quién ve el código                  | Solo el equipo                                     | Cualquiera                           |
+   | Riesgo con contenido de franquicias | Bajo                                               | Alto (retiradas por DMCA)            |
+   | Portafolio                          | Hay que hacerlo público después o enseñarlo aparte | Directo                              |
    - **Vercel (gratuito):** solo despliega los commits del propietario del proyecto en Vercel. Con repositorio privado no sirve para dos personas.
    - **Netlify (gratuito):** en repositorios privados, las personas que abren PR cuentan como usuarios de pago. Condiciones confusas.
-   - **Cloudflare Pages (gratuito):** asientos ilimitados, repositorios privados y URL por PR según su información oficial. Sin verificar del todo: hacer la prueba antes de decidir.
-   - **Prueba (unos 10 minutos):** el amigo conecta el repositorio privado con su cuenta; el autor abre un PR desde una rama; si aparece la URL de previsualización con el build en verde, funciona para los dos.
+   - **Cloudflare Workers (gratuito):** asientos ilimitados, repositorios privados y URL de previsualización por PR mediante Workers Builds. Verificado y elegido como proveedor de despliegue.
    - La visibilidad se puede cambiar en GitHub en cualquier momento. De privado a público es reversible; de público a privado no del todo (alguien puede haber copiado ya el código).
    - **Decisión actual de despliegue:** Cloudflare Workers (Workers Builds) con `workers_dev` y `preview_urls` en `true`, dejando públicas tanto la web desplegada como las URLs de previsualización de los PR de momento. Limitar quién juega se resuelve con las cuentas de Supabase (Fase 4).
 
