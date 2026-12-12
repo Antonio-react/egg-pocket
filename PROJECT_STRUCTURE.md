@@ -41,7 +41,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 | Ruta              | Estado    | Para qué                                                              |
 | ----------------- | --------- | --------------------------------------------------------------------- |
-| `types.ts`        | 🕐 Fase 1 | Tipos compartidos: `Creature`, `Needs`, `Species`, `Stage`, `Mood`... |
+| `types.ts`        | ✅        | Tipos compartidos: `Creature`, `Needs`, `Species`, `Stage`, `Mood`... |
 | `data/species.ts` | 🕐 Fase 1 | Las 3 especies: estadísticas base, fases, línea evolutiva             |
 | `data/moves.ts`   | 🕐 Fase 2 | Movimientos: tipo, potencia, precisión, efecto                        |
 | `egg.ts`          | 🕐 Fase 1 | Eclosión del huevo y acción "Dar calor"                               |

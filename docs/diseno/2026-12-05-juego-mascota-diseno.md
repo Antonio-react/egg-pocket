@@ -64,11 +64,11 @@ Juego de mascota virtual para el móvil, con criaturas, que mezcla los cuidados 
 
 Nombres y conceptos provisionales, pendientes de decidir.
 
-| Tipo   | Nombre provisional | Concepto                                                     |
-| ------ | ------------------ | ------------------------------------------------------------ |
-| Planta | Brotín             | Semilla redonda con patitas y un brote en la cabeza          |
-| Fuego  | Ascuín             | Trocito de carbón redondo con brillo de brasa en el interior |
-| Agua   | Gotín              | Gota gelatinosa y translúcida que rebota                     |
+| Tipo   | Nombre provisional | Concepto                                                                             |
+| ------ | ------------------ | ------------------------------------------------------------------------------------ |
+| Planta | Bulbasaur          | Criatura cuadrúpeda verde azulada con un bulbo vegetal en el lomo que crece con ella |
+| Fuego  | Charmander         | Pequeño lagarto bípedo naranja con una llama viva ardiendo en la punta de la cola    |
+| Agua   | Squirtle           | Pequeña tortuga azul bípeda con caparazón marrón resistente y cola en espiral        |
 
 - Cada una tiene **3 fases**: bebé, juvenil y adulta.
 - **Triángulo de tipos:** planta > agua > fuego > planta.
@@ -127,7 +127,7 @@ valorActual = max(0, valorGuardado − ritmoPorHora × horasTranscurridas)
 
 - **Niveles:** del 1 al 50. Curva: `xpToNextLevel(n) = round(20 × n^1,5)` [Propuesta, se ajustará probando].
 - **Evolución:** a juvenil en el nivel 15 y a adulta en el nivel 30 [Propuesta].
-- **Estadísticas:** PS, fuerza (ataque), defensa y velocidad. Crecen con el nivel según una base por especie, más los puntos de entrenamiento de los minijuegos (ver 5.7 y 5.8).
+- **Estadísticas:** PS, ataque, defensa y velocidad. Crecen con el nivel según una base por especie, más los puntos de entrenamiento de los minijuegos (ver 5.7 y 5.8).
 
 ### 5.6 Movimientos
 
@@ -139,7 +139,7 @@ valorActual = max(0, valorGuardado − ritmoPorHora × horasTranscurridas)
 
 **Cada minijuego entrena una estadística concreta.** Así cada jugador configura a su criatura como quiere: dos criaturas de la misma especie pueden acabar muy distintas (una rápida y frágil, otra lenta y resistente).
 
-- Habrá **un minijuego por estadística**: PS, fuerza (ataque), defensa y velocidad.
+- Habrá **un minijuego por estadística**: PS, ataque, defensa y velocidad.
 - **Los minijuegos concretos están pendientes de diseñar.** Cada partida debería durar menos de un minuto.
 - Cada partida da:
   - **Experiencia** (de 20 a 40 según la puntuación).
@@ -223,7 +223,7 @@ Las especies, los movimientos y las evoluciones van en `src/game/data/`:
 Cada criatura es un componente de React:
 
 ```tsx
-<Creature species="brotin" stage={1} mood="sad" />
+<Creature species="bulbasaur" stage={1} mood="sad" />
 ```
 
 Las partes (ojos, boca, adornos) cambian según el ánimo: contenta, normal, triste, sucia o dormida. Las animaciones (respirar, rebotar) se hacen con CSS y respetan `prefers-reduced-motion`.
