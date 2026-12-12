@@ -80,8 +80,7 @@ npm run dev           # servidor de desarrollo
 npm run build         # build de producción
 npm run lint          # lint (oxlint)
 npm run typecheck     # comprobación de tipos
+npm run test          # tests (Vitest)
 npm run format        # formatear con Prettier
 npm run format:check  # comprobar el formato (lo usa el CI)
 ```
-
-`npm run test` llegará con el CI (tarea 0.3).

@@ -20,10 +20,10 @@ jobs:
 
     steps:
       - name: Descargar repositorio
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configurar Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'npm'
@@ -39,6 +39,9 @@ jobs:
 
       - name: Comprobar tipos
         run: npm run typecheck
+
+      - name: Ejecutar tests
+        run: npm run test
 
       - name: Build de producción
         run: npm run build
