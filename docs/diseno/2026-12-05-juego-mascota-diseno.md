@@ -60,15 +60,25 @@ Juego de mascota virtual para el móvil, con criaturas, que mezcla los cuidados 
 
 ## 5. Mecánicas del juego
 
-### 5.1 Criaturas iniciales [Propuesta]
+### 5.1 Criaturas iniciales
 
-Nombres y conceptos provisionales, pendientes de decidir.
+Nombres definitivos mientras solo juguemos los dos.
 
-| Tipo   | Nombre provisional | Concepto                                                                             |
-| ------ | ------------------ | ------------------------------------------------------------------------------------ |
-| Planta | Bulbasaur          | Criatura cuadrúpeda verde azulada con un bulbo vegetal en el lomo que crece con ella |
-| Fuego  | Charmander         | Pequeño lagarto bípedo naranja con una llama viva ardiendo en la punta de la cola    |
-| Agua   | Squirtle           | Pequeña tortuga azul bípeda con caparazón marrón resistente y cola en espiral        |
+| Tipo   | Especie    | Línea evolutiva (nv. 1 / 15 / 30)   | Concepto                                                                             |
+| ------ | ---------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
+| Planta | Bulbasaur  | Bulbasaur → Ivysaur → Venusaur      | Criatura cuadrúpeda verde azulada con un bulbo vegetal en el lomo que crece con ella |
+| Fuego  | Charmander | Charmander → Charmeleon → Charizard | Pequeño lagarto bípedo naranja con una llama viva ardiendo en la punta de la cola    |
+| Agua   | Squirtle   | Squirtle → Wartortle → Blastoise    | Pequeña tortuga azul bípeda con caparazón marrón resistente y cola en espiral        |
+
+**Estadísticas base y crecimiento por nivel [Propuesta]:**
+
+| Especie    | Arquetipo              | Base (PS / Atq / Def / Vel) | Suma base | Crecimiento/nivel (PS / Atq / Def / Vel) | Suma crecimiento |
+| ---------- | ---------------------- | --------------------------- | --------- | ---------------------------------------- | ---------------- |
+| Bulbasaur  | Equilibrado (más PS)   | 32 / 23 / 24 / 21           | 100       | +4 / +3 / +3 / +2                        | +12              |
+| Charmander | Ofensivo y rápido      | 26 / 28 / 19 / 27           | 100       | +3 / +4 / +2 / +3                        | +12              |
+| Squirtle   | Defensivo y resistente | 30 / 21 / 29 / 20           | 100       | +4 / +2 / +4 / +2                        | +12              |
+
+> Calibradas para que los puntos de entrenamiento (máximo 50 por estadística) marquen una diferencia real incluso a nivel 50. Se ajustarán probando en las fases 2 y 3.
 
 - Cada una tiene **3 fases**: bebé, juvenil y adulta.
 - **Triángulo de tipos:** planta > agua > fuego > planta.
@@ -386,10 +396,9 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 **Por el equipo:**
 
 1. Nombre definitivo del juego (temporal: **EggPocket**, repositorio `egg-pocket`).
-2. Confirmar o cambiar las 3 criaturas iniciales.
-3. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en SVG (1.6).
-4. Diseñar los 5 minijuegos (uno por estadística y uno general).
-5. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
+2. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en SVG (1.6).
+3. Diseñar los 5 minijuegos (uno por estadística y uno general).
+4. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
 
    |                                     | Privado                                            | Público                              |
    | ----------------------------------- | -------------------------------------------------- | ------------------------------------ |
