@@ -40,5 +40,8 @@ jobs:
       - name: Comprobar tipos
         run: npm run typecheck
 
+      - name: Ejecutar tests
+        run: npm run test
+
       - name: Build de producción
         run: npm run build
