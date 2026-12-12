@@ -64,11 +64,11 @@ Juego de mascota virtual para el móvil, con criaturas, que mezcla los cuidados 
 
 Nombres y conceptos provisionales, pendientes de decidir.
 
-| Tipo   | Nombre provisional | Concepto                                                     |
-| ------ | ------------------ | ------------------------------------------------------------ |
-| Planta | Brotín             | Semilla redonda con patitas y un brote en la cabeza          |
-| Fuego  | Ascuín             | Trocito de carbón redondo con brillo de brasa en el interior |
-| Agua   | Gotín              | Gota gelatinosa y translúcida que rebota                     |
+| Tipo   | Nombre provisional | Concepto                                                                             |
+| ------ | ------------------ | ------------------------------------------------------------------------------------ |
+| Planta | Bulbasaur          | Criatura cuadrúpeda verde azulada con un bulbo vegetal en el lomo que crece con ella |
+| Fuego  | Charmander         | Pequeño lagarto bípedo naranja con una llama viva ardiendo en la punta de la cola    |
+| Agua   | Squirtle           | Pequeña tortuga azul bípeda con caparazón marrón resistente y cola en espiral        |
 
 - Cada una tiene **3 fases**: bebé, juvenil y adulta.
 - **Triángulo de tipos:** planta > agua > fuego > planta.
@@ -223,7 +223,7 @@ Las especies, los movimientos y las evoluciones van en `src/game/data/`:
 Cada criatura es un componente de React:
 
 ```tsx
-<Creature species="brotin" stage={1} mood="sad" />
+<Creature species="bulbasaur" stage={1} mood="sad" />
 ```
 
 Las partes (ojos, boca, adornos) cambian según el ánimo: contenta, normal, triste, sucia o dormida. Las animaciones (respirar, rebotar) se hacen con CSS y respetan `prefers-reduced-motion`.

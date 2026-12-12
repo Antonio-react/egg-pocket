@@ -5,7 +5,7 @@ export type Timestamp = number
 export type ElementType = 'plant' | 'fire' | 'water'
 
 /** Identificador único de cada una de las 3 especies iniciales. */
-export type SpeciesId = 'brotin' | 'ascuin' | 'gotin'
+export type SpeciesId = 'bulbasaur' | 'charmander' | 'squirtle'
 
 /** Fase evolutiva de la criatura: 1 (bebé), 2 (juvenil), 3 (adulta). */
 export type Stage = 1 | 2 | 3
