@@ -42,7 +42,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | Ruta              | Estado    | Para qué                                                              |
 | ----------------- | --------- | --------------------------------------------------------------------- |
 | `types.ts`        | ✅        | Tipos compartidos: `Creature`, `Needs`, `Species`, `Stage`, `Mood`... |
-| `data/species.ts` | 🕐 Fase 1 | Las 3 especies: estadísticas base, fases, línea evolutiva             |
+| `data/species.ts` | ✅        | Las 3 especies: estadísticas base, fases, línea evolutiva             |
 | `data/moves.ts`   | 🕐 Fase 2 | Movimientos: tipo, potencia, precisión, efecto                        |
 | `egg.ts`          | 🕐 Fase 1 | Eclosión del huevo y acción "Dar calor"                               |
 | `needs.ts`        | 🕐 Fase 1 | Desgaste de necesidades, acciones de cuidado, ánimo                   |
@@ -53,7 +53,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `evolution.ts`    | 🕐 Fase 2 | Evolución y aprendizaje de movimientos                                |
 | `rng.ts`          | 🕐 Fase 3 | Generador aleatorio con semilla                                       |
 | `battle/`         | 🕐 Fase 3 | Motor de combate determinista                                         |
-| `*.test.ts`       | 🕐        | Tests junto a cada archivo                                            |
+| `*.test.ts`       | ✅        | Tests junto a cada archivo                                            |
 
 ## `src/storage/` — guardado
 
