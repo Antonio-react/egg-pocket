@@ -88,8 +88,13 @@ Nombres definitivos mientras solo juguemos los dos.
 ### 5.2 Huevo [Propuesta]
 
 - Al elegir una criatura se recibe su huevo.
-- Eclosiona **1 hora** después.
-- La acción **"Dar calor"** adelanta 5 minutos. Se puede usar una vez cada 10 minutos.
+- Eclosiona **1 hora** después. A la hora exacta ya cuenta como eclosionado.
+- La acción **"Dar calor"** adelanta 5 minutos. Se puede usar una vez cada 10 minutos, contados desde el último uso.
+- Si se intenta antes de que pasen esos 10 minutos, no ocurre nada y el huevo queda igual.
+- Cuando pasan exactamente 10 minutos, ya se puede volver a usar.
+- Un huevo que ya ha eclosionado no se puede calentar.
+- **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y un texto lo explica ("El fuego todavía está caliente. Espera a que se apague para encenderlo"). Una vez eclosionado el huevo, el botón desaparece.
+- **Fogata:** debajo del huevo, con el fuego encendido durante los 10 minutos de espera. Cuando ya se puede dar calor, el fuego se apaga (o no se muestra la fogata; se decide al dibujarla).
 - Nada malo le pasa al huevo si no se le hace caso.
 
 ### 5.3 Necesidades (tiempo real)
