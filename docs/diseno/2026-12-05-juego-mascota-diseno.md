@@ -109,16 +109,24 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 
 > **Por qué existe "Mimar":** si la felicidad solo subiera con minijuegos (que gastan energía), con unos 8 puntos de energía al día no se compensaría lo que baja (120 al día). La criatura acabaría triste aunque se la cuidara bien.
 
-**Técnica:** no se usan temporizadores. Se guardan los valores y la marca de tiempo `needsUpdatedAt`. Al leer, se calcula lo que han bajado desde entonces:
+**Técnica:** no se usan temporizadores. Se guardan los valores y una marca de tiempo independiente por necesidad (`satietyUpdatedAt`, `hygieneUpdatedAt`, `happinessUpdatedAt`). Al leer, se calcula cuántos puntos completos han bajado desde la marca de tiempo de cada una:
 
 ```
-valorActual = max(0, valorGuardado − floor(ritmoPorHora × horasTranscurridas))
+valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPunto))
 ```
 
-- **Valores iniciales al eclosionar [Propuesta]:** las tres necesidades empiezan en `100` (`lastPettedAt = null`).
-- **Cálculo en enteros y acciones [Propuesta]:** el desgaste descuenta puntos completos con `Math.floor` (saciedad pierde 1 punto cada 10 min, felicidad cada 12 min e higiene cada 15 min), acotado entre `0` y `100` y sin variación si `now < updatedAt`. Al ejecutar una acción (`feed`, `clean`, `pet`), primero se aplica el desgaste hasta `now`, después el efecto acotado a `100` y se actualiza `updatedAt`. Si «Mimar» se intenta durante su enfriamiento de 30 minutos, no tiene efecto (no modifica valores ni marcas de tiempo).
+- **Valores iniciales al eclosionar [Propuesta]:** saciedad `75`, higiene `49` y felicidad `100` (`lastPettedAt = null`), para que el aviso de higiene (`< 50`) esté activo nada más nacer y se pueda interactuar enseguida.
+- **Cálculo en enteros y acciones [Propuesta]:** cada necesidad descuenta 1 punto completo al cumplirse su intervalo (saciedad cada 10 min, felicidad cada 12 min e higiene cada 15 min), acotada entre `0` y `100` y sin variación si `now < marca`. Al ejecutar una acción (`feed`, `clean`, `pet`), solo se modifica la necesidad afectada (sin tocar las otras dos):
+  - Si la necesidad actual ya está en `100`, la acción no tiene efecto (no-op; en `pet` tampoco consume el enfriamiento de 30 minutos).
+  - Si partía de `0` o alcanza `100`, su marca de tiempo se reinicia a `now` (sin retroceder si `now < marca`).
+  - En el resto de casos, su marca de tiempo avanza en múltiplos exactos del intervalo (`marca + puntosPerdidos × intervalo`), conservando la fracción de tiempo restante hasta el siguiente punto.
 
 **Si se descuida (opción B elegida):** nunca muere. Por debajo de 25 en alguna necesidad se pone triste o sucia (cambia su expresión) y **no gana experiencia**.
+
+**Umbrales visuales de higiene [Propuesta]:** son dos umbrales distintos y separados del cálculo de `Mood` (que mantiene 5 ánimos para la tarea 1.6):
+
+- `hygiene < 50`: aviso visual suave de suciedad en la interfaz (no cambia el `Mood` a `dirty`).
+- `hygiene < 25`: aviso visual más intenso en la interfaz, cambio de `Mood` a `dirty` y multiplicador `×0` de experiencia.
 
 **Cálculo y prioridad del ánimo [Propuesta]:** el ánimo se deriva al leer según este orden de prioridad:
 
@@ -260,10 +268,10 @@ Las partes (ojos, boca, adornos) cambian según el ánimo: contenta, normal, tri
 
 ### 7.1 Tablas
 
-| Tabla       | Campos principales                                                                                                                                                                                                                              |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`  | `id` (= usuario de Auth), `username`                                                                                                                                                                                                            |
-| `creatures` | `id`, `owner_id` (único: una por persona), `species_id`, `nickname`, `stage`, `level`, `xp`, `satiety`, `hygiene`, `happiness`, `needs_updated_at`, `energy`, `energy_updated_at`, `hatch_at`, `training_points` (JSON: puntos por estadística) |
+| Tabla       | Campos principales                                                                                                                                                                                                                                                                              |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`  | `id` (= usuario de Auth), `username`                                                                                                                                                                                                                                                            |
+| `creatures` | `id`, `owner_id` (único: una por persona), `species_id`, `nickname`, `stage`, `level`, `xp`, `satiety`, `hygiene`, `happiness`, `satiety_updated_at`, `hygiene_updated_at`, `happiness_updated_at`, `energy`, `energy_updated_at`, `hatch_at`, `training_points` (JSON: puntos por estadística) |
 
 > Las estadísticas finales **no se guardan**: se calculan con especie + nivel + `training_points`. Guardar un dato que se puede calcular es duplicarlo, y los duplicados acaban desincronizándose.
 > | `creature_moves` | `creature_id`, `move_id`, `slot` (1–4) |
