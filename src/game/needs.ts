@@ -9,14 +9,34 @@ export const MAX_NEED = 100
 /** Umbral por debajo del cual una necesidad se considera baja (triste o sucia, multiplicador ×0). */
 export const LOW_NEED_THRESHOLD = 25
 
+/** Umbral de higiene por debajo del cual la interfaz muestra un aviso visual suave de suciedad. */
+export const HYGIENE_WARNING_THRESHOLD = 50
+
 /** Umbral por encima del cual todas las necesidades indican bienestar alto (contenta, multiplicador ×1,5). */
 export const HIGH_NEED_THRESHOLD = 70
+
+/** Valores iniciales de las necesidades al eclosionar el huevo. */
+export const INITIAL_NEEDS: Readonly<Needs> = {
+  satiety: 75,
+  hygiene: 49,
+  happiness: 100,
+}
 
 /** Puntos que baja cada necesidad por cada hora real transcurrida. */
 export const NEED_DECAY_PER_HOUR: Readonly<Needs> = {
   satiety: 6,
   hygiene: 4,
   happiness: 5,
+}
+
+const MINUTE_MS = 60 * 1000
+const HOUR_MS = 60 * MINUTE_MS
+
+/** Milisegundos necesarios para perder 1 punto completo en cada necesidad. */
+export const NEED_DECAY_INTERVAL_MS: Readonly<Needs> = {
+  satiety: HOUR_MS / NEED_DECAY_PER_HOUR.satiety,
+  hygiene: HOUR_MS / NEED_DECAY_PER_HOUR.hygiene,
+  happiness: HOUR_MS / NEED_DECAY_PER_HOUR.happiness,
 }
 
 /** Puntos de saciedad que recupera la acción «Comer». */
@@ -26,9 +46,7 @@ export const FEED_SATIETY_GAIN = 30
 export const PET_HAPPINESS_GAIN = 10
 
 /** Tiempo de espera obligatorio entre mimos (30 minutos en milisegundos). */
-export const PET_COOLDOWN_MS = 30 * 60 * 1000
-
-const MS_PER_HOUR = 60 * 60 * 1000
+export const PET_COOLDOWN_MS = 30 * MINUTE_MS
 
 function clampNeed(value: number): number {
   return Math.min(MAX_NEED, Math.max(MIN_NEED, Math.trunc(value)))
@@ -36,50 +54,91 @@ function clampNeed(value: number): number {
 
 function decayNeed(
   value: number,
-  ratePerHour: number,
-  elapsedMs: number,
-): number {
+  updatedAt: Timestamp,
+  intervalMs: number,
+  now: Timestamp,
+): { current: number; pointsLost: number } {
   const base = clampNeed(value)
+  const elapsedMs = now - updatedAt
+
   if (elapsedMs <= 0 || base <= MIN_NEED) {
-    return base
+    return { current: base, pointsLost: 0 }
   }
 
-  // Evita desbordamientos de multiplicación cuando `elapsedMs` es muy grande.
-  const maxUsefulMs = Math.ceil((base * MS_PER_HOUR) / ratePerHour)
-  if (elapsedMs >= maxUsefulMs) {
-    return MIN_NEED
+  if (elapsedMs >= base * intervalMs) {
+    return { current: MIN_NEED, pointsLost: base }
   }
 
-  const loss = Math.floor((elapsedMs * ratePerHour) / MS_PER_HOUR)
-  return clampNeed(base - loss)
+  const pointsLost = Math.floor(elapsedMs / intervalMs)
+  return {
+    current: clampNeed(base - pointsLost),
+    pointsLost,
+  }
 }
 
-/** Crea el estado inicial de necesidades al eclosionar el huevo (todas al máximo). */
+function applyNeedGain(
+  value: number,
+  updatedAt: Timestamp,
+  intervalMs: number,
+  gain: number,
+  now: Timestamp,
+): { value: number; updatedAt: Timestamp } | null {
+  const { current, pointsLost } = decayNeed(value, updatedAt, intervalMs, now)
+
+  if (current >= MAX_NEED) {
+    return null
+  }
+
+  const nextValue = clampNeed(current + gain)
+  const nextUpdatedAt =
+    current === MIN_NEED || nextValue === MAX_NEED
+      ? Math.max(updatedAt, now)
+      : updatedAt + pointsLost * intervalMs
+
+  return {
+    value: nextValue,
+    updatedAt: nextUpdatedAt,
+  }
+}
+
+/**
+ * Crea el estado inicial de necesidades al eclosionar el huevo
+ * (saciedad 75, higiene 49 y felicidad 100, con marcas independientes en `now`).
+ */
 export function createInitialNeeds(now: Timestamp): NeedsState {
   return {
-    satiety: MAX_NEED,
-    hygiene: MAX_NEED,
-    happiness: MAX_NEED,
-    updatedAt: now,
+    ...INITIAL_NEEDS,
+    satietyUpdatedAt: now,
+    hygieneUpdatedAt: now,
+    happinessUpdatedAt: now,
     lastPettedAt: null,
   }
 }
 
 /**
  * Calcula los valores actuales de las tres necesidades en `now` aplicando el desgaste
- * acumulado desde `state.updatedAt`, en enteros acotados entre 0 y 100.
+ * acumulado desde la marca de tiempo de cada una, en enteros acotados entre 0 y 100.
  */
 export function getCurrentNeeds(state: NeedsState, now: Timestamp): Needs {
-  const elapsedMs = Math.max(0, now - state.updatedAt)
-
   return {
-    satiety: decayNeed(state.satiety, NEED_DECAY_PER_HOUR.satiety, elapsedMs),
-    hygiene: decayNeed(state.hygiene, NEED_DECAY_PER_HOUR.hygiene, elapsedMs),
+    satiety: decayNeed(
+      state.satiety,
+      state.satietyUpdatedAt,
+      NEED_DECAY_INTERVAL_MS.satiety,
+      now,
+    ).current,
+    hygiene: decayNeed(
+      state.hygiene,
+      state.hygieneUpdatedAt,
+      NEED_DECAY_INTERVAL_MS.hygiene,
+      now,
+    ).current,
     happiness: decayNeed(
       state.happiness,
-      NEED_DECAY_PER_HOUR.happiness,
-      elapsedMs,
-    ),
+      state.happinessUpdatedAt,
+      NEED_DECAY_INTERVAL_MS.happiness,
+      now,
+    ).current,
   }
 }
 
@@ -100,45 +159,79 @@ export function canPet(state: NeedsState, now: Timestamp): boolean {
   return getPetCooldownRemainingMs(state, now) === 0
 }
 
-/** Aplica el desgaste hasta `now` y da de comer a la criatura (+30 de saciedad, máximo 100). */
+/**
+ * Da de comer a la criatura (+30 de saciedad, máximo 100), sin tocar las otras necesidades.
+ * Si la saciedad actual ya está en 100, devuelve el estado sin cambios.
+ */
 export function feed(state: NeedsState, now: Timestamp): NeedsState {
-  const current = getCurrentNeeds(state, now)
+  const updated = applyNeedGain(
+    state.satiety,
+    state.satietyUpdatedAt,
+    NEED_DECAY_INTERVAL_MS.satiety,
+    FEED_SATIETY_GAIN,
+    now,
+  )
 
-  return {
-    ...current,
-    satiety: clampNeed(current.satiety + FEED_SATIETY_GAIN),
-    updatedAt: Math.max(state.updatedAt, now),
-    lastPettedAt: state.lastPettedAt,
+  if (updated === null) {
+    return state
   }
-}
-
-/** Aplica el desgaste hasta `now` y limpia a la criatura (higiene a 100). */
-export function clean(state: NeedsState, now: Timestamp): NeedsState {
-  const current = getCurrentNeeds(state, now)
 
   return {
-    ...current,
-    hygiene: MAX_NEED,
-    updatedAt: Math.max(state.updatedAt, now),
-    lastPettedAt: state.lastPettedAt,
+    ...state,
+    satiety: updated.value,
+    satietyUpdatedAt: updated.updatedAt,
   }
 }
 
 /**
- * Aplica el desgaste hasta `now` y mima a la criatura (+10 de felicidad, máximo 100).
- * Si todavía está en enfriamiento (30 minutos), devuelve el estado sin cambios.
+ * Limpia a la criatura (higiene a 100), sin tocar las otras necesidades.
+ * Si la higiene actual ya está en 100, devuelve el estado sin cambios.
+ */
+export function clean(state: NeedsState, now: Timestamp): NeedsState {
+  const updated = applyNeedGain(
+    state.hygiene,
+    state.hygieneUpdatedAt,
+    NEED_DECAY_INTERVAL_MS.hygiene,
+    MAX_NEED,
+    now,
+  )
+
+  if (updated === null) {
+    return state
+  }
+
+  return {
+    ...state,
+    hygiene: updated.value,
+    hygieneUpdatedAt: updated.updatedAt,
+  }
+}
+
+/**
+ * Mima a la criatura (+10 de felicidad, máximo 100), sin tocar las otras necesidades.
+ * Si está en enfriamiento (30 minutos) o la felicidad actual ya está en 100, devuelve el estado sin cambios.
  */
 export function pet(state: NeedsState, now: Timestamp): NeedsState {
   if (!canPet(state, now)) {
     return state
   }
 
-  const current = getCurrentNeeds(state, now)
+  const updated = applyNeedGain(
+    state.happiness,
+    state.happinessUpdatedAt,
+    NEED_DECAY_INTERVAL_MS.happiness,
+    PET_HAPPINESS_GAIN,
+    now,
+  )
+
+  if (updated === null) {
+    return state
+  }
 
   return {
-    ...current,
-    happiness: clampNeed(current.happiness + PET_HAPPINESS_GAIN),
-    updatedAt: Math.max(state.updatedAt, now),
+    ...state,
+    happiness: updated.value,
+    happinessUpdatedAt: updated.updatedAt,
     lastPettedAt: now,
   }
 }

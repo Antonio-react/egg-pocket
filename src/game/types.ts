@@ -87,10 +87,14 @@ export interface Needs {
   happiness: number
 }
 
-/** Estado persistido de las necesidades (valores + marcas de tiempo, sin temporizadores). */
+/** Estado persistido de las necesidades (valores + marcas de tiempo por necesidad, sin temporizadores). */
 export interface NeedsState extends Needs {
-  /** Marca de tiempo (ms) de la última actualización de necesidades. */
-  updatedAt: Timestamp
+  /** Marca de tiempo (ms) de referencia para el desgaste de saciedad. */
+  satietyUpdatedAt: Timestamp
+  /** Marca de tiempo (ms) de referencia para el desgaste de higiene. */
+  hygieneUpdatedAt: Timestamp
+  /** Marca de tiempo (ms) de referencia para el desgaste de felicidad. */
+  happinessUpdatedAt: Timestamp
   /** Marca de tiempo (ms) del último uso de «Mimar» (cada 30 min), o `null` si nunca se usó. */
   lastPettedAt: Timestamp | null
 }
