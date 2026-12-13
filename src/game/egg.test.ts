@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { HATCH_DURATION_MS, createEgg, isHatched } from './egg.ts'
+import {
+  HATCH_DURATION_MS,
+  WARM_REDUCTION_MS,
+  createEgg,
+  isHatched,
+  warmEgg,
+} from './egg.ts'
 
 const NOW = 1_000_000
 
@@ -23,5 +29,26 @@ describe('isHatched', () => {
     const egg = createEgg(NOW)
 
     expect(isHatched(egg, NOW + 2 * HATCH_DURATION_MS)).toBe(true)
+  })
+})
+
+describe('warmEgg', () => {
+  it('adelanta la eclosión 5 minutos y guarda cuándo se dio calor', () => {
+    const egg = createEgg(NOW)
+    const warmedAt = NOW + 1000
+    const warmed = warmEgg(egg, warmedAt)
+
+    expect(warmed.hatchAt).toBe(egg.hatchAt - WARM_REDUCTION_MS)
+    expect(warmed.lastWarmedAt).toBe(warmedAt)
+  })
+
+  it('no modifica el huevo original', () => {
+    const egg = createEgg(NOW)
+    const originalHatchAt = egg.hatchAt
+
+    warmEgg(egg, NOW + 1000)
+
+    expect(egg.hatchAt).toBe(originalHatchAt)
+    expect(egg.lastWarmedAt).toBe(null)
   })
 })

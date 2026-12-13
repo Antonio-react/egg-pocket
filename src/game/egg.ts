@@ -15,3 +15,15 @@ export function createEgg(now: Timestamp): EggState {
 export function isHatched(egg: EggState, now: Timestamp): boolean {
   return now >= egg.hatchAt
 }
+
+/** Tiempo que se adelanta la eclosión cada vez que se da calor, en milisegundos. */
+export const WARM_REDUCTION_MS = 5 * 60 * 1000
+
+/** Da calor al huevo: adelanta la eclosión y anota cuándo se hizo. Devuelve un huevo nuevo. */
+export function warmEgg(egg: EggState, now: Timestamp): EggState {
+  return {
+    ...egg,
+    hatchAt: egg.hatchAt - WARM_REDUCTION_MS,
+    lastWarmedAt: now,
+  }
+}
