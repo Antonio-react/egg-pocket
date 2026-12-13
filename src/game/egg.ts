@@ -19,15 +19,6 @@ export function isHatched(egg: EggState, now: Timestamp): boolean {
 /** Tiempo que se adelanta la eclosión cada vez que se da calor, en milisegundos. */
 export const WARM_REDUCTION_MS = 5 * 60 * 1000
 
-/** Da calor al huevo: adelanta la eclosión y anota cuándo se hizo. Devuelve un huevo nuevo. */
-export function warmEgg(egg: EggState, now: Timestamp): EggState {
-  return {
-    ...egg,
-    hatchAt: egg.hatchAt - WARM_REDUCTION_MS,
-    lastWarmedAt: now,
-  }
-}
-
 /** Tiempo mínimo entre dos usos de «Dar calor», en milisegundos. */
 export const WARM_COOLDOWN_MS = 10 * 60 * 1000
 
@@ -36,4 +27,17 @@ export function canWarm(egg: EggState, now: Timestamp): boolean {
   if (isHatched(egg, now)) return false
   if (egg.lastWarmedAt === null) return true
   return now - egg.lastWarmedAt >= WARM_COOLDOWN_MS
+}
+
+/**
+ * Da calor al huevo: adelanta la eclosión y anota cuándo se hizo.
+ * Si no se puede (todavía no ha pasado la espera o el huevo ya ha eclosionado), devuelve el huevo sin cambios.
+ */
+export function warmEgg(egg: EggState, now: Timestamp): EggState {
+  if (!canWarm(egg, now)) return egg
+  return {
+    ...egg,
+    hatchAt: egg.hatchAt - WARM_REDUCTION_MS,
+    lastWarmedAt: now,
+  }
 }

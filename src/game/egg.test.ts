@@ -32,6 +32,18 @@ describe('isHatched', () => {
 
     expect(isHatched(egg, NOW + 2 * HATCH_DURATION_MS)).toBe(true)
   })
+
+  it('ha eclosionado justo a la hora de eclosión', () => {
+    const egg = createEgg(NOW)
+
+    expect(isHatched(egg, egg.hatchAt)).toBe(true)
+  })
+
+  it('no ha eclosionado un milisegundo antes de la hora de eclosión', () => {
+    const egg = createEgg(NOW)
+
+    expect(isHatched(egg, egg.hatchAt - 1)).toBe(false)
+  })
 })
 
 describe('warmEgg', () => {
@@ -53,6 +65,23 @@ describe('warmEgg', () => {
     expect(egg.hatchAt).toBe(originalHatchAt)
     expect(egg.lastWarmedAt).toBe(null)
   })
+
+  it('no cambia el huevo si todavía no han pasado 10 minutos desde el último calor', () => {
+    const warmedAt = NOW + 1000
+    const egg = warmEgg(createEgg(NOW), warmedAt)
+
+    const result = warmEgg(egg, warmedAt + WARM_COOLDOWN_MS - 1)
+
+    expect(result).toEqual(egg)
+  })
+
+  it('no cambia el huevo si ya ha eclosionado', () => {
+    const egg = createEgg(NOW)
+
+    const result = warmEgg(egg, NOW + 2 * HATCH_DURATION_MS)
+
+    expect(result).toEqual(egg)
+  })
 })
 
 describe('canWarm', () => {
@@ -64,14 +93,14 @@ describe('canWarm', () => {
 
   it('no permite dar calor antes de que pasen 10 minutos desde el último calor', () => {
     const warmedAt = NOW + 1000
-    const egg = warmEgg(createEgg(NOW), warmedAt)
+    const egg = { ...createEgg(NOW), lastWarmedAt: warmedAt }
 
     expect(canWarm(egg, warmedAt + WARM_COOLDOWN_MS - 1)).toBe(false)
   })
 
   it('permite dar calor cuando pasan exactamente 10 minutos', () => {
     const warmedAt = NOW + 1000
-    const egg = warmEgg(createEgg(NOW), warmedAt)
+    const egg = { ...createEgg(NOW), lastWarmedAt: warmedAt }
 
     expect(canWarm(egg, warmedAt + WARM_COOLDOWN_MS)).toBe(true)
   })
