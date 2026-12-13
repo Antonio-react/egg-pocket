@@ -107,10 +107,23 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 **Técnica:** no se usan temporizadores. Se guardan los valores y la marca de tiempo `needsUpdatedAt`. Al leer, se calcula lo que han bajado desde entonces:
 
 ```
-valorActual = max(0, valorGuardado − ritmoPorHora × horasTranscurridas)
+valorActual = max(0, valorGuardado − floor(ritmoPorHora × horasTranscurridas))
 ```
 
+- **Valores iniciales al eclosionar [Propuesta]:** las tres necesidades empiezan en `100` (`lastPettedAt = null`).
+- **Cálculo en enteros y acciones [Propuesta]:** el desgaste descuenta puntos completos con `Math.floor` (saciedad pierde 1 punto cada 10 min, felicidad cada 12 min e higiene cada 15 min), acotado entre `0` y `100` y sin variación si `now < updatedAt`. Al ejecutar una acción (`feed`, `clean`, `pet`), primero se aplica el desgaste hasta `now`, después el efecto acotado a `100` y se actualiza `updatedAt`. Si «Mimar» se intenta durante su enfriamiento de 30 minutos, no tiene efecto (no modifica valores ni marcas de tiempo).
+
 **Si se descuida (opción B elegida):** nunca muere. Por debajo de 25 en alguna necesidad se pone triste o sucia (cambia su expresión) y **no gana experiencia**.
+
+**Cálculo y prioridad del ánimo [Propuesta]:** el ánimo se deriva al leer según este orden de prioridad:
+
+| Prioridad | Ánimo      | Condición                                                         |
+| --------- | ---------- | ----------------------------------------------------------------- |
+| 1         | `sleeping` | Sin energía (`energy <= 0`)                                       |
+| 2         | `dirty`    | `hygiene < 25`                                                    |
+| 3         | `sad`      | `satiety < 25` o `happiness < 25`                                 |
+| 4         | `happy`    | Todas las necesidades `> 70` (alineado con el multiplicador ×1,5) |
+| 5         | `normal`   | Resto de casos (todas en `25–100` y alguna `<= 70`)               |
 
 ### 5.4 Energía y descanso
 

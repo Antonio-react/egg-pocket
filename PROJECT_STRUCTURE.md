@@ -45,7 +45,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `data/species.ts` | ✅        | Las 3 especies: estadísticas base, fases, línea evolutiva             |
 | `data/moves.ts`   | 🕐 Fase 2 | Movimientos: tipo, potencia, precisión, efecto                        |
 | `egg.ts`          | 🕐 Fase 1 | Eclosión del huevo y acción "Dar calor"                               |
-| `needs.ts`        | 🕐 Fase 1 | Desgaste de necesidades, acciones de cuidado, ánimo                   |
+| `needs.ts`        | ✅        | Desgaste de necesidades, acciones de cuidado, ánimo                   |
 | `energy.ts`       | 🕐 Fase 2 | Energía y su recarga                                                  |
 | `xp.ts`           | 🕐 Fase 2 | Experiencia, niveles, multiplicador de bienestar                      |
 | `training.ts`     | 🕐 Fase 2 | Puntos de entrenamiento (en cuartos) y tope blando                    |
