@@ -27,3 +27,13 @@ export function warmEgg(egg: EggState, now: Timestamp): EggState {
     lastWarmedAt: now,
   }
 }
+
+/** Tiempo mínimo entre dos usos de «Dar calor», en milisegundos. */
+export const WARM_COOLDOWN_MS = 10 * 60 * 1000
+
+/** Indica si se puede dar calor al huevo en el instante `now`. */
+export function canWarm(egg: EggState, now: Timestamp): boolean {
+  if (isHatched(egg, now)) return false
+  if (egg.lastWarmedAt === null) return true
+  return now - egg.lastWarmedAt >= WARM_COOLDOWN_MS
+}

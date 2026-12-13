@@ -5,6 +5,8 @@ import {
   createEgg,
   isHatched,
   warmEgg,
+  canWarm,
+  WARM_COOLDOWN_MS,
 } from './egg.ts'
 
 const NOW = 1_000_000
@@ -50,5 +52,33 @@ describe('warmEgg', () => {
 
     expect(egg.hatchAt).toBe(originalHatchAt)
     expect(egg.lastWarmedAt).toBe(null)
+  })
+})
+
+describe('canWarm', () => {
+  it('permite dar calor a un huevo al que nunca se le ha dado', () => {
+    const egg = createEgg(NOW)
+
+    expect(canWarm(egg, NOW)).toBe(true)
+  })
+
+  it('no permite dar calor antes de que pasen 10 minutos desde el último calor', () => {
+    const warmedAt = NOW + 1000
+    const egg = warmEgg(createEgg(NOW), warmedAt)
+
+    expect(canWarm(egg, warmedAt + WARM_COOLDOWN_MS - 1)).toBe(false)
+  })
+
+  it('permite dar calor cuando pasan exactamente 10 minutos', () => {
+    const warmedAt = NOW + 1000
+    const egg = warmEgg(createEgg(NOW), warmedAt)
+
+    expect(canWarm(egg, warmedAt + WARM_COOLDOWN_MS)).toBe(true)
+  })
+
+  it('no permite dar calor a un huevo que ya ha eclosionado', () => {
+    const egg = createEgg(NOW)
+
+    expect(canWarm(egg, NOW + 2 * HATCH_DURATION_MS)).toBe(false)
   })
 })
