@@ -10,3 +10,8 @@ export function createEgg(now: Timestamp): EggState {
     lastWarmedAt: null,
   }
 }
+
+/** Indica si el huevo ya ha eclosionado en el instante `now`. */
+export function isHatched(egg: EggState, now: Timestamp): boolean {
+  return now >= egg.hatchAt
+}
