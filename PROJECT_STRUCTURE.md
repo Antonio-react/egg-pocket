@@ -28,12 +28,12 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## `src/` — entrada de la aplicación
 
-| Ruta        | Estado | Para qué                                   |
-| ----------- | ------ | ------------------------------------------ |
-| `main.tsx`  | ✅     | Arranca React y monta `<App />`            |
-| `App.tsx`   | ✅     | Componente raíz (pantalla provisional)     |
-| `index.css` | ✅     | Estilos globales e importación de Tailwind |
-| `assets/`   | ✅     | Imágenes y recursos estáticos (vacía)      |
+| Ruta        | Estado | Para qué                                                                            |
+| ----------- | ------ | ----------------------------------------------------------------------------------- |
+| `main.tsx`  | ✅     | Arranca React y monta `<App />`                                                     |
+| `App.tsx`   | ✅     | Componente raíz (pantalla provisional)                                              |
+| `index.css` | ✅     | Estilos globales e importación de Tailwind                                          |
+| `assets/`   | ✅     | Imágenes estáticas (`creatures/`: sprites WebP estilo anime con fondo transparente) |
 
 ## `src/game/` — lógica del juego (TypeScript puro)
 
@@ -65,11 +65,11 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/ui/` — interfaz
 
-| Ruta          | Estado    | Para qué                                                                                               |
-| ------------- | --------- | ------------------------------------------------------------------------------------------------------ |
-| `creatures/`  | ✅        | Criaturas, huevos y fogata en SVG estilo anime: `Creature`, `Egg`, `Campfire`, `metadata.ts`, `anime/` |
-| `screens/`    | 🕐 Fase 1 | Pantallas: elegir inicial, huevo, casa, minijuegos, combate                                            |
-| `components/` | 🕐 Fase 1 | Piezas reutilizables: barras de necesidad, botones                                                     |
+| Ruta          | Estado    | Para qué                                                                                                             |
+| ------------- | --------- | -------------------------------------------------------------------------------------------------------------------- |
+| `creatures/`  | ✅        | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts` |
+| `screens/`    | 🕐 Fase 1 | Pantallas: elegir inicial, huevo, casa, minijuegos, combate                                                          |
+| `components/` | 🕐 Fase 1 | Piezas reutilizables: barras de necesidad, botones                                                                   |
 
 ## `src/hooks/`
 
