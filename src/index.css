@@ -1,1 +1,295 @@
 @import 'tailwindcss';
+
+@keyframes creature-breathe {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(0.5px) scaleY(0.97);
+  }
+}
+
+@keyframes creature-bounce {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  30% {
+    transform: translateY(-4px) scale(1.03, 0.98);
+  }
+  55% {
+    transform: translateY(0) scale(0.98, 1.02);
+  }
+  75% {
+    transform: translateY(-2px) scale(1.01, 0.99);
+  }
+}
+
+@keyframes creature-droop {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(1.5px) scaleY(0.96);
+  }
+}
+
+@keyframes creature-shiver {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-1px);
+  }
+  40% {
+    transform: translateX(1px);
+  }
+  60% {
+    transform: translateX(-0.75px);
+  }
+  80% {
+    transform: translateX(0.75px);
+  }
+}
+
+@keyframes creature-sleep {
+  0%,
+  100% {
+    transform: translateY(0) scaleY(1);
+  }
+  50% {
+    transform: translateY(1px) scaleY(0.965);
+  }
+}
+
+@keyframes pixel-zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 2px);
+  }
+  25% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(2px, -4px);
+  }
+}
+
+@keyframes pixel-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.1);
+  }
+}
+
+@keyframes pixel-float {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes pixel-drip {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(1.5px);
+  }
+}
+
+@keyframes egg-idle {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(-1.5deg) translateY(-0.5px);
+  }
+  75% {
+    transform: rotate(1.5deg) translateY(-0.5px);
+  }
+}
+
+@keyframes egg-warm {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-1.5px) scale(1.02);
+  }
+}
+
+@keyframes egg-hatch {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  15% {
+    transform: rotate(-5deg) translateY(-2px);
+  }
+  30% {
+    transform: rotate(5deg) translateY(-2px);
+  }
+  45% {
+    transform: rotate(-3deg) translateY(-1px);
+  }
+  60% {
+    transform: rotate(3deg) translateY(0);
+  }
+}
+
+@keyframes fire-flicker {
+  0%,
+  100% {
+    transform: scaleY(1) translateY(0);
+  }
+  33% {
+    transform: scaleY(1.07) translateY(-0.6px);
+  }
+  66% {
+    transform: scaleY(0.95) translateY(0.4px);
+  }
+}
+
+@keyframes fire-core {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.95;
+  }
+  50% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+}
+
+@keyframes ember-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
+
+.animate-creature-breathe {
+  animation: creature-breathe 2.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-creature-bounce {
+  animation: creature-bounce 1.2s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-creature-droop {
+  animation: creature-droop 3s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-creature-shiver {
+  animation: creature-shiver 1.8s steps(2, end) infinite;
+  transform-origin: bottom center;
+}
+
+.animate-creature-sleep {
+  animation: creature-sleep 3.4s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-pixel-zzz {
+  animation: pixel-zzz 2.2s steps(4, end) infinite;
+}
+
+.animate-pixel-twinkle {
+  animation: pixel-twinkle 1.3s steps(2, end) infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.animate-pixel-float {
+  animation: pixel-float 1.8s ease-in-out infinite;
+}
+
+.animate-pixel-drip {
+  animation: pixel-drip 1.6s steps(2, end) infinite;
+}
+
+.animate-egg-idle {
+  animation: egg-idle 3.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-egg-warm {
+  animation: egg-warm 1.6s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-egg-hatch {
+  animation: egg-hatch 1.1s ease-in-out infinite;
+  transform-origin: bottom center;
+}
+
+.animate-fire-flicker {
+  animation: fire-flicker 0.65s steps(3, end) infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.animate-fire-core {
+  animation: fire-core 0.5s steps(2, end) infinite;
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+
+.animate-ember-rise {
+  animation: ember-rise 1.4s steps(4, end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-creature-breathe,
+  .animate-creature-bounce,
+  .animate-creature-droop,
+  .animate-creature-shiver,
+  .animate-creature-sleep,
+  .animate-pixel-zzz,
+  .animate-pixel-twinkle,
+  .animate-pixel-float,
+  .animate-pixel-drip,
+  .animate-egg-idle,
+  .animate-egg-warm,
+  .animate-egg-hatch,
+  .animate-fire-flicker,
+  .animate-fire-core,
+  .animate-ember-rise {
+    animation: none !important;
+    transition: none !important;
+  }
+}
