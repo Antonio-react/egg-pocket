@@ -94,7 +94,7 @@ Nombres definitivos mientras solo juguemos los dos.
 - Cuando pasan exactamente 10 minutos, ya se puede volver a usar.
 - Un huevo que ya ha eclosionado no se puede calentar.
 - **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y un texto lo explica ("El fuego todavía está caliente. Espera a que se apague para encenderlo"). Una vez eclosionado el huevo, el botón desaparece.
-- **Diseño y fogata:** cada especie tiene un huevo distinto en SVG pixel art (`bulbasaur`, `charmander`, `squirtle`). Debajo del huevo aparece la fogata con el fuego encendido durante los 10 minutos de espera y apagada cuando ya se puede dar calor.
+- **Diseño y fogata:** cada especie tiene un huevo distinto en SVG estilo anime (`bulbasaur`, `charmander`, `squirtle`). Debajo del huevo aparece la fogata con el fuego encendido durante los 10 minutos de espera y apagada cuando ya se puede dar calor.
 - Nada malo le pasa al huevo si no se le hace caso.
 
 ### 5.3 Necesidades (tiempo real)
@@ -254,9 +254,9 @@ Las especies, los movimientos y las evoluciones van en `src/game/data/`:
 - se versionan con Git;
 - no gastan consultas.
 
-### 6.3 Criaturas, huevos y fogata en SVG pixel art
+### 6.3 Criaturas, huevos y fogata en SVG estilo anime
 
-Cada criatura es un componente de React en SVG pixel art (cuadrícula 32×32 con `shapeRendering="crispEdges"`):
+Cada criatura es un componente de React en SVG vectorial estilo anime (cel-shading, `viewBox="0 0 128 128"`):
 
 ```tsx
 <Creature species="bulbasaur" stage={1} mood="sad" />
@@ -264,7 +264,7 @@ Cada criatura es un componente de React en SVG pixel art (cuadrícula 32×32 con
 <Campfire lit />
 ```
 
-Tanto la expresión y pose de la criatura (ojos, boca, manchas de barro, lágrimas o tamaño de la llama) como los pequeños acentos animados cambian según el ánimo: contenta, normal, triste, sucia o dormida. Los huevos tienen un diseño propio por especie sobre una fogata animada cuando está encendida. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
+Tanto la expresión y pose de la criatura (ojos anime, boca, manchas de barro, lágrimas o tamaño de la llama) como los pequeños acentos animados cambian según el ánimo: contenta, normal, triste, sucia o dormida. Los huevos tienen un diseño propio por especie sobre una fogata animada cuando está encendida. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
 
 ## 7. Base de datos (Fase 4)
 
