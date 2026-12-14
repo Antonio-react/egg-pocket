@@ -94,7 +94,7 @@ Nombres definitivos mientras solo juguemos los dos.
 - Cuando pasan exactamente 10 minutos, ya se puede volver a usar.
 - Un huevo que ya ha eclosionado no se puede calentar.
 - **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y un texto lo explica ("El fuego todavía está caliente. Espera a que se apague para encenderlo"). Una vez eclosionado el huevo, el botón desaparece.
-- **Fogata:** debajo del huevo, con el fuego encendido durante los 10 minutos de espera. Cuando ya se puede dar calor, el fuego se apaga (o no se muestra la fogata; se decide al dibujarla).
+- **Diseño y fogata:** cada especie tiene un huevo distinto en SVG pixel art (`bulbasaur`, `charmander`, `squirtle`). Debajo del huevo aparece la fogata con el fuego encendido durante los 10 minutos de espera y apagada cuando ya se puede dar calor.
 - Nada malo le pasa al huevo si no se le hace caso.
 
 ### 5.3 Necesidades (tiempo real)
@@ -254,15 +254,17 @@ Las especies, los movimientos y las evoluciones van en `src/game/data/`:
 - se versionan con Git;
 - no gastan consultas.
 
-### 6.3 Criaturas en SVG
+### 6.3 Criaturas, huevos y fogata en SVG pixel art
 
-Cada criatura es un componente de React:
+Cada criatura es un componente de React en SVG pixel art (cuadrícula 32×32 con `shapeRendering="crispEdges"`):
 
 ```tsx
 <Creature species="bulbasaur" stage={1} mood="sad" />
+<Egg species="charmander" warming showCampfire />
+<Campfire lit />
 ```
 
-Las partes (ojos, boca, adornos) cambian según el ánimo: contenta, normal, triste, sucia o dormida. Las animaciones (respirar, rebotar) se hacen con CSS y respetan `prefers-reduced-motion`.
+Tanto la expresión y pose de la criatura (ojos, boca, manchas de barro, lágrimas o tamaño de la llama) como los pequeños acentos animados cambian según el ánimo: contenta, normal, triste, sucia o dormida. Los huevos tienen un diseño propio por especie sobre una fogata animada cuando está encendida. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
 
 ## 7. Base de datos (Fase 4)
 

@@ -65,11 +65,11 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/ui/` — interfaz
 
-| Ruta          | Estado    | Para qué                                                    |
-| ------------- | --------- | ----------------------------------------------------------- |
-| `creatures/`  | 🕐 Fase 1 | Criaturas en SVG: `<Creature species stage mood />`         |
-| `screens/`    | 🕐 Fase 1 | Pantallas: elegir inicial, huevo, casa, minijuegos, combate |
-| `components/` | 🕐 Fase 1 | Piezas reutilizables: barras de necesidad, botones          |
+| Ruta          | Estado    | Para qué                                                                                              |
+| ------------- | --------- | ----------------------------------------------------------------------------------------------------- |
+| `creatures/`  | ✅        | Criaturas, huevos y fogata en SVG pixel art: `Creature`, `Egg`, `Campfire`, `pixelArt.ts`, `sprites/` |
+| `screens/`    | 🕐 Fase 1 | Pantallas: elegir inicial, huevo, casa, minijuegos, combate                                           |
+| `components/` | 🕐 Fase 1 | Piezas reutilizables: barras de necesidad, botones                                                    |
 
 ## `src/hooks/`
 
