@@ -1,111 +1,96 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import type { Mood, SpeciesId } from '../../game/types.ts'
+import {
+  CAMPFIRE_ASSETS,
+  getCreatureAsset,
+  getEggAsset,
+  getSpeciesMoodAssets,
+} from './assets.ts'
 import { Campfire, Creature, Egg } from './index.ts'
 
 const SPECIES: readonly SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
 const MOODS: readonly Mood[] = ['happy', 'normal', 'sad', 'dirty', 'sleeping']
 
-describe('Creature (SVG estilo anime)', () => {
-  it('renderiza las 3 especies × 5 ánimos con viewBox 128×128, sin crispEdges y etiquetas en español', () => {
+describe('assets anime en WebP', () => {
+  it('resuelve sprites WebP válidos para las 3 especies × 5 ánimos y distingue los estados completados', () => {
     for (const species of SPECIES) {
-      const renderedMoods = new Set<string>()
       for (const mood of MOODS) {
-        const html = renderToStaticMarkup(
-          <Creature species={species} stage={1} mood={mood} />,
-        )
-        expect(html).toContain('viewBox="0 0 128 128"')
-        expect(html).toContain('role="img"')
-        expect(html).toContain('aria-label="')
-        expect(html).not.toContain('crispEdges')
-        renderedMoods.add(html)
+        const asset = getCreatureAsset(species, 1, mood)
+        expect(asset).toContain('.webp')
       }
-      expect(renderedMoods.size).toBe(MOODS.length)
+    }
+
+    // Bulbasaur tiene los 5 estados diferenciados
+    expect(getSpeciesMoodAssets('bulbasaur', 1).length).toBe(5)
+    // Charmander tiene normal y sad diferenciados
+    expect(getCreatureAsset('charmander', 1, 'normal')).not.toBe(
+      getCreatureAsset('charmander', 1, 'sad'),
+    )
+  })
+
+  it('usa la fase 1 como respaldo visual cuando se solicitan fases 2 o 3', () => {
+    for (const species of SPECIES) {
+      for (const mood of MOODS) {
+        const baby = getCreatureAsset(species, 1, mood)
+        expect(getCreatureAsset(species, 2, mood)).toBe(baby)
+        expect(getCreatureAsset(species, 3, mood)).toBe(baby)
+      }
     }
   })
 
-  it('usa la fase 1 como respaldo visual cuando se solicitan fases 2 o 3 conservando la etiqueta de fase', () => {
-    const htmlStage2 = renderToStaticMarkup(
-      <Creature species="bulbasaur" stage={2} mood="happy" />,
-    )
-    const htmlStage3 = renderToStaticMarkup(
-      <Creature species="charmander" stage={3} mood="normal" />,
-    )
-
-    expect(htmlStage2).toContain('aria-label="Ivysaur contento"')
-    expect(htmlStage3).toContain('aria-label="Charizard tranquilo"')
-  })
-
-  it('omite las clases de animación cuando animated es false', () => {
-    const html = renderToStaticMarkup(
-      <Creature species="squirtle" stage={1} mood="happy" animated={false} />,
-    )
-    expect(html).not.toContain('animate-')
-  })
-
-  it('genera identificadores de degradado únicos al renderizar múltiples instancias seguidas', () => {
-    const html = renderToStaticMarkup(
-      <>
-        <Creature species="bulbasaur" stage={1} mood="normal" />
-        <Creature species="bulbasaur" stage={1} mood="normal" />
-      </>,
-    )
-
-    const gradientIds = Array.from(
-      html.matchAll(/<linearGradient id="([^"]+)"/g),
-      (match) => match[1],
-    )
-    expect(gradientIds.length).toBeGreaterThan(2)
-    expect(new Set(gradientIds).size).toBe(gradientIds.length)
+  it('devuelve 3 huevos distintos y fogatas encendida y apagada distintas', () => {
+    const eggs = new Set(SPECIES.map((species) => getEggAsset(species)))
+    expect(eggs.size).toBe(SPECIES.length)
+    expect(CAMPFIRE_ASSETS.lit).toContain('.webp')
+    expect(CAMPFIRE_ASSETS.unlit).toContain('.webp')
+    expect(CAMPFIRE_ASSETS.lit).not.toBe(CAMPFIRE_ASSETS.unlit)
   })
 })
 
-describe('Egg y Campfire (SVG estilo anime)', () => {
-  it('renderiza 3 huevos distintos con etiquetas en español según el estado', () => {
-    const eggMarkups = new Set<string>()
-    for (const species of SPECIES) {
-      const idle = renderToStaticMarkup(
-        <Egg species={species} showCampfire={false} />,
-      )
-      expect(idle).toContain('viewBox="0 0 128 128"')
-      expect(idle).not.toContain('crispEdges')
-      eggMarkups.add(idle)
-    }
-    expect(eggMarkups.size).toBe(SPECIES.length)
+describe('Creature, Egg y Campfire (sprites anime)', () => {
+  it('renderiza Creature con img y alt en español, conservando el nombre de fase en fases 2 y 3', () => {
+    const bulbaHappy = renderToStaticMarkup(
+      <Creature species="bulbasaur" stage={1} mood="happy" />,
+    )
+    const ivysaur = renderToStaticMarkup(
+      <Creature species="bulbasaur" stage={2} mood="normal" />,
+    )
+    const charizard = renderToStaticMarkup(
+      <Creature species="charmander" stage={3} mood="sad" />,
+    )
 
+    expect(bulbaHappy).toContain('<img')
+    expect(bulbaHappy).toContain('alt="Bulbasaur contento"')
+    expect(ivysaur).toContain('alt="Ivysaur tranquilo"')
+    expect(charizard).toContain('alt="Charizard triste"')
+  })
+
+  it('omite las clases de animación cuando animated es false', () => {
+    const creatureStatic = renderToStaticMarkup(
+      <Creature species="bulbasaur" stage={1} mood="happy" animated={false} />,
+    )
+    const fireStatic = renderToStaticMarkup(<Campfire lit animated={false} />)
+
+    expect(creatureStatic).not.toContain('animate-')
+    expect(fireStatic).not.toContain('animate-')
+  })
+
+  it('renderiza Egg con alt según estado y fogata encendida o apagada', () => {
     const warming = renderToStaticMarkup(
-      <Egg species="charmander" warming showCampfire={false} />,
+      <Egg species="charmander" warming showCampfire />,
     )
     const ready = renderToStaticMarkup(
       <Egg species="squirtle" readyToHatch showCampfire={false} />,
     )
-    expect(warming).toContain('aria-label="Huevo de Charmander calentándose"')
-    expect(ready).toContain(
-      'aria-label="Huevo de Squirtle listo para eclosionar"',
-    )
-  })
-
-  it('incluye la fogata encendida o apagada cuando showCampfire es true', () => {
-    const withLitFire = renderToStaticMarkup(
-      <Egg species="bulbasaur" warming showCampfire />,
-    )
-    const withUnlitFire = renderToStaticMarkup(
+    const unlit = renderToStaticMarkup(
       <Egg species="bulbasaur" warming={false} showCampfire />,
     )
 
-    expect(withLitFire).toContain('aria-label="Fogata encendida"')
-    expect(withUnlitFire).toContain('aria-label="Fogata apagada"')
-  })
-
-  it('renderiza Campfire distinta para encendida y apagada y respeta animated={false}', () => {
-    const lit = renderToStaticMarkup(<Campfire lit />)
-    const unlit = renderToStaticMarkup(<Campfire lit={false} />)
-    const staticLit = renderToStaticMarkup(<Campfire lit animated={false} />)
-
-    expect(lit).toContain('viewBox="0 0 128 80"')
-    expect(lit).toContain('aria-label="Fogata encendida"')
-    expect(unlit).toContain('aria-label="Fogata apagada"')
-    expect(lit).not.toBe(unlit)
-    expect(staticLit).not.toContain('animate-')
+    expect(warming).toContain('alt="Huevo de Charmander calentándose"')
+    expect(warming).toContain('alt="Fogata encendida"')
+    expect(ready).toContain('alt="Huevo de Squirtle listo para eclosionar"')
+    expect(ready).not.toContain('Fogata')
+    expect(unlit).toContain('alt="Fogata apagada"')
   })
 })

@@ -1,14 +1,9 @@
+import { useEffect } from 'react'
 import { getSpeciesStage } from '../../game/data/species.ts'
 import type { Mood, SpeciesId, Stage } from '../../game/types.ts'
-import { BulbasaurSvg } from './anime/BulbasaurSvg.tsx'
-import { CharmanderSvg } from './anime/CharmanderSvg.tsx'
-import { MoodAccentsSvg } from './anime/MoodAccentsSvg.tsx'
-import { SquirtleSvg } from './anime/SquirtleSvg.tsx'
-import {
-  MOOD_ANIMATION_CLASS,
-  MOOD_LABEL_ES,
-  resolveAvailableStage,
-} from './metadata.ts'
+import { getCreatureAsset, getSpeciesMoodAssets } from './assets.ts'
+import { MOOD_ANIMATION_CLASS, MOOD_LABEL_ES } from './metadata.ts'
+import { MoodAccents } from './MoodAccents.tsx'
 
 export interface CreatureProps {
   species: SpeciesId
@@ -18,23 +13,9 @@ export interface CreatureProps {
   animated?: boolean
 }
 
-function renderSpeciesArtwork(species: SpeciesId, stage: Stage, mood: Mood) {
-  const availableStage = resolveAvailableStage(stage)
-  if (availableStage === 1) {
-    if (species === 'bulbasaur') {
-      return <BulbasaurSvg mood={mood} />
-    }
-    if (species === 'charmander') {
-      return <CharmanderSvg mood={mood} />
-    }
-    return <SquirtleSvg mood={mood} />
-  }
-  return <BulbasaurSvg mood={mood} />
-}
-
 /**
- * Muestra una criatura en SVG vectorial estilo anime (`viewBox="0 0 128 128"`)
- * con expresión y animación adaptadas a su estado de ánimo.
+ * Muestra una criatura en estilo anime mediante sprite WebP transparente
+ * con precarga por especie y animaciones CSS adaptadas a su estado de ánimo.
  */
 export function Creature({
   species,
@@ -44,19 +25,35 @@ export function Creature({
   animated = true,
 }: CreatureProps) {
   const stageName = getSpeciesStage(species, stage).name
-  const bodyAnimation = animated ? MOOD_ANIMATION_CLASS[mood] : undefined
+  const asset = getCreatureAsset(species, stage, mood)
+  const bodyAnimation = animated ? MOOD_ANIMATION_CLASS[mood] : ''
+
+  useEffect(() => {
+    if (typeof Image === 'undefined') {
+      return
+    }
+    for (const url of getSpeciesMoodAssets(species, stage)) {
+      const preloader = new Image()
+      preloader.src = url
+    }
+  }, [species, stage])
 
   return (
-    <svg
-      viewBox="0 0 128 128"
-      role="img"
-      aria-label={`${stageName} ${MOOD_LABEL_ES[mood]}`}
-      className={className}
+    <div
+      className={`relative inline-flex select-none items-center justify-center ${className}`.trim()}
     >
-      <g className={bodyAnimation}>
-        {renderSpeciesArtwork(species, stage, mood)}
-      </g>
-      <MoodAccentsSvg mood={mood} animated={animated} />
-    </svg>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-[6%] h-[10%] w-[64%] rounded-full bg-slate-900/15 blur-[2px]"
+      />
+      <img
+        src={asset}
+        alt={`${stageName} ${MOOD_LABEL_ES[mood]}`}
+        draggable={false}
+        decoding="async"
+        className={`relative h-full w-full object-contain ${bodyAnimation}`.trim()}
+      />
+      <MoodAccents mood={mood} animated={animated} />
+    </div>
   )
 }

@@ -1,6 +1,6 @@
 import { getSpecies } from '../../game/data/species.ts'
 import type { SpeciesId } from '../../game/types.ts'
-import { EggSvg } from './anime/EggSvg.tsx'
+import { getEggAsset } from './assets.ts'
 import { Campfire } from './Campfire.tsx'
 
 export interface EggProps {
@@ -13,7 +13,8 @@ export interface EggProps {
 }
 
 /**
- * Huevo SVG vectorial estilo anime diferenciado por especie, con opción de mostrar la fogata debajo.
+ * Huevo estilo anime diferenciado por especie mediante sprite WebP transparente,
+ * con opción de mostrar la fogata debajo.
  */
 export function Egg({
   species,
@@ -24,9 +25,10 @@ export function Egg({
   animated = true,
 }: EggProps) {
   const speciesName = getSpecies(species).name
+  const src = getEggAsset(species)
 
   const eggAnimation = !animated
-    ? undefined
+    ? ''
     : readyToHatch
       ? 'animate-egg-hatch'
       : warming
@@ -39,42 +41,46 @@ export function Egg({
       ? `Huevo de ${speciesName} calentándose`
       : `Huevo de ${speciesName}`
 
-  const eggSvg = (
-    <svg
-      viewBox="0 0 128 128"
-      role="img"
-      aria-label={statusLabel}
-      className={
-        showCampfire ? 'relative z-10 h-28 w-28' : className || 'h-32 w-32'
-      }
+  const eggVisual = (
+    <div
+      className={`relative inline-flex select-none items-center justify-center ${
+        showCampfire ? 'z-10 h-28 w-28' : className || 'h-32 w-32'
+      }`.trim()}
     >
-      <g className={eggAnimation}>
-        <EggSvg species={species} />
-      </g>
+      <img
+        src={src}
+        alt={statusLabel}
+        draggable={false}
+        decoding="async"
+        className={`h-full w-full object-contain ${eggAnimation}`.trim()}
+      />
       {readyToHatch && (
-        <g
+        <svg
+          viewBox="0 0 128 128"
           aria-hidden="true"
-          className={animated ? 'animate-anime-twinkle' : undefined}
+          className={`pointer-events-none absolute inset-0 h-full w-full ${
+            animated ? 'animate-anime-twinkle' : ''
+          }`.trim()}
         >
           <path
-            d="M 103 24 Q 104.5 29 110 30.5 Q 104.5 32 103 37 Q 101.5 32 96 30.5 Q 101.5 29 103 24 Z"
+            d="M 103 22 Q 104.5 27 110 28.5 Q 104.5 30 103 35 Q 101.5 30 96 28.5 Q 101.5 27 103 22 Z"
             fill="#ffd95a"
             stroke="#e59a16"
             strokeWidth="1.2"
           />
           <path
-            d="M 22 36 Q 23 40 27 41 Q 23 42 22 46 Q 21 42 17 41 Q 21 40 22 36 Z"
+            d="M 22 34 Q 23 38 27 39 Q 23 40 22 44 Q 21 40 17 39 Q 21 38 22 34 Z"
             fill="#ffd95a"
             stroke="#e59a16"
             strokeWidth="1"
           />
-        </g>
+        </svg>
       )}
-    </svg>
+    </div>
   )
 
   if (!showCampfire) {
-    return eggSvg
+    return eggVisual
   }
 
   return (
@@ -87,9 +93,9 @@ export function Egg({
           className="pointer-events-none absolute bottom-3 h-14 w-28 rounded-full bg-amber-400/25 blur-md"
         />
       )}
-      {eggSvg}
-      <div className="-mt-5">
-        <Campfire lit={warming} animated={animated} className="h-18 w-28" />
+      {eggVisual}
+      <div className="-mt-10">
+        <Campfire lit={warming} animated={animated} className="h-24 w-28" />
       </div>
     </div>
   )

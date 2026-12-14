@@ -42,12 +42,19 @@ export function App() {
         aria-labelledby="creatures-heading"
         className="flex flex-col gap-3"
       >
-        <h2
-          id="creatures-heading"
-          className="text-sm font-semibold text-slate-800"
-        >
-          Criaturas bebé por ánimo
-        </h2>
+        <div className="flex flex-col gap-0.5">
+          <h2
+            id="creatures-heading"
+            className="text-sm font-semibold text-slate-800"
+          >
+            Criaturas bebé por ánimo
+          </h2>
+          <p className="text-[11px] text-slate-500">
+            Pendientes de cuota de generación (respaldo temporal con pose
+            normal): Charmander (contenta, sucia, dormida) y Squirtle (contenta,
+            triste, sucia, dormida).
+          </p>
+        </div>
 
         <div
           role="group"
@@ -84,7 +91,7 @@ export function App() {
                 stage={1}
                 mood={selectedMood}
                 animated={animated}
-                className="h-24 w-24"
+                className="h-28 w-28"
               />
               <span className="mt-1 text-xs font-semibold text-slate-800">
                 {species.name}
@@ -182,11 +189,11 @@ export function App() {
 
         <div className="flex items-center justify-around rounded-2xl border border-slate-200 bg-slate-900/95 p-3 text-xs text-slate-200">
           <div className="flex flex-col items-center gap-1">
-            <Campfire lit={false} animated={animated} className="h-14 w-24" />
+            <Campfire lit={false} animated={animated} className="h-20 w-24" />
             <span>Apagada</span>
           </div>
           <div className="flex flex-col items-center gap-1">
-            <Campfire lit animated={animated} className="h-14 w-24" />
+            <Campfire lit animated={animated} className="h-20 w-24" />
             <span>Encendida</span>
           </div>
         </div>
