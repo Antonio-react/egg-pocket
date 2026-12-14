@@ -5,12 +5,19 @@ import bulbasaurSad from '../../assets/creatures/bulbasaur-sad.webp'
 import bulbasaurSleeping from '../../assets/creatures/bulbasaur-sleeping.webp'
 import campfireLit from '../../assets/creatures/campfire-lit.webp'
 import campfireUnlit from '../../assets/creatures/campfire-unlit.webp'
+import charmanderDirty from '../../assets/creatures/charmander-dirty.webp'
+import charmanderHappy from '../../assets/creatures/charmander-happy.webp'
 import charmanderNormal from '../../assets/creatures/charmander-normal.webp'
 import charmanderSad from '../../assets/creatures/charmander-sad.webp'
+import charmanderSleeping from '../../assets/creatures/charmander-sleeping.webp'
 import eggBulbasaur from '../../assets/creatures/egg-bulbasaur.webp'
 import eggCharmander from '../../assets/creatures/egg-charmander.webp'
 import eggSquirtle from '../../assets/creatures/egg-squirtle.webp'
+import squirtleDirty from '../../assets/creatures/squirtle-dirty.webp'
+import squirtleHappy from '../../assets/creatures/squirtle-happy.webp'
 import squirtleNormal from '../../assets/creatures/squirtle-normal.webp'
+import squirtleSad from '../../assets/creatures/squirtle-sad.webp'
+import squirtleSleeping from '../../assets/creatures/squirtle-sleeping.webp'
 import type { Mood, SpeciesId, Stage } from '../../game/types.ts'
 import { resolveAvailableStage } from './metadata.ts'
 
@@ -18,8 +25,7 @@ type MoodAssetMap = Readonly<Record<Mood, string>>
 
 /**
  * Sprites WebP estilo anime con fondo transparente por especie y fase evolutiva.
- * Los estados aún pendientes por límite de cuota de generación usan `normal`
- * como respaldo temporal hasta completarlos.
+ * En la Fase 1 está poblada la fase 1 (bebé); las fases 2 y 3 se añadirán en la tarea 2.9.
  */
 export const CREATURE_ASSETS: Readonly<
   Record<SpeciesId, Partial<Record<Stage, MoodAssetMap>>>
@@ -35,24 +41,20 @@ export const CREATURE_ASSETS: Readonly<
   },
   charmander: {
     1: {
-      // TODO(#11): reemplazar respaldo temporal cuando se genere la variante happy
-      happy: charmanderNormal,
+      happy: charmanderHappy,
       normal: charmanderNormal,
       sad: charmanderSad,
-      // TODO(#11): reemplazar respaldo temporal cuando se genere la variante dirty
-      dirty: charmanderNormal,
-      // TODO(#11): reemplazar respaldo temporal cuando se genere la variante sleeping
-      sleeping: charmanderNormal,
+      dirty: charmanderDirty,
+      sleeping: charmanderSleeping,
     },
   },
   squirtle: {
     1: {
-      // TODO(#11): reemplazar respaldos temporales cuando se generen las variantes de Squirtle
-      happy: squirtleNormal,
+      happy: squirtleHappy,
       normal: squirtleNormal,
-      sad: squirtleNormal,
-      dirty: squirtleNormal,
-      sleeping: squirtleNormal,
+      sad: squirtleSad,
+      dirty: squirtleDirty,
+      sleeping: squirtleSleeping,
     },
   },
 }

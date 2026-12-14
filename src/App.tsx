@@ -42,19 +42,12 @@ export function App() {
         aria-labelledby="creatures-heading"
         className="flex flex-col gap-3"
       >
-        <div className="flex flex-col gap-0.5">
-          <h2
-            id="creatures-heading"
-            className="text-sm font-semibold text-slate-800"
-          >
-            Criaturas bebé por ánimo
-          </h2>
-          <p className="text-[11px] text-slate-500">
-            Pendientes de cuota de generación (respaldo temporal con pose
-            normal): Charmander (contenta, sucia, dormida) y Squirtle (contenta,
-            triste, sucia, dormida).
-          </p>
-        </div>
+        <h2
+          id="creatures-heading"
+          className="text-sm font-semibold text-slate-800"
+        >
+          Criaturas bebé por ánimo
+        </h2>
 
         <div
           role="group"

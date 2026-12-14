@@ -13,20 +13,14 @@ const SPECIES: readonly SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
 const MOODS: readonly Mood[] = ['happy', 'normal', 'sad', 'dirty', 'sleeping']
 
 describe('assets anime en WebP', () => {
-  it('resuelve sprites WebP válidos para las 3 especies × 5 ánimos y distingue los estados completados', () => {
+  it('resuelve sprites WebP válidos y únicos para las 3 especies × 5 ánimos', () => {
     for (const species of SPECIES) {
       for (const mood of MOODS) {
         const asset = getCreatureAsset(species, 1, mood)
         expect(asset).toContain('.webp')
       }
+      expect(getSpeciesMoodAssets(species, 1).length).toBe(MOODS.length)
     }
-
-    // Bulbasaur tiene los 5 estados diferenciados
-    expect(getSpeciesMoodAssets('bulbasaur', 1).length).toBe(5)
-    // Charmander tiene normal y sad diferenciados
-    expect(getCreatureAsset('charmander', 1, 'normal')).not.toBe(
-      getCreatureAsset('charmander', 1, 'sad'),
-    )
   })
 
   it('usa la fase 1 como respaldo visual cuando se solicitan fases 2 o 3', () => {
