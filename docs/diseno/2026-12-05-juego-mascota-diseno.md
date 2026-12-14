@@ -85,7 +85,7 @@ Nombres definitivos mientras solo juguemos los dos.
   - Daño a un tipo débil ×1,5.
   - Daño a un tipo resistente ×0,67.
 
-### 5.2 Huevo [Propuesta]
+### 5.2 Huevo
 
 - Al elegir una criatura se recibe su huevo.
 - Eclosiona **1 hora** después. A la hora exacta ya cuenta como eclosionado.

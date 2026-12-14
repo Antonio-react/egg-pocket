@@ -3,6 +3,12 @@ import type { EggState, Timestamp } from './types.ts'
 /** Tiempo que tarda un huevo en eclosionar, en milisegundos. */
 export const HATCH_DURATION_MS = 60 * 60 * 1000
 
+/** Tiempo que se adelanta la eclosión cada vez que se da calor, en milisegundos. */
+export const WARM_REDUCTION_MS = 5 * 60 * 1000
+
+/** Tiempo mínimo entre dos usos de «Dar calor», en milisegundos. */
+export const WARM_COOLDOWN_MS = 10 * 60 * 1000
+
 /** Crea un huevo nuevo que eclosiona `HATCH_DURATION_MS` después de `now`. */
 export function createEgg(now: Timestamp): EggState {
   return {
@@ -15,12 +21,6 @@ export function createEgg(now: Timestamp): EggState {
 export function isHatched(egg: EggState, now: Timestamp): boolean {
   return now >= egg.hatchAt
 }
-
-/** Tiempo que se adelanta la eclosión cada vez que se da calor, en milisegundos. */
-export const WARM_REDUCTION_MS = 5 * 60 * 1000
-
-/** Tiempo mínimo entre dos usos de «Dar calor», en milisegundos. */
-export const WARM_COOLDOWN_MS = 10 * 60 * 1000
 
 /** Indica si se puede dar calor al huevo en el instante `now`. */
 export function canWarm(egg: EggState, now: Timestamp): boolean {
