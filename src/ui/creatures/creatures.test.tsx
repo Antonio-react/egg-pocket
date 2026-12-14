@@ -33,12 +33,14 @@ describe('assets anime en WebP', () => {
     }
   })
 
-  it('devuelve 3 huevos distintos y fogatas encendida y apagada distintas', () => {
+  it('devuelve 3 huevos distintos y capas de fogata encendida y apagada distintas', () => {
     const eggs = new Set(SPECIES.map((species) => getEggAsset(species)))
     expect(eggs.size).toBe(SPECIES.length)
-    expect(CAMPFIRE_ASSETS.lit).toContain('.webp')
+    expect(CAMPFIRE_ASSETS.litBase).toContain('.webp')
+    expect(CAMPFIRE_ASSETS.flame).toContain('.webp')
     expect(CAMPFIRE_ASSETS.unlit).toContain('.webp')
-    expect(CAMPFIRE_ASSETS.lit).not.toBe(CAMPFIRE_ASSETS.unlit)
+    expect(CAMPFIRE_ASSETS.litBase).not.toBe(CAMPFIRE_ASSETS.unlit)
+    expect(CAMPFIRE_ASSETS.litBase).not.toBe(CAMPFIRE_ASSETS.flame)
   })
 })
 
@@ -60,14 +62,24 @@ describe('Creature, Egg y Campfire (sprites anime)', () => {
     expect(charizard).toContain('alt="Charizard triste"')
   })
 
-  it('omite las clases de animación cuando animated es false', () => {
+  it('omite las clases de animación cuando animated es false y anima solo la llama en la fogata encendida', () => {
     const creatureStatic = renderToStaticMarkup(
       <Creature species="bulbasaur" stage={1} mood="happy" animated={false} />,
     )
     const fireStatic = renderToStaticMarkup(<Campfire lit animated={false} />)
+    const fireAnimated = renderToStaticMarkup(<Campfire lit />)
 
     expect(creatureStatic).not.toContain('animate-')
     expect(fireStatic).not.toContain('animate-')
+    expect(fireAnimated).toMatch(
+      /src="[^"]*campfire-flame[^"]*"[^>]*class="[^"]*animate-fire-flicker/,
+    )
+    expect(fireAnimated).toMatch(
+      /src="[^"]*campfire-lit-base[^"]*"[^>]*alt="Fogata encendida"/,
+    )
+    expect(fireAnimated).not.toMatch(
+      /alt="Fogata encendida"[^>]*animate-fire-flicker/,
+    )
   })
 
   it('renderiza Egg con alt según estado y fogata encendida o apagada', () => {

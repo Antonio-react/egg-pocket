@@ -3,7 +3,8 @@ import bulbasaurHappy from '../../assets/creatures/bulbasaur-happy.webp'
 import bulbasaurNormal from '../../assets/creatures/bulbasaur-normal.webp'
 import bulbasaurSad from '../../assets/creatures/bulbasaur-sad.webp'
 import bulbasaurSleeping from '../../assets/creatures/bulbasaur-sleeping.webp'
-import campfireLit from '../../assets/creatures/campfire-lit.webp'
+import campfireFlame from '../../assets/creatures/campfire-flame.webp'
+import campfireLitBase from '../../assets/creatures/campfire-lit-base.webp'
 import campfireUnlit from '../../assets/creatures/campfire-unlit.webp'
 import charmanderDirty from '../../assets/creatures/charmander-dirty.webp'
 import charmanderHappy from '../../assets/creatures/charmander-happy.webp'
@@ -94,8 +95,9 @@ export function getEggAsset(species: SpeciesId): string {
   return EGG_ASSETS[species]
 }
 
-/** Sprites WebP de la fogata encendida y apagada. */
+/** Sprites WebP de la fogata (base estática, llama animada y estado apagado). */
 export const CAMPFIRE_ASSETS = {
-  lit: campfireLit,
+  litBase: campfireLitBase,
+  flame: campfireFlame,
   unlit: campfireUnlit,
 } as const
