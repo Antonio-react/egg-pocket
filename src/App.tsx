@@ -25,7 +25,7 @@ export function App() {
             EggPocket
           </h1>
           <p className="text-xs text-slate-600">
-            Vista previa pixel art · Fase 1 (bebés, huevos y fogata)
+            Vista previa estilo anime · Fase 1 (bebés, huevos y fogata)
           </p>
         </div>
 

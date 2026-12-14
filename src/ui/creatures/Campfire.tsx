@@ -1,5 +1,4 @@
-import { PixelSvgPaths } from './PixelSvgPaths.tsx'
-import { CAMPFIRE_SPRITES } from './sprites/index.ts'
+import { CampfireSvg } from './anime/CampfireSvg.tsx'
 
 export interface CampfireProps {
   lit: boolean
@@ -8,7 +7,7 @@ export interface CampfireProps {
 }
 
 /**
- * Fogata pixel art en SVG (cuadrícula 32×20) para la pantalla del huevo.
+ * Fogata SVG vectorial estilo anime (`viewBox="0 0 128 80"`) para la pantalla del huevo.
  * Encendida durante el enfriamiento de «Dar calor» y apagada cuando está lista.
  */
 export function Campfire({
@@ -18,28 +17,12 @@ export function Campfire({
 }: CampfireProps) {
   return (
     <svg
-      viewBox="0 0 32 20"
-      shapeRendering="crispEdges"
+      viewBox="0 0 128 80"
       role="img"
       aria-label={lit ? 'Fogata encendida' : 'Fogata apagada'}
       className={className}
     >
-      {lit ? (
-        <>
-          <PixelSvgPaths sprite={CAMPFIRE_SPRITES.litBase} />
-          <g className={animated ? 'animate-fire-flicker' : undefined}>
-            <PixelSvgPaths sprite={CAMPFIRE_SPRITES.flameOuter} />
-          </g>
-          <g className={animated ? 'animate-fire-core' : undefined}>
-            <PixelSvgPaths sprite={CAMPFIRE_SPRITES.flameInner} />
-          </g>
-          <g className={animated ? 'animate-ember-rise' : undefined}>
-            <PixelSvgPaths sprite={CAMPFIRE_SPRITES.embers} />
-          </g>
-        </>
-      ) : (
-        <PixelSvgPaths sprite={CAMPFIRE_SPRITES.unlit} />
-      )}
+      <CampfireSvg lit={lit} animated={animated} />
     </svg>
   )
 }

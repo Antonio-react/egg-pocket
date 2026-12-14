@@ -6,7 +6,7 @@
     transform: translateY(0) scaleY(1);
   }
   50% {
-    transform: translateY(0.5px) scaleY(0.97);
+    transform: translateY(1.2px) scaleY(0.975);
   }
 }
 
@@ -16,13 +16,13 @@
     transform: translateY(0) scale(1);
   }
   30% {
-    transform: translateY(-4px) scale(1.03, 0.98);
+    transform: translateY(-7px) scale(1.03, 0.98);
   }
   55% {
     transform: translateY(0) scale(0.98, 1.02);
   }
   75% {
-    transform: translateY(-2px) scale(1.01, 0.99);
+    transform: translateY(-3px) scale(1.01, 0.99);
   }
 }
 
@@ -32,7 +32,7 @@
     transform: translateY(0) scaleY(1);
   }
   50% {
-    transform: translateY(1.5px) scaleY(0.96);
+    transform: translateY(2.5px) scaleY(0.965);
   }
 }
 
@@ -42,16 +42,16 @@
     transform: translateX(0);
   }
   20% {
-    transform: translateX(-1px);
+    transform: translateX(-1.5px);
   }
   40% {
-    transform: translateX(1px);
+    transform: translateX(1.5px);
   }
   60% {
-    transform: translateX(-0.75px);
+    transform: translateX(-1px);
   }
   80% {
-    transform: translateX(0.75px);
+    transform: translateX(1px);
   }
 }
 
@@ -61,14 +61,14 @@
     transform: translateY(0) scaleY(1);
   }
   50% {
-    transform: translateY(1px) scaleY(0.965);
+    transform: translateY(1.5px) scaleY(0.97);
   }
 }
 
-@keyframes pixel-zzz {
+@keyframes anime-zzz {
   0% {
     opacity: 0;
-    transform: translate(0, 2px);
+    transform: translate(0, 4px);
   }
   25% {
     opacity: 1;
@@ -78,43 +78,55 @@
   }
   100% {
     opacity: 0;
-    transform: translate(2px, -4px);
+    transform: translate(4px, -7px);
   }
 }
 
-@keyframes pixel-twinkle {
+@keyframes sleep-bubble {
   0%,
   100% {
-    opacity: 0.25;
     transform: scale(0.85);
+    opacity: 0.78;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 0.95;
+  }
+}
+
+@keyframes anime-twinkle {
+  0%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.84);
   }
   50% {
     opacity: 1;
-    transform: scale(1.1);
+    transform: scale(1.12);
   }
 }
 
-@keyframes pixel-float {
+@keyframes anime-float {
   0%,
   100% {
-    opacity: 0.55;
+    opacity: 0.6;
     transform: translateY(0);
   }
   50% {
     opacity: 0.95;
-    transform: translateY(-2px);
+    transform: translateY(-4px);
   }
 }
 
-@keyframes pixel-drip {
+@keyframes anime-drip {
   0%,
   100% {
-    opacity: 0.4;
+    opacity: 0.45;
     transform: translateY(0);
   }
   50% {
     opacity: 1;
-    transform: translateY(1.5px);
+    transform: translateY(4px);
   }
 }
 
@@ -124,10 +136,10 @@
     transform: rotate(0deg) translateY(0);
   }
   25% {
-    transform: rotate(-1.5deg) translateY(-0.5px);
+    transform: rotate(-1.8deg) translateY(-1px);
   }
   75% {
-    transform: rotate(1.5deg) translateY(-0.5px);
+    transform: rotate(1.8deg) translateY(-1px);
   }
 }
 
@@ -137,7 +149,7 @@
     transform: translateY(0) scale(1);
   }
   50% {
-    transform: translateY(-1.5px) scale(1.02);
+    transform: translateY(-2.5px) scale(1.025);
   }
 }
 
@@ -147,16 +159,16 @@
     transform: rotate(0deg) translateY(0);
   }
   15% {
-    transform: rotate(-5deg) translateY(-2px);
+    transform: rotate(-6deg) translateY(-3px);
   }
   30% {
-    transform: rotate(5deg) translateY(-2px);
+    transform: rotate(6deg) translateY(-3px);
   }
   45% {
-    transform: rotate(-3deg) translateY(-1px);
+    transform: rotate(-3.5deg) translateY(-1.5px);
   }
   60% {
-    transform: rotate(3deg) translateY(0);
+    transform: rotate(3.5deg) translateY(0);
   }
 }
 
@@ -166,10 +178,10 @@
     transform: scaleY(1) translateY(0);
   }
   33% {
-    transform: scaleY(1.07) translateY(-0.6px);
+    transform: scaleY(1.07) translateY(-1.5px);
   }
   66% {
-    transform: scaleY(0.95) translateY(0.4px);
+    transform: scaleY(0.95) translateY(1px);
   }
 }
 
@@ -188,14 +200,28 @@
 @keyframes ember-rise {
   0% {
     opacity: 0;
-    transform: translateY(2px);
+    transform: translateY(3px);
   }
   30% {
     opacity: 1;
   }
   100% {
     opacity: 0;
-    transform: translateY(-4px);
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes smoke-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  40% {
+    opacity: 0.6;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
   }
 }
 
@@ -215,7 +241,7 @@
 }
 
 .animate-creature-shiver {
-  animation: creature-shiver 1.8s steps(2, end) infinite;
+  animation: creature-shiver 1.8s ease-in-out infinite;
   transform-origin: bottom center;
 }
 
@@ -224,22 +250,28 @@
   transform-origin: bottom center;
 }
 
-.animate-pixel-zzz {
-  animation: pixel-zzz 2.2s steps(4, end) infinite;
+.animate-anime-zzz {
+  animation: anime-zzz 2.4s ease-in-out infinite;
 }
 
-.animate-pixel-twinkle {
-  animation: pixel-twinkle 1.3s steps(2, end) infinite;
+.animate-sleep-bubble {
+  animation: sleep-bubble 3.4s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center right;
+}
+
+.animate-anime-twinkle {
+  animation: anime-twinkle 1.4s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: center;
 }
 
-.animate-pixel-float {
-  animation: pixel-float 1.8s ease-in-out infinite;
+.animate-anime-float {
+  animation: anime-float 2s ease-in-out infinite;
 }
 
-.animate-pixel-drip {
-  animation: pixel-drip 1.6s steps(2, end) infinite;
+.animate-anime-drip {
+  animation: anime-drip 1.8s ease-in-out infinite;
 }
 
 .animate-egg-idle {
@@ -258,19 +290,23 @@
 }
 
 .animate-fire-flicker {
-  animation: fire-flicker 0.65s steps(3, end) infinite;
+  animation: fire-flicker 0.8s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: bottom center;
 }
 
 .animate-fire-core {
-  animation: fire-core 0.5s steps(2, end) infinite;
+  animation: fire-core 0.65s ease-in-out infinite;
   transform-box: fill-box;
   transform-origin: bottom center;
 }
 
 .animate-ember-rise {
-  animation: ember-rise 1.4s steps(4, end) infinite;
+  animation: ember-rise 1.6s ease-out infinite;
+}
+
+.animate-smoke-rise {
+  animation: smoke-rise 2.4s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -279,16 +315,18 @@
   .animate-creature-droop,
   .animate-creature-shiver,
   .animate-creature-sleep,
-  .animate-pixel-zzz,
-  .animate-pixel-twinkle,
-  .animate-pixel-float,
-  .animate-pixel-drip,
+  .animate-anime-zzz,
+  .animate-sleep-bubble,
+  .animate-anime-twinkle,
+  .animate-anime-float,
+  .animate-anime-drip,
   .animate-egg-idle,
   .animate-egg-warm,
   .animate-egg-hatch,
   .animate-fire-flicker,
   .animate-fire-core,
-  .animate-ember-rise {
+  .animate-ember-rise,
+  .animate-smoke-rise {
     animation: none !important;
     transition: none !important;
   }

@@ -1,8 +1,7 @@
 import { getSpecies } from '../../game/data/species.ts'
 import type { SpeciesId } from '../../game/types.ts'
+import { EggSvg } from './anime/EggSvg.tsx'
 import { Campfire } from './Campfire.tsx'
-import { PixelSvgPaths } from './PixelSvgPaths.tsx'
-import { getEggSprite } from './sprites/index.ts'
 
 export interface EggProps {
   species: SpeciesId
@@ -14,7 +13,7 @@ export interface EggProps {
 }
 
 /**
- * Huevo pixel art en SVG diferenciado por especie, con opción de mostrar la fogata debajo.
+ * Huevo SVG vectorial estilo anime diferenciado por especie, con opción de mostrar la fogata debajo.
  */
 export function Egg({
   species,
@@ -24,11 +23,10 @@ export function Egg({
   className = '',
   animated = true,
 }: EggProps) {
-  const sprite = getEggSprite(species)
   const speciesName = getSpecies(species).name
 
   const eggAnimation = !animated
-    ? ''
+    ? undefined
     : readyToHatch
       ? 'animate-egg-hatch'
       : warming
@@ -43,29 +41,32 @@ export function Egg({
 
   const eggSvg = (
     <svg
-      viewBox={`0 0 ${sprite.width} ${sprite.height}`}
-      shapeRendering="crispEdges"
+      viewBox="0 0 128 128"
       role="img"
       aria-label={statusLabel}
       className={
-        showCampfire ? 'relative z-10 h-32 w-32' : className || 'h-32 w-32'
+        showCampfire ? 'relative z-10 h-28 w-28' : className || 'h-32 w-32'
       }
     >
       <g className={eggAnimation}>
-        <PixelSvgPaths sprite={sprite} />
+        <EggSvg species={species} />
       </g>
       {readyToHatch && (
         <g
           aria-hidden="true"
-          className={animated ? 'animate-pixel-twinkle' : undefined}
+          className={animated ? 'animate-anime-twinkle' : undefined}
         >
           <path
-            fill="#ffd028"
-            d="M 27 5 h 1 v 1 h -1 Z M 26 6 h 1 v 1 h -1 Z M 28 6 h 1 v 1 h -1 Z M 27 7 h 1 v 1 h -1 Z"
+            d="M 103 24 Q 104.5 29 110 30.5 Q 104.5 32 103 37 Q 101.5 32 96 30.5 Q 101.5 29 103 24 Z"
+            fill="#ffd95a"
+            stroke="#e59a16"
+            strokeWidth="1.2"
           />
           <path
-            fill="#ffd028"
-            d="M 4 8 h 1 v 1 h -1 Z M 3 9 h 1 v 1 h -1 Z M 5 9 h 1 v 1 h -1 Z M 4 10 h 1 v 1 h -1 Z"
+            d="M 22 36 Q 23 40 27 41 Q 23 42 22 46 Q 21 42 17 41 Q 21 40 22 36 Z"
+            fill="#ffd95a"
+            stroke="#e59a16"
+            strokeWidth="1"
           />
         </g>
       )}
@@ -87,8 +88,8 @@ export function Egg({
         />
       )}
       {eggSvg}
-      <div className="-mt-6">
-        <Campfire lit={warming} animated={animated} className="h-20 w-32" />
+      <div className="-mt-5">
+        <Campfire lit={warming} animated={animated} className="h-18 w-28" />
       </div>
     </div>
   )
