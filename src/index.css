@@ -82,18 +82,6 @@
   }
 }
 
-@keyframes sleep-bubble {
-  0%,
-  100% {
-    transform: scale(0.85);
-    opacity: 0.78;
-  }
-  50% {
-    transform: scale(1.18);
-    opacity: 0.95;
-  }
-}
-
 @keyframes anime-twinkle {
   0%,
   100% {
@@ -178,25 +166,38 @@
     transform: scale(1, 1) skewX(0deg);
   }
   25% {
-    transform: scale(0.98, 1.07) skewX(-2deg);
+    transform: scale(0.97, 1.07) skewX(-2.5deg);
   }
   50% {
-    transform: scale(1.02, 0.94) skewX(1.5deg);
+    transform: scale(1.02, 0.94) skewX(1.8deg);
   }
   75% {
-    transform: scale(0.99, 1.05) skewX(2deg);
+    transform: scale(0.98, 1.04) skewX(2.2deg);
   }
 }
 
 @keyframes fire-core {
   0%,
   100% {
-    transform: scale(1);
-    opacity: 0.95;
+    transform: scale(0.84, 0.86) skewX(1.5deg);
+  }
+  33% {
+    transform: scale(0.88, 0.92) skewX(-2deg);
+  }
+  66% {
+    transform: scale(0.82, 0.8) skewX(2.5deg);
+  }
+}
+
+@keyframes fire-glow {
+  0%,
+  100% {
+    opacity: 0.65;
+    transform: scale(0.96);
   }
   50% {
-    transform: scale(1.08);
-    opacity: 1;
+    opacity: 0.95;
+    transform: scale(1.06);
   }
 }
 
@@ -211,20 +212,6 @@
   100% {
     opacity: 0;
     transform: translateY(-7px);
-  }
-}
-
-@keyframes smoke-rise {
-  0% {
-    opacity: 0;
-    transform: translateY(2px);
-  }
-  40% {
-    opacity: 0.6;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(-6px);
   }
 }
 
@@ -255,12 +242,6 @@
 
 .animate-anime-zzz {
   animation: anime-zzz 2.4s ease-in-out infinite;
-}
-
-.animate-sleep-bubble {
-  animation: sleep-bubble 3.4s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: center right;
 }
 
 .animate-anime-twinkle {
@@ -294,22 +275,20 @@
 
 .animate-fire-flicker {
   animation: fire-flicker 0.9s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: 50% 66%;
+  transform-origin: 50% 100%;
 }
 
 .animate-fire-core {
-  animation: fire-core 0.65s ease-in-out infinite;
-  transform-box: fill-box;
-  transform-origin: bottom center;
+  animation: fire-core 1.3s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+.animate-fire-glow {
+  animation: fire-glow 1.7s ease-in-out infinite;
 }
 
 .animate-ember-rise {
   animation: ember-rise 1.6s ease-out infinite;
-}
-
-.animate-smoke-rise {
-  animation: smoke-rise 2.4s ease-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -319,7 +298,6 @@
   .animate-creature-shiver,
   .animate-creature-sleep,
   .animate-anime-zzz,
-  .animate-sleep-bubble,
   .animate-anime-twinkle,
   .animate-anime-float,
   .animate-anime-drip,
@@ -328,8 +306,8 @@
   .animate-egg-hatch,
   .animate-fire-flicker,
   .animate-fire-core,
-  .animate-ember-rise,
-  .animate-smoke-rise {
+  .animate-fire-glow,
+  .animate-ember-rise {
     animation: none !important;
     transition: none !important;
   }

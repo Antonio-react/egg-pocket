@@ -31,7 +31,7 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 | Ruta        | Estado | Para qué                                                                            |
 | ----------- | ------ | ----------------------------------------------------------------------------------- |
 | `main.tsx`  | ✅     | Arranca React y monta `<App />`                                                     |
-| `App.tsx`   | ✅     | Componente raíz (pantalla provisional)                                              |
+| `App.tsx`   | ✅     | Componente raíz (galería provisional de sprites; sustituir en tareas 1.8 y 1.9)     |
 | `index.css` | ✅     | Estilos globales e importación de Tailwind                                          |
 | `assets/`   | ✅     | Imágenes estáticas (`creatures/`: sprites WebP estilo anime con fondo transparente) |
 

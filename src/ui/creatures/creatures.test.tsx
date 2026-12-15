@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it } from 'vitest'
 import type { Mood, SpeciesId } from '../../game/types.ts'
 import {
   CAMPFIRE_ASSETS,
@@ -7,10 +7,22 @@ import {
   getEggAsset,
   getSpeciesMoodAssets,
 } from './assets.ts'
-import { Campfire, Creature, Egg } from './index.ts'
+import {
+  Campfire,
+  Creature,
+  Egg,
+  MoodAccents,
+  preloadSpeciesAssets,
+} from './index.ts'
 
 const SPECIES: readonly SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
 const MOODS: readonly Mood[] = ['happy', 'normal', 'sad', 'dirty', 'sleeping']
+
+const originalImage = globalThis.Image
+
+afterEach(() => {
+  globalThis.Image = originalImage
+})
 
 describe('assets anime en WebP', () => {
   it('resuelve sprites WebP válidos y únicos para las 3 especies × 5 ánimos', () => {
@@ -42,9 +54,25 @@ describe('assets anime en WebP', () => {
     expect(CAMPFIRE_ASSETS.litBase).not.toBe(CAMPFIRE_ASSETS.unlit)
     expect(CAMPFIRE_ASSETS.litBase).not.toBe(CAMPFIRE_ASSETS.flame)
   })
+
+  it('precarga cada URL de una especie una sola vez mediante preloadSpeciesAssets', () => {
+    const loadedSrcs: string[] = []
+    class MockImage {
+      set src(value: string) {
+        loadedSrcs.push(value)
+      }
+    }
+    globalThis.Image = MockImage as unknown as typeof Image
+
+    preloadSpeciesAssets('bulbasaur', 1)
+    preloadSpeciesAssets('bulbasaur', 1)
+
+    expect(loadedSrcs).toHaveLength(5)
+    expect(new Set(loadedSrcs).size).toBe(5)
+  })
 })
 
-describe('Creature, Egg y Campfire (sprites anime)', () => {
+describe('Creature, Egg, Campfire y MoodAccents (sprites anime)', () => {
   it('renderiza Creature con img y alt en español, conservando el nombre de fase en fases 2 y 3', () => {
     const bulbaHappy = renderToStaticMarkup(
       <Creature species="bulbasaur" stage={1} mood="happy" />,
@@ -62,7 +90,21 @@ describe('Creature, Egg y Campfire (sprites anime)', () => {
     expect(charizard).toContain('alt="Charizard triste"')
   })
 
-  it('omite las clases de animación cuando animated es false y anima solo la llama en la fogata encendida', () => {
+  it('renderiza MoodAccents con overflow-visible y las Zzz/ondas de olor por encima del bulbo', () => {
+    const dirtyHtml = renderToStaticMarkup(
+      <MoodAccents mood="dirty" animated />,
+    )
+    const sleepingHtml = renderToStaticMarkup(
+      <MoodAccents mood="sleeping" animated />,
+    )
+
+    expect(dirtyHtml).toContain('overflow-visible')
+    expect(dirtyHtml).toContain('-10')
+    expect(sleepingHtml).toContain('overflow-visible')
+    expect(sleepingHtml).toContain('-14')
+  })
+
+  it('omite animaciones cuando animated es false y anima las dos capas de llama + resplandor en Campfire', () => {
     const creatureStatic = renderToStaticMarkup(
       <Creature species="bulbasaur" stage={1} mood="happy" animated={false} />,
     )
@@ -71,8 +113,12 @@ describe('Creature, Egg y Campfire (sprites anime)', () => {
 
     expect(creatureStatic).not.toContain('animate-')
     expect(fireStatic).not.toContain('animate-')
+    expect(fireAnimated).toContain('animate-fire-glow')
     expect(fireAnimated).toMatch(
       /src="[^"]*campfire-flame[^"]*"[^>]*class="[^"]*animate-fire-flicker/,
+    )
+    expect(fireAnimated).toMatch(
+      /src="[^"]*campfire-flame[^"]*"[^>]*class="[^"]*animate-fire-core/,
     )
     expect(fireAnimated).toMatch(
       /src="[^"]*campfire-lit-base[^"]*"[^>]*alt="Fogata encendida"/,

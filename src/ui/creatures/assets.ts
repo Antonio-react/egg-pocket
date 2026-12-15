@@ -24,41 +24,46 @@ import { resolveAvailableStage } from './metadata.ts'
 
 type MoodAssetMap = Readonly<Record<Mood, string>>
 
+type SpeciesStageAssets = Readonly<
+  { 1: MoodAssetMap } & Partial<Record<2 | 3, MoodAssetMap>>
+>
+
+const preloadedUrls = new Set<string>()
+
 /**
  * Sprites WebP estilo anime con fondo transparente por especie y fase evolutiva.
  * En la Fase 1 está poblada la fase 1 (bebé); las fases 2 y 3 se añadirán en la tarea 2.9.
  */
-export const CREATURE_ASSETS: Readonly<
-  Record<SpeciesId, Partial<Record<Stage, MoodAssetMap>>>
-> = {
-  bulbasaur: {
-    1: {
-      happy: bulbasaurHappy,
-      normal: bulbasaurNormal,
-      sad: bulbasaurSad,
-      dirty: bulbasaurDirty,
-      sleeping: bulbasaurSleeping,
+export const CREATURE_ASSETS: Readonly<Record<SpeciesId, SpeciesStageAssets>> =
+  {
+    bulbasaur: {
+      1: {
+        happy: bulbasaurHappy,
+        normal: bulbasaurNormal,
+        sad: bulbasaurSad,
+        dirty: bulbasaurDirty,
+        sleeping: bulbasaurSleeping,
+      },
     },
-  },
-  charmander: {
-    1: {
-      happy: charmanderHappy,
-      normal: charmanderNormal,
-      sad: charmanderSad,
-      dirty: charmanderDirty,
-      sleeping: charmanderSleeping,
+    charmander: {
+      1: {
+        happy: charmanderHappy,
+        normal: charmanderNormal,
+        sad: charmanderSad,
+        dirty: charmanderDirty,
+        sleeping: charmanderSleeping,
+      },
     },
-  },
-  squirtle: {
-    1: {
-      happy: squirtleHappy,
-      normal: squirtleNormal,
-      sad: squirtleSad,
-      dirty: squirtleDirty,
-      sleeping: squirtleSleeping,
+    squirtle: {
+      1: {
+        happy: squirtleHappy,
+        normal: squirtleNormal,
+        sad: squirtleSad,
+        dirty: squirtleDirty,
+        sleeping: squirtleSleeping,
+      },
     },
-  },
-}
+  }
 
 /** Devuelve la URL del sprite WebP para una especie, fase y ánimo. */
 export function getCreatureAsset(
@@ -68,7 +73,7 @@ export function getCreatureAsset(
 ): string {
   const availableStage = resolveAvailableStage(stage)
   const byStage = CREATURE_ASSETS[species]
-  const stageAssets = byStage[availableStage] ?? byStage[1]!
+  const stageAssets = byStage[availableStage] ?? byStage[1]
   return stageAssets[mood]
 }
 
@@ -79,8 +84,29 @@ export function getSpeciesMoodAssets(
 ): readonly string[] {
   const availableStage = resolveAvailableStage(stage)
   const byStage = CREATURE_ASSETS[species]
-  const stageAssets = byStage[availableStage] ?? byStage[1]!
+  const stageAssets = byStage[availableStage] ?? byStage[1]
   return Array.from(new Set(Object.values(stageAssets)))
+}
+
+/**
+ * Precarga una sola vez por URL los 5 estados de una especie para evitar
+ * parpadeos al cambiar de ánimo y sin repetir `new Image()` entre instancias.
+ */
+export function preloadSpeciesAssets(
+  species: SpeciesId,
+  stage: Stage = 1,
+): void {
+  if (typeof Image === 'undefined') {
+    return
+  }
+  for (const url of getSpeciesMoodAssets(species, stage)) {
+    if (preloadedUrls.has(url)) {
+      continue
+    }
+    preloadedUrls.add(url)
+    const preloader = new Image()
+    preloader.src = url
+  }
 }
 
 /** Sprites WebP de los 3 huevos diferenciados por especie. */

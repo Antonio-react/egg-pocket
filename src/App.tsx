@@ -1,7 +1,17 @@
-import { useState } from 'react'
+/**
+ * Galería PROVISIONAL para revisar los sprites de la tarea 1.6 (#11) en la
+ * URL de previsualización. Se sustituirá por las pantallas reales del juego al
+ * implementar las tareas 1.8 (#13) y 1.9 (#14).
+ */
+import { useEffect, useState } from 'react'
 import { SPECIES_LIST } from './game/data/species.ts'
 import type { Mood } from './game/types.ts'
-import { Campfire, Creature, Egg } from './ui/creatures/index.ts'
+import {
+  Campfire,
+  Creature,
+  Egg,
+  preloadSpeciesAssets,
+} from './ui/creatures/index.ts'
 
 const MOOD_OPTIONS: ReadonlyArray<{ id: Mood; label: string }> = [
   { id: 'happy', label: 'Contenta' },
@@ -17,6 +27,12 @@ export function App() {
   const [readyToHatch, setReadyToHatch] = useState(false)
   const [animated, setAnimated] = useState(true)
 
+  useEffect(() => {
+    for (const species of SPECIES_LIST) {
+      preloadSpeciesAssets(species.id, 1)
+    }
+  }, [])
+
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 bg-slate-50 px-4 py-6 text-slate-900">
       <header className="flex items-center justify-between gap-3">
@@ -25,7 +41,7 @@ export function App() {
             EggPocket
           </h1>
           <p className="text-xs text-slate-600">
-            Vista previa estilo anime · Fase 1 (bebés, huevos y fogata)
+            Galería provisional · Fase 1 (bebés, huevos y fogata)
           </p>
         </div>
 
@@ -77,7 +93,7 @@ export function App() {
           {SPECIES_LIST.map((species) => (
             <article
               key={species.id}
-              className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white p-2 shadow-xs"
+              className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white px-2 pt-4 pb-2 shadow-xs"
             >
               <Creature
                 species={species.id}
@@ -107,7 +123,7 @@ export function App() {
                   {MOOD_OPTIONS.map((option) => (
                     <div
                       key={option.id}
-                      className="flex flex-col items-center rounded-lg bg-slate-50 p-1"
+                      className="flex flex-col items-center rounded-lg bg-slate-50 px-1 pt-2.5 pb-1"
                     >
                       <Creature
                         species={species.id}

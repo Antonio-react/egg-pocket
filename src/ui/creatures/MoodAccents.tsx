@@ -6,8 +6,8 @@ export interface MoodAccentsProps {
 }
 
 /**
- * Pequeños acentos visuales superpuestos en las esquinas según el ánimo
- * para reforzar la animación sin tapar el sprite de la criatura.
+ * Pequeños acentos visuales superpuestos alrededor de la criatura según el ánimo.
+ * Usa `overflow-visible` en `dirty` y `sleeping` para quedar por encima del bulbo de Bulbasaur sin taparlo.
  */
 export function MoodAccents({ mood, animated }: MoodAccentsProps) {
   if (mood === 'happy') {
@@ -16,7 +16,7 @@ export function MoodAccents({ mood, animated }: MoodAccentsProps) {
       <svg
         viewBox="0 0 128 128"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
       >
         <path
           className={twinkleClass}
@@ -44,11 +44,12 @@ export function MoodAccents({ mood, animated }: MoodAccentsProps) {
       <svg
         viewBox="0 0 128 128"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
       >
+        {/* Ubicadas por encima de y=10 para librar el bulbo de Bulbasaur */}
         <g className={zzzClass}>
           <path
-            d="M 90 24 L 98 24 L 90 33 L 98 33"
+            d="M 86 0 L 94 0 L 86 8 L 94 8"
             fill="none"
             stroke="#5b7ce6"
             strokeWidth="2.6"
@@ -56,7 +57,7 @@ export function MoodAccents({ mood, animated }: MoodAccentsProps) {
             strokeLinejoin="round"
           />
           <path
-            d="M 102 10 L 113 10 L 102 21 L 113 21"
+            d="M 98 -14 L 109 -14 L 98 -3 L 109 -3"
             fill="none"
             stroke="#7b99f5"
             strokeWidth="3"
@@ -74,20 +75,28 @@ export function MoodAccents({ mood, animated }: MoodAccentsProps) {
       <svg
         viewBox="0 0 128 128"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
       >
+        {/* Ondas de olor violeta de alto contraste por encima del bulbo */}
         <g className={floatClass}>
           <path
-            d="M 100 30 C 97 25, 104 21, 101 15"
+            d="M 89 6 C 85 1, 93 -4, 89 -10"
             fill="none"
-            stroke="#8a6c42"
-            strokeWidth="2.4"
+            stroke="#7e22ce"
+            strokeWidth="2.5"
             strokeLinecap="round"
           />
           <path
-            d="M 109 33 C 106 28, 113 23, 110 17"
+            d="M 99 8 C 95 3, 103 -3, 99 -9"
             fill="none"
-            stroke="#75944a"
+            stroke="#a855f7"
+            strokeWidth="2.3"
+            strokeLinecap="round"
+          />
+          <path
+            d="M 108 5 C 105 0, 112 -5, 108 -11"
+            fill="none"
+            stroke="#7e22ce"
             strokeWidth="2.2"
             strokeLinecap="round"
           />
@@ -102,7 +111,7 @@ export function MoodAccents({ mood, animated }: MoodAccentsProps) {
       <svg
         viewBox="0 0 128 128"
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full"
+        className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
       >
         <path
           className={dripClass}
