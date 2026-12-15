@@ -223,6 +223,12 @@ Los tres modos usan **el mismo motor**. Solo cambia de dónde llegan las accione
 - **3 horas o más:** el profesor Oak saluda al jugador. A las 3 horas exactas ya saluda.
 - Si la hora del móvil se ha atrasado, no saluda.
 
+### 5.11 Nombre del jugador
+
+- **De 3 a 12 caracteres**, contando los espacios. Si un nombre no cabe, se puede poner un apodo.
+- **Solo letras**, con tildes y ñ, y espacios entre palabras («Ana María»). Sin números, símbolos ni emojis.
+- Los espacios de más no dan error: se quitan los del principio y el final, y entre palabras se deja uno solo.
+
 ## 6. Arquitectura
 
 ### 6.1 Estructura de carpetas [Propuesta]
