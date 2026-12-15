@@ -42,6 +42,12 @@ const CARE_DIALOGUES: Readonly<Record<CareAction, string>> = {
   pet: '¡Qué mimo tan bueno! Felicidad +10.',
 }
 
+const STEPPED_DIALOGUES: readonly string[] = [
+  '¡Hola! Pulsa esta caja para avanzar y comprobar tildes, ñ, ¿ y ¡.',
+  '¡Qué bien se ven á é í ó ú ü ñ y los signos ¿ ¡ en VT323!',
+  'Fin del diálogo: al llegar al último mensaje desaparece la flecha.',
+]
+
 function createPresetNeeds(values: Needs, now: number): NeedsState {
   return {
     ...values,
@@ -64,13 +70,16 @@ export function App() {
   )
   const [panelOpen, setPanelOpen] = useState(false)
   const [warmCooldownMs, setWarmCooldownMs] = useState(0)
+  const [eggHatchedPreview, setEggHatchedPreview] = useState(false)
+  const [dialogueStep, setDialogueStep] = useState(0)
   const [dialogue, setDialogue] = useState(
-    '¡Hola! Pulsa el cuadro superior para abrir las barras o prueba los botones.',
+    '¡Buenas noches! ¿Qué quieres hacer con Charmander?',
   )
 
   const currentNeeds = getCurrentNeeds(needsState, demoNow)
   const previewMood = calculateMood(currentNeeds)
   const petCooldownMs = getPetCooldownRemainingMs(needsState, demoNow)
+  const hasNextDialogue = dialogueStep < STEPPED_DIALOGUES.length - 1
 
   useEffect(() => {
     for (const species of SPECIES_LIST) {
@@ -180,7 +189,7 @@ export function App() {
           </button>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#1e2438] bg-[#1e2438] p-3 shadow-sm">
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#23263b] bg-[#23263b] p-3">
           <StatusPanel
             name="Charmander"
             level={1}
@@ -200,14 +209,7 @@ export function App() {
             />
           </div>
 
-          <DialogueBox
-            animatedIndicator={animated}
-            onClick={() =>
-              setDialogue('¡Buenas noches! ¿Qué quieres hacer con Charmander?')
-            }
-          >
-            {dialogue}
-          </DialogueBox>
+          <DialogueBox>{dialogue}</DialogueBox>
 
           <CareActionBar
             needs={currentNeeds}
@@ -215,18 +217,66 @@ export function App() {
             onAction={handleCareAction}
           />
 
-          <div className="grid grid-cols-1 gap-2 pt-1">
-            <ActionButton
-              label="Dar calor"
-              icon="flame"
-              cooldownMs={warmCooldownMs}
-              onClick={() => {
-                setWarmCooldownMs(WARM_COOLDOWN_MS)
-                setDialogue(
-                  '¡Qué calentito! La eclosión se adelanta 5 minutos.',
-                )
-              }}
-            />
+          <div className="flex flex-col gap-2 border-t border-slate-700 pt-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-200">
+                Diálogo con pasos (flecha solo si avanza)
+              </span>
+              <button
+                type="button"
+                onClick={() => setDialogueStep(0)}
+                className="min-h-11 rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 active:scale-95"
+              >
+                Repetir
+              </button>
+            </div>
+            <DialogueBox
+              animatedIndicator={animated && hasNextDialogue}
+              onClick={
+                hasNextDialogue
+                  ? () => setDialogueStep((step) => step + 1)
+                  : undefined
+              }
+            >
+              {STEPPED_DIALOGUES[dialogueStep]}
+            </DialogueBox>
+          </div>
+
+          <div className="flex flex-col gap-2 border-t border-slate-700 pt-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-semibold text-slate-200">
+                Botones principales y huevo
+              </span>
+              <button
+                type="button"
+                onClick={() => setEggHatchedPreview((hatched) => !hatched)}
+                className="min-h-11 rounded-lg border border-slate-600 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-200 active:scale-95"
+              >
+                {eggHatchedPreview ? 'Estado: Eclosionado' : 'Estado: Huevo'}
+              </button>
+            </div>
+
+            {eggHatchedPreview ? (
+              <DialogueBox>
+                ¡El huevo ha eclosionado! El botón «Dar calor» desaparece.
+              </DialogueBox>
+            ) : (
+              <>
+                {warmCooldownMs > 0 && (
+                  <DialogueBox>
+                    El fuego todavía está caliente. Espera a que se apague para
+                    encenderlo.
+                  </DialogueBox>
+                )}
+                <ActionButton
+                  label="Dar calor"
+                  icon="flame"
+                  cooldownMs={warmCooldownMs}
+                  onClick={() => setWarmCooldownMs(WARM_COOLDOWN_MS)}
+                />
+              </>
+            )}
+
             <div className="grid grid-cols-2 gap-2">
               <ActionButton
                 label="¡Me lo quedo!"

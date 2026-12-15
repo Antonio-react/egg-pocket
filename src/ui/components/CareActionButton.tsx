@@ -45,7 +45,7 @@ export function CareActionButton({
       disabled={isDisabled}
       onClick={onClick}
       aria-label={accessibleLabel}
-      className={`flex min-h-[4.5rem] min-w-11 flex-col items-center justify-center gap-1 rounded-lg px-2 py-2.5 font-mono transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+      className={`font-pixel-body flex min-h-[4.75rem] min-w-11 flex-col items-center justify-center gap-1 px-2 pt-2.5 pb-3 transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
         isDisabled ? RETRO_BUTTON_DISABLED_CLASS : RETRO_BUTTON_ENABLED_CLASS
       } ${className}`.trim()}
     >
@@ -55,13 +55,13 @@ export function CareActionButton({
           isDisabled ? 'opacity-50 grayscale-[45%]' : ''
         }`.trim()}
       />
-      <span className="text-xs leading-tight font-bold">{meta.label}</span>
+      <span className="text-[24px] leading-none">{meta.label}</span>
       {isOnCooldown ? (
-        <span className="text-[11px] leading-none font-semibold text-[#555b69] tabular-nums">
+        <span className="text-[18px] leading-none text-[#5a5b66] tabular-nums">
           {cooldownText}
         </span>
       ) : atMax ? (
-        <span className="text-[10px] leading-none font-semibold text-[#666b78]">
+        <span className="text-[18px] leading-none text-[#5a5b66]">
           Al máximo
         </span>
       ) : null}

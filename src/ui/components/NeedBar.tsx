@@ -44,19 +44,17 @@ export function NeedBar({
 
   const valueColorClass =
     status === 'critical'
-      ? 'text-rose-600'
+      ? 'text-[#b3261e]'
       : hygieneSoftWarning
-        ? 'text-amber-700'
-        : 'text-[#1e2438]'
+        ? 'text-[#9a6700]'
+        : 'text-[#23263b]'
 
   return (
     <span
-      className={`flex items-center gap-2 font-mono text-xs ${className}`.trim()}
+      className={`font-pixel-body flex items-center gap-2 text-[24px] leading-none text-[#23263b] ${className}`.trim()}
     >
       <PixelIcon name={meta.icon} className="h-4 w-4 shrink-0" />
-      <span className="w-[5.25rem] shrink-0 font-bold text-[#1e2438]">
-        {displayLabel}
-      </span>
+      <span className="w-[5.5rem] shrink-0 text-[#23263b]">{displayLabel}</span>
       <span
         role="progressbar"
         aria-label={displayLabel}
@@ -64,10 +62,10 @@ export function NeedBar({
         aria-valuemax={MAX_NEED}
         aria-valuenow={clamped}
         aria-valuetext={valueText}
-        className="relative block h-3.5 flex-1 overflow-hidden rounded-[2px] border-2 border-[#1e2438] bg-[#363d52] p-[1px]"
+        className="relative block h-[14px] flex-1 overflow-hidden rounded-none border-[3px] border-[#23263b] bg-[#4b4e61]"
       >
         <span
-          className={`block h-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${NEED_BAR_FILL_CLASS[status]}`}
+          className={`transition-need-bar block h-full shadow-[inset_0_3px_0_0_rgba(255,255,255,0.4)] ${NEED_BAR_FILL_CLASS[status]}`}
           style={{ width: `${clamped}%` }}
         />
       </span>
@@ -75,12 +73,12 @@ export function NeedBar({
         <span
           title="Empieza a ensuciarse"
           aria-hidden="true"
-          className="inline-block h-2 w-2 shrink-0 rounded-full bg-amber-500"
+          className="inline-block h-2 w-2 shrink-0 rounded-full bg-[#e8a91c]"
         />
       )}
       {showValue && (
         <span
-          className={`w-8 shrink-0 text-right font-bold tabular-nums ${valueColorClass}`}
+          className={`w-9 shrink-0 text-right tabular-nums ${valueColorClass}`}
         >
           {clamped}
         </span>

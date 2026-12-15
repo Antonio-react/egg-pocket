@@ -46,7 +46,7 @@ export function ActionButton({
       aria-label={
         isOnCooldown ? `${label}, disponible en ${cooldownText}` : undefined
       }
-      className={`inline-flex min-h-12 min-w-11 items-center justify-center gap-2 rounded-lg px-4 py-2.5 font-mono text-sm font-bold transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+      className={`font-pixel-body inline-flex min-h-12 min-w-11 items-center justify-center gap-2 px-4 pt-2.5 pb-3 text-[24px] leading-none transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
         fullWidth ? 'w-full' : ''
       } ${
         isDisabled ? RETRO_BUTTON_DISABLED_CLASS : RETRO_BUTTON_ENABLED_CLASS
@@ -62,7 +62,7 @@ export function ActionButton({
       )}
       <span>{label}</span>
       {secondaryText && (
-        <span className="text-xs font-semibold tabular-nums opacity-80">
+        <span className="text-[18px] leading-none tabular-nums opacity-85">
           · {secondaryText}
         </span>
       )}

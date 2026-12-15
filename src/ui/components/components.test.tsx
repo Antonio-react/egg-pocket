@@ -76,7 +76,7 @@ describe('PixelIcon y NeedBar', () => {
     }
   })
 
-  it('renderiza NeedBar con colores semáforo y atributos ARIA en español', () => {
+  it('renderiza NeedBar con colores retro exactos, transición a saltos y atributos ARIA', () => {
     const highHtml = renderToStaticMarkup(<NeedBar need="satiety" value={80} />)
     const normalHtml = renderToStaticMarkup(
       <NeedBar need="happiness" value={55} />,
@@ -88,14 +88,20 @@ describe('PixelIcon y NeedBar', () => {
     expect(highHtml).toContain('Saciedad')
     expect(highHtml).toContain('role="progressbar"')
     expect(highHtml).toContain('aria-valuenow="80"')
-    expect(highHtml).toContain('bg-emerald-500')
+    expect(highHtml).toContain('h-[14px]')
+    expect(highHtml).toContain('border-[3px]')
+    expect(highHtml).toContain('rounded-none')
+    expect(highHtml).toContain('bg-[#4b4e61]')
+    expect(highHtml).toContain('bg-[#3fae5a]')
+    expect(highHtml).toContain('transition-need-bar')
     expect(highHtml).toContain('width:80%')
 
     expect(normalHtml).toContain('Felicidad')
-    expect(normalHtml).toContain('bg-amber-400')
+    expect(normalHtml).toContain('bg-[#e8a91c]')
     expect(normalHtml).toContain('aria-valuetext="55 de 100"')
 
-    expect(criticalHtml).toContain('bg-rose-500')
+    expect(criticalHtml).toContain('bg-[#d9453d]')
+    expect(criticalHtml).toContain('text-[#b3261e]')
     expect(criticalHtml).toContain('aria-valuetext="20 de 100, nivel crítico"')
   })
 
@@ -114,11 +120,11 @@ describe('PixelIcon y NeedBar', () => {
     expect(hygieneSoft).toContain(
       'aria-valuetext="40 de 100, necesita limpieza"',
     )
-    expect(hygieneSoft).toContain('bg-amber-400')
+    expect(hygieneSoft).toContain('bg-[#e8a91c]')
 
     expect(satietyNormal).not.toContain('Empieza a ensuciarse')
     expect(hygieneCritical).not.toContain('Empieza a ensuciarse')
-    expect(hygieneCritical).toContain('bg-rose-500')
+    expect(hygieneCritical).toContain('bg-[#d9453d]')
   })
 
   it('acota valores fuera de rango al renderizar NeedBar', () => {
@@ -129,7 +135,7 @@ describe('PixelIcon y NeedBar', () => {
 })
 
 describe('StatusPanel', () => {
-  it('renderiza cerrado por defecto con nombre, nivel, flecha parpadeante y aviso rojo si algo baja de 25', () => {
+  it('renderiza cerrado ajustado al contenido con Press Start 2P, flecha SVG y «!» rojo sin caja', () => {
     const healthyClosed = renderToStaticMarkup(
       <StatusPanel
         name="Charmander"
@@ -154,20 +160,24 @@ describe('StatusPanel', () => {
     )
 
     expect(healthyClosed).toContain('aria-expanded="false"')
+    expect(healthyClosed).toContain('w-fit')
+    expect(healthyClosed).toContain('font-pixel-title')
     expect(healthyClosed).toContain('Charmander')
-    expect(healthyClosed).toContain('Nv. 1')
+    expect(healthyClosed).toContain('Nv.1')
+    expect(healthyClosed).toContain('viewBox="0 0 14 8"')
     expect(healthyClosed).toContain('animate-ui-cursor-blink')
-    expect(healthyClosed).not.toContain('bg-rose-600')
+    expect(healthyClosed).not.toContain('text-[#b3261e]')
     expect(healthyClosed).not.toContain('Saciedad')
 
-    expect(criticalClosed).toContain('Nv. 3')
-    expect(criticalClosed).toContain('bg-rose-600')
+    expect(criticalClosed).toContain('Nv.3')
+    expect(criticalClosed).toContain('text-[#b3261e]')
+    expect(criticalClosed).not.toContain('bg-rose-600')
     expect(criticalClosed).toContain('Aviso: alguna necesidad está baja')
 
     expect(staticClosed).not.toContain('animate-ui-cursor-blink')
   })
 
-  it('renderiza las tres barras y oculta el aviso rojo cuando está abierto', () => {
+  it('renderiza abierto a todo lo ancho e incluye los valores en aria-label para lectores de pantalla', () => {
     const expanded = renderToStaticMarkup(
       <StatusPanel
         name="Squirtle"
@@ -178,43 +188,52 @@ describe('StatusPanel', () => {
     )
 
     expect(expanded).toContain('aria-expanded="true"')
+    expect(expanded).toContain('w-full')
+    expect(expanded).toContain(
+      'aria-label="Squirtle, nivel 5. Saciedad 15, higiene 45, felicidad 85. Ocultar barras de necesidades"',
+    )
     expect(expanded).toContain('Saciedad')
     expect(expanded).toContain('Higiene')
     expect(expanded).toContain('Felicidad')
-    expect(expanded).toContain('▲')
-    expect(expanded).not.toContain('bg-rose-600')
+    expect(expanded).toContain('points="7,0 14,8 0,8"')
   })
 })
 
 describe('DialogueBox', () => {
-  it('renderiza como estado en vivo cuando no es interactivo y como botón cuando recibe onClick', () => {
+  it('oculta la flecha por defecto si no avanza y muestra flecha SVG parpadeante con onClick', () => {
     const staticBox = renderToStaticMarkup(
       <DialogueBox>¡Buenas noches! ¿Qué quieres hacer?</DialogueBox>,
     )
     const clickableBox = renderToStaticMarkup(
-      <DialogueBox onClick={() => {}} animatedIndicator>
-        ¡Hola! Soy el profesor Oak.
-      </DialogueBox>,
+      <DialogueBox onClick={() => {}}>¡Hola! Soy el profesor Oak.</DialogueBox>,
     )
-    const noIndicator = renderToStaticMarkup(
-      <DialogueBox showIndicator={false}>Texto sin flecha</DialogueBox>,
+    const forcedIndicator = renderToStaticMarkup(
+      <DialogueBox showIndicator>Con flecha manual</DialogueBox>,
+    )
+    const hiddenOnClickable = renderToStaticMarkup(
+      <DialogueBox onClick={() => {}} showIndicator={false}>
+        Sin flecha manual
+      </DialogueBox>,
     )
 
     expect(staticBox).toContain('role="status"')
+    expect(staticBox).toContain('font-pixel-body')
     expect(staticBox).toContain('¡Buenas noches! ¿Qué quieres hacer?')
-    expect(staticBox).toContain('▼')
-    expect(staticBox).not.toContain('animate-ui-cursor-blink')
+    expect(staticBox).not.toContain('viewBox="0 0 14 8"')
 
     expect(clickableBox).toContain('<button')
     expect(clickableBox).toContain('min-h-11')
+    expect(clickableBox).toContain('viewBox="0 0 14 8"')
     expect(clickableBox).toContain('animate-ui-cursor-blink')
 
-    expect(noIndicator).not.toContain('▼')
+    expect(forcedIndicator).toContain('viewBox="0 0 14 8"')
+    expect(forcedIndicator).not.toContain('animate-ui-cursor-blink')
+    expect(hiddenOnClickable).not.toContain('viewBox="0 0 14 8"')
   })
 })
 
 describe('ActionButton, CareActionButton y CareActionBar', () => {
-  it('renderiza ActionButton habilitado, deshabilitado y con enfriamiento', () => {
+  it('renderiza ActionButton con tecla retro al pulsar y estilo deshabilitado con borde oscuro', () => {
     const enabled = renderToStaticMarkup(
       <ActionButton label="Dar calor" icon="flame" />,
     )
@@ -226,12 +245,16 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     )
 
     expect(enabled).toContain('Dar calor')
-    expect(enabled).toContain('<svg')
+    expect(enabled).toContain('font-pixel-body')
+    expect(enabled).toContain('inset_0_-5px_0_0_#d9d2ba')
+    expect(enabled).toContain('active:shadow-[inset_0_5px_0_0_#d9d2ba]')
     expect(enabled).toContain('min-h-12')
     expect(enabled).not.toContain('disabled=""')
 
     expect(disabled).toContain('disabled=""')
-    expect(disabled).toContain('Toca un huevo')
+    expect(disabled).toContain('border-[#23263b]')
+    expect(disabled).toContain('bg-[#cfcabb]')
+    expect(disabled).toContain('text-[#5a5b66]')
 
     expect(cooling).toContain('disabled=""')
     expect(cooling).toContain('8 min')
@@ -248,12 +271,14 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     )
 
     expect(normal).toContain('Comer')
-    expect(normal).toContain('min-h-[4.5rem]')
+    expect(normal).toContain('min-h-[4.75rem]')
+    expect(normal).toContain('inset_0_-5px_0_0_#d9d2ba')
     expect(normal).not.toContain('disabled=""')
 
     expect(maxed).toContain('Limpiar')
     expect(maxed).toContain('Al máximo')
     expect(maxed).toContain('disabled=""')
+    expect(maxed).toContain('bg-[#cfcabb]')
 
     expect(cooling).toContain('Mimar')
     expect(cooling).toContain('28 min')

@@ -1,7 +1,12 @@
 import { useState } from 'react'
 import type { Needs } from '../../game/types.ts'
 import { NeedBar } from './NeedBar.tsx'
-import { hasCriticalNeed, NEED_ORDER, RETRO_FRAME_CLASS } from './metadata.ts'
+import {
+  clampNeedValue,
+  hasCriticalNeed,
+  NEED_ORDER,
+  RETRO_FRAME_CLASS,
+} from './metadata.ts'
 
 export interface StatusPanelProps {
   name: string
@@ -16,7 +21,7 @@ export interface StatusPanelProps {
 
 /**
  * Cuadro plegable retro con el nombre, el nivel y las tres barras de necesidades.
- * Se pulsa todo el cuadro para facilitar el toque en móvil; cerrado avisa con «!» rojo si algo baja de 25.
+ * Cerrado ocupa solo lo que mide su contenido y avisa con «!» rojo parpadeante si algo baja de 25.
  */
 export function StatusPanel({
   name,
@@ -31,6 +36,9 @@ export function StatusPanel({
   const [internalOpen, setInternalOpen] = useState(defaultOpen)
   const isOpen = open ?? internalOpen
   const critical = hasCriticalNeed(needs)
+  const satiety = clampNeedValue(needs.satiety)
+  const hygiene = clampNeedValue(needs.hygiene)
+  const happiness = clampNeedValue(needs.happiness)
 
   function handleToggle() {
     const nextOpen = !isOpen
@@ -41,7 +49,7 @@ export function StatusPanel({
   }
 
   const accessibleLabel = isOpen
-    ? `${name}, nivel ${level}. Ocultar barras de necesidades`
+    ? `${name}, nivel ${level}. Saciedad ${satiety}, higiene ${hygiene}, felicidad ${happiness}. Ocultar barras de necesidades`
     : critical
       ? `${name}, nivel ${level}. Aviso: alguna necesidad está baja. Mostrar barras de necesidades`
       : `${name}, nivel ${level}. Mostrar barras de necesidades`
@@ -52,49 +60,55 @@ export function StatusPanel({
       onClick={handleToggle}
       aria-expanded={isOpen}
       aria-label={accessibleLabel}
-      className={`min-h-11 w-full cursor-pointer px-3 py-2.5 text-left font-mono transition active:translate-y-[1px] motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${RETRO_FRAME_CLASS} ${className}`.trim()}
+      className={`min-h-11 cursor-pointer px-3.5 py-2.5 text-left transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+        isOpen ? 'w-full' : 'w-fit max-w-full self-start'
+      } ${RETRO_FRAME_CLASS} ${className}`.trim()}
     >
-      <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-sm font-bold tracking-wide uppercase">
+      <span className="flex items-center justify-between gap-3">
+        <span className="font-pixel-title truncate text-[13px] leading-tight tracking-wide uppercase">
           {name}
         </span>
-        <span className="flex shrink-0 items-center gap-1.5">
-          <span className="text-xs font-bold tabular-nums whitespace-nowrap">
-            Nv. {level}
+        <span className="flex shrink-0 items-center gap-2">
+          <span className="font-pixel-title text-[13px] leading-tight whitespace-nowrap tabular-nums">
+            Nv.{level}
           </span>
           {!isOpen && critical && (
             <span
               aria-hidden="true"
-              className="inline-flex h-5 min-w-5 items-center justify-center rounded-[2px] bg-rose-600 px-1 text-xs font-black text-white"
+              className={`font-pixel-title text-[14px] leading-none text-[#b3261e] ${
+                animated ? 'animate-ui-cursor-blink' : ''
+              }`.trim()}
             >
               !
             </span>
           )}
           {!isOpen && (
-            <span
+            <svg
+              viewBox="0 0 14 8"
               aria-hidden="true"
-              className={`ml-0.5 text-[10px] leading-none text-[#475068] ${
+              className={`h-2 w-[14px] shrink-0 text-[#23263b] ${
                 animated ? 'animate-ui-cursor-blink' : ''
               }`.trim()}
             >
-              ▼
-            </span>
+              <polygon points="0,0 14,0 7,8" fill="currentColor" />
+            </svg>
           )}
         </span>
       </span>
 
       {isOpen && (
-        <span className="mt-2.5 flex flex-col gap-2 border-t border-slate-200 pt-2">
+        <span className="mt-2.5 flex flex-col gap-2 border-t-2 border-[#d9d2ba] pt-2">
           {NEED_ORDER.map((need) => (
             <NeedBar key={need} need={need} value={needs[need]} />
           ))}
           <span className="flex justify-end pt-0.5">
-            <span
+            <svg
+              viewBox="0 0 14 8"
               aria-hidden="true"
-              className="text-[10px] leading-none text-[#1e2438]"
+              className="h-2 w-[14px] shrink-0 text-[#23263b]"
             >
-              ▲
-            </span>
+              <polygon points="7,0 14,8 0,8" fill="currentColor" />
+            </svg>
           </span>
         </span>
       )}
