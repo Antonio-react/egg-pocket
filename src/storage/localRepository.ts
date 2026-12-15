@@ -1,0 +1,70 @@
+import { UnsupportedVersionError } from './SaveRepository.ts'
+import type { SaveRepository } from './SaveRepository.ts'
+import type { SaveData } from '../game/types.ts'
+
+export const SAVE_KEY = 'egg-pocket:save'
+
+const CURRENT_VERSION = 1
+
+function createNewGame(): SaveData {
+  return { version: CURRENT_VERSION, creature: null }
+}
+
+function parseJson(text: string): unknown {
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}
+
+function isSaveData(value: unknown): value is SaveData {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'version' in value &&
+    value.version === CURRENT_VERSION &&
+    'creature' in value &&
+    (value.creature === null ||
+      (typeof value.creature === 'object' && !Array.isArray(value.creature)))
+  )
+}
+
+function isNewerVersion(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'version' in value &&
+    typeof value.version === 'number' &&
+    value.version > CURRENT_VERSION
+  )
+}
+
+export function createLocalRepository(
+  storage: Pick<Storage, 'getItem' | 'setItem'>,
+): SaveRepository {
+  function readStored(): unknown {
+    const text = storage.getItem(SAVE_KEY)
+    const data = text === null ? null : parseJson(text)
+
+    if (isNewerVersion(data)) {
+      throw new UnsupportedVersionError()
+    }
+
+    return data
+  }
+
+  return {
+    async load() {
+      const data = readStored()
+
+      return isSaveData(data) ? data : createNewGame()
+    },
+
+    async save(data) {
+      // Otra pestaña ya actualizada puede haber guardado con un formato más nuevo.
+      readStored()
+      storage.setItem(SAVE_KEY, JSON.stringify(data))
+    },
+  }
+}

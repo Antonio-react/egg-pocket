@@ -266,6 +266,32 @@ Cada criatura es un componente de React que muestra su sprite WebP con fondo tra
 
 Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio sprite con expresión y pose acorde, precargado por especie, más pequeños acentos animados y movimiento por CSS. Los huevos tienen un diseño propio por especie sobre una fogata encendida o apagada. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
 
+### 6.4 Guardado
+
+**Automático, sin botón de guardar.** La partida se guarda justo después de cada acción del jugador:
+
+- elegir la criatura inicial;
+- dar calor al huevo;
+- eclosionar;
+- comer, limpiar y mimar.
+
+**El paso del tiempo no se guarda.** Como las necesidades se guardan como valor + marca de tiempo (apartado 5.3), mientras la app está abierta o cerrada no cambia nada guardado: se recalcula al cargar. Por eso no hace falta guardar cada cierto tiempo ni al cerrar la app (en el móvil, el sistema puede cerrarla sin avisar).
+
+**Quién hace qué:**
+
+- `SaveRepository` (tarea 1.5) solo sabe **cargar** y **guardar**. No decide cuándo.
+- `useGame` (tarea 1.9) decide **cuándo**: después de cada acción llama a la lógica de `src/game/` y luego a `save()`.
+
+**Al cargar** hay tres casos:
+
+1. No hay partida guardada → partida nueva (`{ version: 1, creature: null }`) y se muestra la elección de inicial.
+2. Partida de la versión actual → se usa tal cual.
+3. Partida de una versión anterior → se migra a la actual con el número de `version`. Si el dato está roto, se trata como partida nueva.
+
+**Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. `useGame` (tarea 1.9) pedirá al jugador que actualice la app para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
+
+**Antes de publicar la versión 2 es obligatorio** escribir la migración de la versión 1 a la 2, con su test, para que nadie pierda su partida.
+
 ## 7. Base de datos (Fase 4)
 
 ### 7.1 Tablas
