@@ -90,18 +90,44 @@ describe('Creature, Egg, Campfire y MoodAccents (sprites anime)', () => {
     expect(charizard).toContain('alt="Charizard triste"')
   })
 
-  it('renderiza MoodAccents con overflow-visible y las Zzz/ondas de olor por encima del bulbo', () => {
-    const dirtyHtml = renderToStaticMarkup(
-      <MoodAccents mood="dirty" animated />,
+  it('usa dos sombras propias en Charmander dormido y sombra única en el resto', () => {
+    const charSleeping = renderToStaticMarkup(
+      <Creature species="charmander" stage={1} mood="sleeping" />,
     )
-    const sleepingHtml = renderToStaticMarkup(
-      <MoodAccents mood="sleeping" animated />,
+    const bulbaSleeping = renderToStaticMarkup(
+      <Creature species="bulbasaur" stage={1} mood="sleeping" />,
+    )
+
+    expect(charSleeping).toContain('top-[74%]')
+    expect(charSleeping).toContain('left-[8%]')
+    expect(charSleeping).toContain('top-[89%]')
+    expect(charSleeping).toContain('left-[40%]')
+    expect(charSleeping).not.toContain('bottom-[6%]')
+    expect(bulbaSleeping).toContain('bottom-[6%]')
+  })
+
+  it('renderiza MoodAccents con overflow-visible, ondas en dirty y tres zzz posicionadas por especie', () => {
+    const dirtyHtml = renderToStaticMarkup(
+      <MoodAccents species="bulbasaur" mood="dirty" animated />,
+    )
+    const bulbaSleep = renderToStaticMarkup(
+      <MoodAccents species="bulbasaur" mood="sleeping" animated />,
+    )
+    const charSleep = renderToStaticMarkup(
+      <MoodAccents species="charmander" mood="sleeping" animated />,
+    )
+    const squirtleSleep = renderToStaticMarkup(
+      <MoodAccents species="squirtle" mood="sleeping" animated />,
     )
 
     expect(dirtyHtml).toContain('overflow-visible')
     expect(dirtyHtml).toContain('-10')
-    expect(sleepingHtml).toContain('overflow-visible')
-    expect(sleepingHtml).toContain('-14')
+
+    expect(bulbaSleep).toContain('overflow-visible')
+    expect(bulbaSleep).toContain('translate(16 31)')
+    expect(charSleep).toContain('translate(48 39)')
+    expect(squirtleSleep).toContain('translate(48 50)')
+    expect(bulbaSleep.match(/<path /g)).toHaveLength(3)
   })
 
   it('omite animaciones cuando animated es false y anima las dos capas de llama + resplandor en Campfire', () => {

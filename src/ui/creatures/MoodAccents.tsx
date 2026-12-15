@@ -1,15 +1,24 @@
-import type { Mood } from '../../game/types.ts'
+import type { Mood, SpeciesId } from '../../game/types.ts'
 
 export interface MoodAccentsProps {
+  species: SpeciesId
   mood: Mood
   animated: boolean
 }
 
+const SLEEPING_ZZZ_ORIGIN: Readonly<
+  Record<SpeciesId, { readonly x: number; readonly y: number }>
+> = {
+  bulbasaur: { x: 16, y: 31 },
+  charmander: { x: 48, y: 39 },
+  squirtle: { x: 48, y: 50 },
+}
+
 /**
  * Pequeños acentos visuales superpuestos alrededor de la criatura según el ánimo.
- * Usa `overflow-visible` en `dirty` y `sleeping` para quedar por encima del bulbo de Bulbasaur sin taparlo.
+ * Usa `overflow-visible` para que las ondas de olor y las `Zzz` puedan elevarse por encima del sprite sin cortarse.
  */
-export function MoodAccents({ mood, animated }: MoodAccentsProps) {
+export function MoodAccents({ species, mood, animated }: MoodAccentsProps) {
   if (mood === 'happy') {
     const twinkleClass = animated ? 'animate-anime-twinkle' : undefined
     return (
@@ -40,30 +49,41 @@ export function MoodAccents({ mood, animated }: MoodAccentsProps) {
 
   if (mood === 'sleeping') {
     const zzzClass = animated ? 'animate-anime-zzz' : undefined
+    const origin = SLEEPING_ZZZ_ORIGIN[species]
     return (
       <svg
         viewBox="0 0 128 128"
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
       >
-        {/* Ubicadas por encima de y=10 para librar el bulbo de Bulbasaur */}
-        <g className={zzzClass}>
-          <path
-            d="M 86 0 L 94 0 L 86 8 L 94 8"
-            fill="none"
-            stroke="#5b7ce6"
-            strokeWidth="2.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <path
-            d="M 98 -14 L 109 -14 L 98 -3 L 109 -3"
-            fill="none"
-            stroke="#7b99f5"
-            strokeWidth="3"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
+        {/* Tres zzz crecientes colocadas según la silueta dormida de cada especie */}
+        <g transform={`translate(${origin.x} ${origin.y})`}>
+          <g className={zzzClass}>
+            <path
+              d="M 0 -6 L 6 -6 L 0 0 L 6 0"
+              fill="none"
+              stroke="#5b7ce6"
+              strokeWidth="2.1"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M 8 -18 L 16 -18 L 8 -10 L 16 -10"
+              fill="none"
+              stroke="#6b8bf0"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+            <path
+              d="M 18 -33 L 29 -33 L 18 -22 L 29 -22"
+              fill="none"
+              stroke="#7b99f5"
+              strokeWidth="3"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </g>
         </g>
       </svg>
     )

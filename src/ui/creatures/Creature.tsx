@@ -12,6 +12,30 @@ export interface CreatureProps {
   animated?: boolean
 }
 
+function GroundShadow({ species, mood }: { species: SpeciesId; mood: Mood }) {
+  if (species === 'charmander' && mood === 'sleeping') {
+    return (
+      <>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[74%] left-[8%] h-[10.5%] w-[80%] rounded-full bg-slate-900/19 blur-[2px]"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute top-[89%] left-[40%] h-[5.5%] w-[50%] rounded-full bg-slate-900/15 blur-[2px]"
+        />
+      </>
+    )
+  }
+
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute bottom-[6%] h-[10%] w-[64%] rounded-full bg-slate-900/15 blur-[2px]"
+    />
+  )
+}
+
 /**
  * Muestra una criatura en estilo anime mediante sprite WebP transparente
  * con animaciones CSS adaptadas a su estado de ánimo.
@@ -31,10 +55,7 @@ export function Creature({
     <div
       className={`relative inline-flex select-none items-center justify-center ${className}`.trim()}
     >
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-[6%] h-[10%] w-[64%] rounded-full bg-slate-900/15 blur-[2px]"
-      />
+      <GroundShadow species={species} mood={mood} />
       <img
         src={asset}
         alt={`${stageName} ${MOOD_LABEL_ES[mood]}`}
@@ -42,7 +63,7 @@ export function Creature({
         decoding="async"
         className={`relative h-full w-full object-contain ${bodyAnimation}`.trim()}
       />
-      <MoodAccents mood={mood} animated={animated} />
+      <MoodAccents species={species} mood={mood} animated={animated} />
     </div>
   )
 }
