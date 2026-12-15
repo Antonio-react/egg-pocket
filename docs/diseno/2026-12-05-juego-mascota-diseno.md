@@ -286,12 +286,9 @@ Las partes (ojos, boca, adornos) cambian según el ánimo: contenta, normal, tri
 2. Partida de la versión actual → se usa tal cual.
 3. Partida de una versión anterior → se migra a la actual con el número de `version`. Si el dato está roto, se trata como partida nueva.
 
-**Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): de momento se trata como partida nueva, porque solo existe la versión 1.
+**Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. `useGame` (tarea 1.9) pedirá al jugador que actualice la app para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
 
-**Antes de publicar la versión 2 es obligatorio**, para que nadie pierda su partida:
-
-- escribir la migración de la versión 1 a la 2, con su test;
-- si la partida es posterior al código, no sobrescribirla: pedir al jugador que actualice la app y seguir por donde iba.
+**Antes de publicar la versión 2 es obligatorio** escribir la migración de la versión 1 a la 2, con su test, para que nadie pierda su partida.
 
 ## 7. Base de datos (Fase 4)
 

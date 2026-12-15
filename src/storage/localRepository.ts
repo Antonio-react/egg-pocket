@@ -1,3 +1,4 @@
+import { UnsupportedVersionError } from './SaveRepository.ts'
 import type { SaveRepository } from './SaveRepository.ts'
 import type { SaveData } from '../game/types.ts'
 
@@ -24,27 +25,45 @@ function isSaveData(value: unknown): value is SaveData {
     'version' in value &&
     value.version === CURRENT_VERSION &&
     'creature' in value &&
-    typeof value.creature === 'object'
+    (value.creature === null ||
+      (typeof value.creature === 'object' && !Array.isArray(value.creature)))
+  )
+}
+
+function isNewerVersion(value: unknown): boolean {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'version' in value &&
+    typeof value.version === 'number' &&
+    value.version > CURRENT_VERSION
   )
 }
 
 export function createLocalRepository(
   storage: Pick<Storage, 'getItem' | 'setItem'>,
 ): SaveRepository {
+  function readStored(): unknown {
+    const text = storage.getItem(SAVE_KEY)
+    const data = text === null ? null : parseJson(text)
+
+    if (isNewerVersion(data)) {
+      throw new UnsupportedVersionError()
+    }
+
+    return data
+  }
+
   return {
     async load() {
-      const text = storage.getItem(SAVE_KEY)
-
-      if (text === null) {
-        return createNewGame()
-      }
-
-      const data = parseJson(text)
+      const data = readStored()
 
       return isSaveData(data) ? data : createNewGame()
     },
 
     async save(data) {
+      // Otra pestaña ya actualizada puede haber guardado con un formato más nuevo.
+      readStored()
       storage.setItem(SAVE_KEY, JSON.stringify(data))
     },
   }

@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import type { Creature, SaveData } from '../game/types.ts'
 import { SAVE_KEY, createLocalRepository } from './localRepository.ts'
+import { UnsupportedVersionError } from './SaveRepository.ts'
 
 const NOW = 1_700_000_000_000
 
 const NEW_GAME: SaveData = { version: 1, creature: null }
+
+/** Partida guardada por una versión de la app más nueva que este código. */
+const NEWER_SAVE = '{"version":2,"creature":null}'
 
 /** Imita el `localStorage` del navegador, que no está disponible en los tests. */
 function createFakeStorage() {
@@ -61,17 +65,24 @@ describe('load', () => {
       '{"version":"1","creature":null}',
     ],
     ['tiene una versión menor que 1', '{"version":0,"creature":null}'],
-    [
-      'tiene una versión posterior a la actual',
-      '{"version":2,"creature":null}',
-    ],
     ['no tiene criatura', '{"version":1}'],
     ['tiene una criatura que no es un objeto', '{"version":1,"creature":"a"}'],
+    ['tiene una lista como criatura', '{"version":1,"creature":[]}'],
   ])('devuelve una partida nueva si el dato %s', async (_case, stored) => {
     const storage = createFakeStorage()
     storage.setItem(SAVE_KEY, stored)
 
     expect(await createLocalRepository(storage).load()).toEqual(NEW_GAME)
+  })
+
+  it('falla si la partida es de una versión posterior, sin modificarla', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, NEWER_SAVE)
+
+    await expect(createLocalRepository(storage).load()).rejects.toThrow(
+      UnsupportedVersionError,
+    )
+    expect(storage.getItem(SAVE_KEY)).toBe(NEWER_SAVE)
   })
 })
 
@@ -97,5 +108,29 @@ describe('save', () => {
     await repository.save(latest)
 
     expect(await repository.load()).toEqual(latest)
+  })
+
+  it('no sobrescribe una partida de una versión posterior', async () => {
+    const storage = createFakeStorage()
+    const repository = createLocalRepository(storage)
+    await repository.save(NEW_GAME)
+
+    // Otra pestaña, ya actualizada, guarda con un formato más nuevo.
+    storage.setItem(SAVE_KEY, NEWER_SAVE)
+
+    await expect(repository.save(NEW_GAME)).rejects.toThrow(
+      UnsupportedVersionError,
+    )
+    expect(storage.getItem(SAVE_KEY)).toBe(NEWER_SAVE)
+  })
+
+  it('guarda encima de un dato roto', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, '{"version":1,')
+    const repository = createLocalRepository(storage)
+
+    await repository.save(NEW_GAME)
+
+    expect(await repository.load()).toEqual(NEW_GAME)
   })
 })
