@@ -46,7 +46,7 @@ Juego de mascota virtual para el móvil, con criaturas, que mezcla los cuidados 
 - **Plataforma:** PWA para móvil, diseñada primero para pantallas pequeñas (_mobile-first_).
 - **Backend (Fase 4+):** Supabase (PostgreSQL, Auth, Row Level Security, Edge Functions, Realtime).
 - **Coste:** plan gratuito. Ojo: los proyectos gratuitos de Supabase se pausan si no tienen actividad durante unos días; revisar las condiciones actuales.
-- **Arte:** ninguno de los dos dibuja, así que las criaturas se hacen en SVG con código.
+- **Arte:** ninguno de los dos dibuja, así que las criaturas, los huevos y la fogata se generan como sprites WebP con fondo transparente en estilo anime (guardados en `src/assets/creatures/`) y se animan con CSS.
 - **iPhone:** las notificaciones web solo funcionan con la PWA instalada en la pantalla de inicio.
 
 ## 4. Enfoques considerados
@@ -94,7 +94,7 @@ Nombres definitivos mientras solo juguemos los dos.
 - Cuando pasan exactamente 10 minutos, ya se puede volver a usar.
 - Un huevo que ya ha eclosionado no se puede calentar.
 - **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y un texto lo explica ("El fuego todavía está caliente. Espera a que se apague para encenderlo"). Una vez eclosionado el huevo, el botón desaparece.
-- **Fogata:** debajo del huevo, con el fuego encendido durante los 10 minutos de espera. Cuando ya se puede dar calor, el fuego se apaga (o no se muestra la fogata; se decide al dibujarla).
+- **Diseño y fogata:** cada especie tiene un huevo distinto en estilo anime (`bulbasaur`, `charmander`, `squirtle`). Debajo del huevo aparece la fogata con el fuego encendido durante los 10 minutos de espera y apagada cuando ya se puede dar calor.
 - Nada malo le pasa al huevo si no se le hace caso.
 
 ### 5.3 Necesidades (tiempo real)
@@ -254,15 +254,17 @@ Las especies, los movimientos y las evoluciones van en `src/game/data/`:
 - se versionan con Git;
 - no gastan consultas.
 
-### 6.3 Criaturas en SVG
+### 6.3 Criaturas, huevos y fogata (sprites estilo anime)
 
-Cada criatura es un componente de React:
+Cada criatura es un componente de React que muestra su sprite WebP con fondo transparente (estilo anime fiel a los diseños originales, en `src/assets/creatures/`):
 
 ```tsx
 <Creature species="bulbasaur" stage={1} mood="sad" />
+<Egg species="charmander" warming showCampfire />
+<Campfire lit />
 ```
 
-Las partes (ojos, boca, adornos) cambian según el ánimo: contenta, normal, triste, sucia o dormida. Las animaciones (respirar, rebotar) se hacen con CSS y respetan `prefers-reduced-motion`.
+Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio sprite con expresión y pose acorde, precargado por especie, más pequeños acentos animados y movimiento por CSS. Los huevos tienen un diseño propio por especie sobre una fogata encendida o apagada. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
 
 ## 7. Base de datos (Fase 4)
 
