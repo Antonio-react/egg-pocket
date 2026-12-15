@@ -162,6 +162,13 @@ describe('StatusPanel', () => {
     expect(healthyClosed).toContain('aria-expanded="false"')
     expect(healthyClosed).toContain('w-fit')
     expect(healthyClosed).toContain('font-pixel-title')
+    expect(healthyClosed).toContain(
+      'text-[clamp(10px,calc(4.29vw_-_3.7px),13px)]',
+    )
+    expect(healthyClosed).toContain('gap-[6px]')
+    expect(healthyClosed).toContain('min-[360px]:gap-3')
+    expect(healthyClosed).toContain('gap-1')
+    expect(healthyClosed).toContain('min-[360px]:gap-2')
     expect(healthyClosed).toContain('Charmander')
     expect(healthyClosed).toContain('Nv.1')
     expect(healthyClosed).toContain('viewBox="0 0 14 8"')

@@ -189,7 +189,7 @@ export function App() {
           </button>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#23263b] bg-[#23263b] p-3">
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#23263b] bg-[#31344f] p-3">
           <StatusPanel
             name="Charmander"
             level={1}

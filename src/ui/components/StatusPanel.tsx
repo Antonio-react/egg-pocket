@@ -64,18 +64,18 @@ export function StatusPanel({
         isOpen ? 'w-full' : 'w-fit max-w-full self-start'
       } ${RETRO_FRAME_CLASS} ${className}`.trim()}
     >
-      <span className="flex items-center justify-between gap-3">
-        <span className="font-pixel-title truncate text-[13px] leading-tight tracking-wide uppercase">
+      <span className="flex items-center justify-between gap-[6px] min-[360px]:gap-3">
+        <span className="font-pixel-title truncate text-[clamp(10px,calc(4.29vw_-_3.7px),13px)] leading-tight tracking-wide uppercase">
           {name}
         </span>
-        <span className="flex shrink-0 items-center gap-2">
-          <span className="font-pixel-title text-[13px] leading-tight whitespace-nowrap tabular-nums">
+        <span className="flex shrink-0 items-center gap-1 min-[360px]:gap-2">
+          <span className="font-pixel-title text-[clamp(10px,calc(4.29vw_-_3.7px),13px)] leading-tight whitespace-nowrap tabular-nums">
             Nv.{level}
           </span>
           {!isOpen && critical && (
             <span
               aria-hidden="true"
-              className={`font-pixel-title text-[14px] leading-none text-[#b3261e] ${
+              className={`font-pixel-title text-[clamp(11px,calc(4.29vw_-_2.7px),14px)] leading-none text-[#b3261e] ${
                 animated ? 'animate-ui-cursor-blink' : ''
               }`.trim()}
             >
