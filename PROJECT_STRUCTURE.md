@@ -28,12 +28,12 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## `src/` — entrada de la aplicación
 
-| Ruta        | Estado | Para qué                                                                            |
-| ----------- | ------ | ----------------------------------------------------------------------------------- |
-| `main.tsx`  | ✅     | Arranca React y monta `<App />`                                                     |
-| `App.tsx`   | ✅     | Componente raíz (galería provisional de sprites; sustituir en tareas 1.8 y 1.9)     |
-| `index.css` | ✅     | Estilos globales e importación de Tailwind                                          |
-| `assets/`   | ✅     | Imágenes estáticas (`creatures/`: sprites WebP estilo anime con fondo transparente) |
+| Ruta        | Estado | Para qué                                                                                                                   |
+| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `main.tsx`  | ✅     | Arranca React y monta `<App />`                                                                                            |
+| `App.tsx`   | ✅     | Componente raíz (galería provisional de sprites y componentes; sustituir en tareas 1.8 y 1.9)                              |
+| `index.css` | ✅     | Estilos globales e importación de Tailwind                                                                                 |
+| `assets/`   | ✅     | Imágenes estáticas (`creatures/`: sprites WebP estilo anime) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL) |
 
 ## `src/game/` — lógica del juego (TypeScript puro)
 
@@ -68,11 +68,11 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/ui/` — interfaz
 
-| Ruta          | Estado    | Para qué                                                                                                             |
-| ------------- | --------- | -------------------------------------------------------------------------------------------------------------------- |
-| `creatures/`  | ✅        | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts` |
-| `screens/`    | 🕐 Fase 1 | Pantallas: elegir inicial, huevo, casa, minijuegos, combate                                                          |
-| `components/` | 🕐 Fase 1 | Piezas reutilizables: barras de necesidad, botones                                                                   |
+| Ruta          | Estado    | Para qué                                                                                                                                             |
+| ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `creatures/`  | ✅        | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts`                                 |
+| `screens/`    | 🕐 Fase 1 | Pantallas: elegir inicial, huevo, casa, minijuegos, combate                                                                                          |
+| `components/` | ✅        | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts` |
 
 ## `src/hooks/`
 
