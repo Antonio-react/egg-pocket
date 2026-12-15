@@ -217,6 +217,12 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
 
 Los tres modos usan **el mismo motor**. Solo cambia de dónde llegan las acciones del rival.
 
+### 5.10 Saludo de Oak al volver
+
+- **Menos de 3 horas** desde la última visita: se entra directo al juego.
+- **3 horas o más:** el profesor Oak saluda al jugador. A las 3 horas exactas ya saluda.
+- Si la hora del móvil se ha atrasado, no saluda.
+
 ## 6. Arquitectura
 
 ### 6.1 Estructura de carpetas [Propuesta]
@@ -282,9 +288,11 @@ Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio spr
 - `SaveRepository` (tarea 1.5) solo sabe **cargar** y **guardar**. No decide cuándo.
 - `useGame` (tarea 1.9) decide **cuándo**: después de cada acción llama a la lógica de `src/game/` y luego a `save()`.
 
+**Qué se guarda:** la versión, el nombre del jugador (`playerName`), la hora de la última visita (`lastVisitAt`) y la criatura. El nombre y la última visita valen `null` hasta que se conocen.
+
 **Al cargar** hay tres casos:
 
-1. No hay partida guardada → partida nueva (`{ version: 1, creature: null }`) y se muestra la elección de inicial.
+1. No hay partida guardada → partida nueva (`{ version: 1, playerName: null, lastVisitAt: null, creature: null }`) y se muestra la elección de inicial.
 2. Partida de la versión actual → se usa tal cual.
 3. Partida de una versión anterior → se migra a la actual con el número de `version`. Si el dato está roto, se trata como partida nueva.
 

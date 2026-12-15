@@ -46,6 +46,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `data/moves.ts`   | 🕐 Fase 2 | Movimientos: tipo, potencia, precisión, efecto                        |
 | `egg.ts`          | ✅        | Eclosión del huevo y acción "Dar calor"                               |
 | `needs.ts`        | ✅        | Desgaste de necesidades, acciones de cuidado, ánimo                   |
+| `visit.ts`        | ✅        | Regla de las 3 horas: si Oak saluda al volver                         |
 | `energy.ts`       | 🕐 Fase 2 | Energía y su recarga                                                  |
 | `xp.ts`           | 🕐 Fase 2 | Experiencia, niveles, multiplicador de bienestar                      |
 | `training.ts`     | 🕐 Fase 2 | Puntos de entrenamiento (en cuartos) y tope blando                    |

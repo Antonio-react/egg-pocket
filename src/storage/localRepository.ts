@@ -7,7 +7,12 @@ export const SAVE_KEY = 'egg-pocket:save'
 const CURRENT_VERSION = 1
 
 function createNewGame(): SaveData {
-  return { version: CURRENT_VERSION, creature: null }
+  return {
+    version: CURRENT_VERSION,
+    creature: null,
+    playerName: null,
+    lastVisitAt: null,
+  }
 }
 
 function parseJson(text: string): unknown {
@@ -24,6 +29,10 @@ function isSaveData(value: unknown): value is SaveData {
     value !== null &&
     'version' in value &&
     value.version === CURRENT_VERSION &&
+    'playerName' in value &&
+    (value.playerName === null || typeof value.playerName === 'string') &&
+    'lastVisitAt' in value &&
+    (value.lastVisitAt === null || typeof value.lastVisitAt === 'number') &&
     'creature' in value &&
     (value.creature === null ||
       (typeof value.creature === 'object' && !Array.isArray(value.creature)))
