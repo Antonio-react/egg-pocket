@@ -59,8 +59,8 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 | Ruta                    | Estado    | Para qué                           |
 | ----------------------- | --------- | ---------------------------------- |
-| `SaveRepository.ts`     | 🕐 Fase 1 | Interfaz: cargar y guardar partida |
-| `localRepository.ts`    | 🕐 Fase 1 | Implementación con `localStorage`  |
+| `SaveRepository.ts`     | ✅        | Interfaz: cargar y guardar partida |
+| `localRepository.ts`    | ✅        | Implementación con `localStorage`  |
 | `supabaseRepository.ts` | 🕐 Fase 4 | Implementación con Supabase        |
 
 ## `src/ui/` — interfaz
