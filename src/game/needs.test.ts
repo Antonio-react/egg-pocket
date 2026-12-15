@@ -19,6 +19,7 @@ import {
   createInitialNeeds,
   feed,
   getCurrentNeeds,
+  getLowNeeds,
   getPetCooldownRemainingMs,
   pet,
 } from './needs.ts'
@@ -546,6 +547,37 @@ describe('calculateMood', () => {
   it('ignora energy cuando es mayor que 0 o no se indica', () => {
     expect(calculateMood(makeNeeds(), 1)).toBe('happy')
     expect(calculateMood(makeNeeds({ satiety: 20 }), 5)).toBe('sad')
+  })
+})
+
+describe('getLowNeeds', () => {
+  it('devuelve una lista vacía si todo está bien', () => {
+    expect(getLowNeeds(makeNeeds())).toEqual([])
+  })
+
+  it.each(['satiety', 'hygiene', 'happiness'] as const)(
+    'devuelve solo %s si es la única baja',
+    (need) => {
+      expect(getLowNeeds(makeNeeds({ [need]: 10 }))).toEqual([need])
+    },
+  )
+
+  it('devuelve todas las que están bajas, en orden: saciedad, higiene y felicidad', () => {
+    expect(
+      getLowNeeds(makeNeeds({ happiness: 0, hygiene: 10, satiety: 24 })),
+    ).toEqual(['satiety', 'hygiene', 'happiness'])
+  })
+
+  it('no incluye la que no está baja', () => {
+    expect(getLowNeeds(makeNeeds({ satiety: 10, happiness: 10 }))).toEqual([
+      'satiety',
+      'happiness',
+    ])
+  })
+
+  it('cuenta como baja a 24 y no a 25', () => {
+    expect(getLowNeeds(makeNeeds({ hygiene: 24 }))).toEqual(['hygiene'])
+    expect(getLowNeeds(makeNeeds({ hygiene: 25 }))).toEqual([])
   })
 })
 
