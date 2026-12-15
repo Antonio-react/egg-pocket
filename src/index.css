@@ -215,6 +215,16 @@
   }
 }
 
+@keyframes ui-cursor-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.15;
+  }
+}
+
 .animate-creature-breathe {
   animation: creature-breathe 2.6s ease-in-out infinite;
   transform-origin: bottom center;
@@ -291,6 +301,10 @@
   animation: ember-rise 1.6s ease-out infinite;
 }
 
+.animate-ui-cursor-blink {
+  animation: ui-cursor-blink 1.1s steps(2, start) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-creature-breathe,
   .animate-creature-bounce,
@@ -307,7 +321,8 @@
   .animate-fire-flicker,
   .animate-fire-core,
   .animate-fire-glow,
-  .animate-ember-rise {
+  .animate-ember-rise,
+  .animate-ui-cursor-blink {
     animation: none !important;
     transition: none !important;
   }

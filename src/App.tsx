@@ -1,11 +1,26 @@
 /**
- * Galería PROVISIONAL para revisar los sprites de la tarea 1.6 (#11) en la
- * URL de previsualización. Se sustituirá por las pantallas reales del juego al
+ * Galería PROVISIONAL para revisar los componentes de las tareas 1.6 (#11) y 1.7 (#12)
+ * en la URL de previsualización. Se sustituirá por las pantallas reales del juego al
  * implementar las tareas 1.8 (#13) y 1.9 (#14).
  */
 import { useEffect, useState } from 'react'
 import { SPECIES_LIST } from './game/data/species.ts'
-import type { Mood } from './game/types.ts'
+import { WARM_COOLDOWN_MS } from './game/egg.ts'
+import {
+  applyCareAction,
+  calculateMood,
+  createInitialNeeds,
+  getCurrentNeeds,
+  getPetCooldownRemainingMs,
+  PET_COOLDOWN_MS,
+} from './game/needs.ts'
+import type { CareAction, Mood, Needs, NeedsState } from './game/types.ts'
+import {
+  ActionButton,
+  CareActionBar,
+  DialogueBox,
+  StatusPanel,
+} from './ui/components/index.ts'
 import {
   Campfire,
   Creature,
@@ -21,17 +36,69 @@ const MOOD_OPTIONS: ReadonlyArray<{ id: Mood; label: string }> = [
   { id: 'sleeping', label: 'Dormida' },
 ]
 
+const CARE_DIALOGUES: Readonly<Record<CareAction, string>> = {
+  feed: '¡Le has dado de comer! Saciedad +30.',
+  clean: '¡Está reluciente! Higiene al 100.',
+  pet: '¡Qué mimo tan bueno! Felicidad +10.',
+}
+
+function createPresetNeeds(values: Needs, now: number): NeedsState {
+  return {
+    ...values,
+    satietyUpdatedAt: now,
+    hygieneUpdatedAt: now,
+    happinessUpdatedAt: now,
+    lastPettedAt: null,
+  }
+}
+
 export function App() {
   const [selectedMood, setSelectedMood] = useState<Mood>('normal')
   const [warming, setWarming] = useState(true)
   const [readyToHatch, setReadyToHatch] = useState(false)
   const [animated, setAnimated] = useState(true)
 
+  const [demoNow, setDemoNow] = useState(0)
+  const [needsState, setNeedsState] = useState<NeedsState>(() =>
+    createInitialNeeds(0),
+  )
+  const [panelOpen, setPanelOpen] = useState(false)
+  const [warmCooldownMs, setWarmCooldownMs] = useState(0)
+  const [dialogue, setDialogue] = useState(
+    '¡Hola! Pulsa el cuadro superior para abrir las barras o prueba los botones.',
+  )
+
+  const currentNeeds = getCurrentNeeds(needsState, demoNow)
+  const previewMood = calculateMood(currentNeeds)
+  const petCooldownMs = getPetCooldownRemainingMs(needsState, demoNow)
+
   useEffect(() => {
     for (const species of SPECIES_LIST) {
       preloadSpeciesAssets(species.id, 1)
     }
   }, [])
+
+  function handleCareAction(action: CareAction) {
+    const nextState = applyCareAction(needsState, action, demoNow)
+    if (nextState === needsState) {
+      return
+    }
+    setNeedsState(nextState)
+    setDialogue(CARE_DIALOGUES[action])
+  }
+
+  function applyNeedsPreset(values: Needs, message: string) {
+    setNeedsState(createPresetNeeds(values, demoNow))
+    setDialogue(message)
+  }
+
+  function handleResetCooldowns() {
+    setDemoNow((current) => current + PET_COOLDOWN_MS)
+    setWarmCooldownMs(0)
+    setDialogue(
+      'Enfriamientos reiniciados. Ya puedes volver a mimar o dar calor.',
+    )
+  }
 
   return (
     <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col gap-6 bg-slate-50 px-4 py-6 text-slate-900">
@@ -41,7 +108,7 @@ export function App() {
             EggPocket
           </h1>
           <p className="text-xs text-slate-600">
-            Galería provisional · Fase 1 (bebés, huevos y fogata)
+            Galería provisional · Fase 1 (componentes y sprites)
           </p>
         </div>
 
@@ -53,6 +120,125 @@ export function App() {
           {animated ? 'Animación: Sí' : 'Animación: No'}
         </button>
       </header>
+
+      <section
+        aria-labelledby="components-heading"
+        className="flex flex-col gap-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2
+            id="components-heading"
+            className="text-sm font-semibold text-slate-800"
+          >
+            Componentes de interfaz (1.7)
+          </h2>
+          <button
+            type="button"
+            onClick={handleResetCooldowns}
+            className="min-h-11 rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 active:scale-95"
+          >
+            Reiniciar esperas
+          </button>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          <button
+            type="button"
+            onClick={() =>
+              applyNeedsPreset(
+                { satiety: 85, hygiene: 90, happiness: 80 },
+                'Todas las necesidades están por encima de 70.',
+              )
+            }
+            className="min-h-11 rounded-xl border border-emerald-200 bg-emerald-50 px-2 py-2 text-xs font-semibold text-emerald-800 active:scale-95"
+          >
+            Óptimo (&gt;70)
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              applyNeedsPreset(
+                { satiety: 60, hygiene: 42, happiness: 55 },
+                'Higiene por debajo de 50: aparece el aviso suave.',
+              )
+            }
+            className="min-h-11 rounded-xl border border-amber-200 bg-amber-50 px-2 py-2 text-xs font-semibold text-amber-900 active:scale-95"
+          >
+            Higiene &lt; 50
+          </button>
+          <button
+            type="button"
+            onClick={() =>
+              applyNeedsPreset(
+                { satiety: 20, hygiene: 18, happiness: 22 },
+                '¡Charmander necesita cuidados urgentes!',
+              )
+            }
+            className="min-h-11 rounded-xl border border-rose-200 bg-rose-50 px-2 py-2 text-xs font-semibold text-rose-800 active:scale-95"
+          >
+            Crítico (&lt;25)
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#1e2438] bg-[#1e2438] p-3 shadow-sm">
+          <StatusPanel
+            name="Charmander"
+            level={1}
+            needs={currentNeeds}
+            open={panelOpen}
+            onToggle={setPanelOpen}
+            animated={animated}
+          />
+
+          <div className="flex justify-center rounded-xl bg-gradient-to-b from-[#1a2238] via-[#262b47] to-[#322940] py-3">
+            <Creature
+              species="charmander"
+              stage={1}
+              mood={previewMood}
+              animated={animated}
+              className="h-32 w-32"
+            />
+          </div>
+
+          <DialogueBox
+            animatedIndicator={animated}
+            onClick={() =>
+              setDialogue('¡Buenas noches! ¿Qué quieres hacer con Charmander?')
+            }
+          >
+            {dialogue}
+          </DialogueBox>
+
+          <CareActionBar
+            needs={currentNeeds}
+            petCooldownMs={petCooldownMs}
+            onAction={handleCareAction}
+          />
+
+          <div className="grid grid-cols-1 gap-2 pt-1">
+            <ActionButton
+              label="Dar calor"
+              icon="flame"
+              cooldownMs={warmCooldownMs}
+              onClick={() => {
+                setWarmCooldownMs(WARM_COOLDOWN_MS)
+                setDialogue(
+                  '¡Qué calentito! La eclosión se adelanta 5 minutos.',
+                )
+              }}
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <ActionButton
+                label="¡Me lo quedo!"
+                onClick={() =>
+                  setDialogue('¡Has elegido tu huevo! ¡Empieza la aventura!')
+                }
+              />
+              <ActionButton label="Toca un huevo" disabled />
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section
         aria-labelledby="creatures-heading"
