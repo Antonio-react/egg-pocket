@@ -222,6 +222,18 @@ Los tres modos usan **el mismo motor**. Solo cambia de dónde llegan las accione
 - **Menos de 3 horas** desde la última visita: se entra directo al juego.
 - **3 horas o más:** el profesor Oak saluda al jugador. A las 3 horas exactas ya saluda.
 - Si la hora del móvil se ha atrasado, no saluda.
+- **Qué dice:** saluda por el nombre y cuenta todas las necesidades bajas (menos de 25) en una sola frase.
+
+| Estado         | Frase                                                                              |
+| -------------- | ---------------------------------------------------------------------------------- |
+| Todo bien      | ¡Hola, Antonio! Charmander está muy bien. ¡Se nota que lo cuidas!                  |
+| Saciedad baja  | ¡Hola, Antonio! Charmander tiene hambre.                                           |
+| Higiene baja   | ¡Hola, Antonio! Charmander necesita un baño.                                       |
+| Felicidad baja | ¡Hola, Antonio! Charmander te ha echado de menos.                                  |
+| Varias bajas   | ¡Hola, Antonio! Charmander tiene hambre, necesita un baño y te ha echado de menos. |
+| Huevo          | ¡Hola, Antonio! ¡Corre, el huevo se está abriendo!                                 |
+
+El huevo solo tiene una frase porque eclosiona como mucho en 1 hora: cuando Oak saluda, a las 3 horas, siempre está listo para abrirse.
 
 ### 5.11 Nombre del jugador
 
