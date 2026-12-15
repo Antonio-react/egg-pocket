@@ -264,6 +264,28 @@ Cada criatura es un componente de React:
 
 Las partes (ojos, boca, adornos) cambian según el ánimo: contenta, normal, triste, sucia o dormida. Las animaciones (respirar, rebotar) se hacen con CSS y respetan `prefers-reduced-motion`.
 
+### 6.4 Guardado
+
+**Automático, sin botón de guardar.** La partida se guarda justo después de cada acción del jugador:
+
+- elegir la criatura inicial;
+- dar calor al huevo;
+- eclosionar;
+- comer, limpiar y mimar.
+
+**El paso del tiempo no se guarda.** Como las necesidades se guardan como valor + marca de tiempo (apartado 5.3), mientras la app está abierta o cerrada no cambia nada guardado: se recalcula al cargar. Por eso no hace falta guardar cada cierto tiempo ni al cerrar la app (en el móvil, el sistema puede cerrarla sin avisar).
+
+**Quién hace qué:**
+
+- `SaveRepository` (tarea 1.5) solo sabe **cargar** y **guardar**. No decide cuándo.
+- `useGame` (tarea 1.9) decide **cuándo**: después de cada acción llama a la lógica de `src/game/` y luego a `save()`.
+
+**Al cargar** hay tres casos:
+
+1. No hay partida guardada → partida nueva (`{ version: 1, creature: null }`) y se muestra la elección de inicial.
+2. Partida de la versión actual → se usa tal cual.
+3. Partida de una versión anterior → se migra a la actual con el número de `version`. Si el dato está roto, se trata como partida nueva.
+
 ## 7. Base de datos (Fase 4)
 
 ### 7.1 Tablas
