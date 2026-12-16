@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createEgg } from './egg.ts'
 import { createInitialNeeds } from './needs.ts'
-import { getStartScreen } from './startScreen.ts'
+import { getStartScreen, registerVisit } from './startScreen.ts'
 import type { Creature, SaveData } from './types.ts'
 import { GREETING_AFTER_MS } from './visit.ts'
 
@@ -64,5 +64,31 @@ describe('getStartScreen', () => {
 
   it('va directo al juego si no se sabe cuándo fue la última visita', () => {
     expect(getStartScreen(makeSave({ lastVisitAt: null }), NOW)).toBe('game')
+  })
+})
+
+describe('registerVisit', () => {
+  it('apunta la visita si se entra directo al juego', () => {
+    const later = NOW + GREETING_AFTER_MS - 1
+
+    expect(registerVisit(makeSave(), later)).toEqual(
+      makeSave({ lastVisitAt: later }),
+    )
+  })
+
+  it('no la apunta si Oak va a saludar, porque aún hace falta la anterior', () => {
+    const save = makeSave()
+
+    expect(registerVisit(save, NOW + GREETING_AFTER_MS)).toBe(save)
+  })
+
+  it('no toca una partida nueva', () => {
+    const save = makeSave({
+      playerName: null,
+      lastVisitAt: null,
+      creature: null,
+    })
+
+    expect(registerVisit(save, NOW)).toBe(save)
   })
 })

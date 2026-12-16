@@ -20,3 +20,13 @@ export function getStartScreen(save: SaveData, now: Timestamp): StartScreen {
 
   return 'game'
 }
+
+/**
+ * Apunta la visita al abrir el juego. Si Oak va a saludar no cambia nada: el
+ * saludo necesita la visita anterior y la apunta al cerrarse.
+ */
+export function registerVisit(save: SaveData, now: Timestamp): SaveData {
+  return getStartScreen(save, now) === 'game'
+    ? { ...save, lastVisitAt: now }
+    : save
+}
