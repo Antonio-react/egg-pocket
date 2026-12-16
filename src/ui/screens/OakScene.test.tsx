@@ -39,9 +39,9 @@ describe('OakScene', () => {
     expect(markup).not.toMatch(/<img[^>]*left-1\/2/)
   })
 
-  it('pone a Oak más pequeño y al fondo para dejar sitio a los huevos', () => {
+  it('al fondo, ajusta a Oak al sitio que dejan los huevos', () => {
     const markup = renderToStaticMarkup(<OakScene oakPosition="back" />)
 
-    expect(markup).toMatch(/<img[^>]*h-\[48%\]/)
+    expect(markup).toMatch(/<img[^>]*h-\(--oak-back\)/)
   })
 })

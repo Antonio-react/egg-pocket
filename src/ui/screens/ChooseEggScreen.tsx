@@ -3,6 +3,7 @@ import { getEggChoiceMessage } from '../../game/eggChoice.ts'
 import type { SpeciesId } from '../../game/types.ts'
 import { ActionButton, DialogueBox } from '../components/index.ts'
 import { EggPicker } from './EggPicker.tsx'
+import { OAK_DIALOGUE_CLASS } from './metadata.ts'
 import { OakScene } from './OakScene.tsx'
 
 export interface ChooseEggScreenProps {
@@ -32,7 +33,7 @@ export function ChooseEggScreen({
         </div>
       </div>
       <div className="flex flex-col gap-4 p-4">
-        <DialogueBox className="min-h-28" tapAnywhere>
+        <DialogueBox className={OAK_DIALOGUE_CLASS} tapAnywhere>
           {getEggChoiceMessage(playerName, selected)}
         </DialogueBox>
         <ActionButton

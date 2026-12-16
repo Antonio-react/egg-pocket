@@ -6,7 +6,19 @@ const LAB_BACKGROUND_CLASS =
 
 /** Escenario de 375 × 489 que se escala entero para caber en la pantalla. */
 const STAGE_CLASS =
-  'absolute bottom-0 left-1/2 aspect-[375/489] w-[min(100cqw,76.7cqh)] -translate-x-1/2'
+  'absolute left-1/2 aspect-[375/489] w-[min(100cqw,76.7cqh)] -translate-x-1/2'
+
+/**
+ * Alto de Oak al fondo: lo que queda libre encima de los huevos. Ellos ocupan un
+ * 30 % del escenario más unos 68 px del nombre, la flecha y el hueco con el círculo.
+ */
+const BACK_HEIGHT_CLASS = '[--oak-back:calc(64cqh-62px)]'
+
+/**
+ * Centra a Oak con su plataforma: el mismo espacio encima de su cabeza que debajo de
+ * la plataforma. El min() es el alto del escenario.
+ */
+const CENTERED_CLASS = 'bottom-[calc(50cqh-0.445*min(100cqh,130.4cqw))]'
 
 /** Dónde se coloca Oak: solo en el centro, a la derecha con una criatura, o al fondo tras los huevos. */
 export type OakPosition = 'center' | 'right' | 'back'
@@ -14,13 +26,20 @@ export type OakPosition = 'center' | 'right' | 'back'
 const OAK_CLASS: Readonly<Record<OakPosition, string>> = {
   center: 'bottom-[7%] left-1/2 h-[78%]',
   right: 'bottom-[7%] left-[65%] h-[78%]',
-  back: 'bottom-[49%] left-1/2 h-[48%]',
+  back: 'bottom-[calc(30cqh+68px+var(--oak-back)*0.042)] left-1/2 h-(--oak-back)',
 }
 
 const PLATFORM_CLASS: Readonly<Record<OakPosition, string>> = {
   center: 'bottom-[4%] aspect-[270/64] w-[72%]',
   right: 'bottom-[4%] aspect-[352/76] w-[94%]',
-  back: 'bottom-[47%] aspect-[196/42] w-[52%]',
+  back: 'bottom-[calc(30cqh+68px)] aspect-[196/42] h-[calc(var(--oak-back)*0.178)]',
+}
+
+/** Con los huevos no se centra: Oak ya crece hasta llenar el hueco. */
+const STAGE_BOTTOM_CLASS: Readonly<Record<OakPosition, string>> = {
+  center: CENTERED_CLASS,
+  right: CENTERED_CLASS,
+  back: 'bottom-0',
 }
 
 export interface OakSceneProps {
@@ -34,7 +53,9 @@ export function OakScene({ children, oakPosition = 'center' }: OakSceneProps) {
     <div
       className={`relative min-h-0 flex-1 overflow-hidden @container-size ${LAB_BACKGROUND_CLASS}`}
     >
-      <div className={STAGE_CLASS}>
+      <div
+        className={`${STAGE_CLASS} ${STAGE_BOTTOM_CLASS[oakPosition]} ${BACK_HEIGHT_CLASS}`}
+      >
         <div
           aria-hidden="true"
           className={`absolute left-1/2 -translate-x-1/2 rounded-[50%] border-[5px] border-[#8fb3ab] bg-[#b5d0cb] ${PLATFORM_CLASS[oakPosition]}`}

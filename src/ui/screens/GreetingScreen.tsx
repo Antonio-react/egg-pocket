@@ -3,6 +3,7 @@ import { calculateMood, getCurrentNeeds } from '../../game/needs.ts'
 import type { Creature as CreatureData, Timestamp } from '../../game/types.ts'
 import { DialogueBox } from '../components/index.ts'
 import { Creature, Egg } from '../creatures/index.ts'
+import { OAK_PANEL_CLASS } from './metadata.ts'
 import { OakScene } from './OakScene.tsx'
 
 export interface GreetingScreenProps {
@@ -41,11 +42,11 @@ export function GreetingScreen({
           )}
         </div>
       </OakScene>
-      <div className="flex flex-col gap-4 p-4">
-        <DialogueBox className="min-h-28" tapAnywhere onClick={onContinue}>
+      <div className={OAK_PANEL_CLASS}>
+        <DialogueBox tapAnywhere onClick={onContinue}>
           {getGreetingMessage(playerName, creature, now)}
         </DialogueBox>
-        <p className="font-pixel-body grid h-19 place-items-center text-[24px] text-[#c9cbe0]">
+        <p className="font-pixel-body grid min-h-8 grow place-items-center text-[24px] text-[#c9cbe0]">
           Toca para seguir
         </p>
       </div>
