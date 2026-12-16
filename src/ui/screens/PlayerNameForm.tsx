@@ -19,7 +19,7 @@ export function PlayerNameForm({
         event.preventDefault()
         onSubmit()
       }}
-      className="flex flex-col gap-2"
+      className="relative z-10 flex flex-col gap-2"
     >
       <div className="grid grid-cols-[1fr_auto] gap-2.5">
         <input

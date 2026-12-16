@@ -42,7 +42,7 @@ export function EggIntroScreen({
         </div>
       </OakScene>
       <div className="flex flex-col gap-4 p-4">
-        <DialogueBox className="min-h-28" onClick={handleNext}>
+        <DialogueBox className="min-h-28" tapAnywhere onClick={handleNext}>
           {messages[step]}
         </DialogueBox>
         <p className="font-pixel-body grid h-19 place-items-center text-[24px] text-[#c9cbe0]">

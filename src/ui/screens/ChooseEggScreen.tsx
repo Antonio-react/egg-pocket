@@ -27,18 +27,19 @@ export function ChooseEggScreen({
     <main className="mx-auto flex h-dvh w-full max-w-md flex-col bg-[#31344f]">
       <div className="relative flex min-h-0 flex-1 flex-col @container-size">
         <OakScene oakPosition="back" />
-        <div className="absolute inset-x-2 bottom-[4%]">
+        <div className="pointer-events-none absolute inset-x-2 bottom-[4%] z-10">
           <EggPicker selected={selected} onSelect={setSelected} />
         </div>
       </div>
       <div className="flex flex-col gap-4 p-4">
-        <DialogueBox className="min-h-28">
+        <DialogueBox className="min-h-28" tapAnywhere>
           {getEggChoiceMessage(playerName, selected)}
         </DialogueBox>
         <ActionButton
           label={selected === null ? 'Toca un huevo' : '¡Me lo quedo!'}
           disabled={selected === null}
           onClick={handleConfirm}
+          className="relative z-10"
         />
       </div>
     </main>

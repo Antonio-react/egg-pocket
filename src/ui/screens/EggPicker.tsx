@@ -23,7 +23,7 @@ export function EggPicker({ selected, onSelect }: EggPickerProps) {
             aria-pressed={isSelected}
             onClick={() => onSelect(species.id)}
             className={`font-pixel-body flex cursor-pointer flex-col items-center text-[24px] leading-none text-white transition [text-shadow:2px_2px_#23363a] focus-visible:outline-2 focus-visible:outline-amber-500 motion-reduce:transition-none ${
-              isSelected ? '-translate-y-3' : ''
+              isSelected ? '-translate-y-3' : 'pointer-events-auto'
             }`}
           >
             <span

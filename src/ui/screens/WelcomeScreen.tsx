@@ -31,6 +31,7 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
       <div className="flex flex-col gap-4 p-4">
         <DialogueBox
           className="min-h-28"
+          tapAnywhere
           onClick={isLastStep ? undefined : () => setStep(step + 1)}
         >
           {MESSAGES[step]}

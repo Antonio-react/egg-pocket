@@ -42,7 +42,7 @@ export function GreetingScreen({
         </div>
       </OakScene>
       <div className="flex flex-col gap-4 p-4">
-        <DialogueBox className="min-h-28" onClick={onContinue}>
+        <DialogueBox className="min-h-28" tapAnywhere onClick={onContinue}>
           {getGreetingMessage(playerName, creature, now)}
         </DialogueBox>
         <p className="font-pixel-body grid h-19 place-items-center text-[24px] text-[#c9cbe0]">
