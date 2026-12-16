@@ -1,0 +1,54 @@
+import { getGreetingMessage } from '../../game/greeting.ts'
+import { calculateMood, getCurrentNeeds } from '../../game/needs.ts'
+import type { Creature as CreatureData, Timestamp } from '../../game/types.ts'
+import { DialogueBox } from '../components/index.ts'
+import { Creature, Egg } from '../creatures/index.ts'
+import { OakScene } from './OakScene.tsx'
+
+export interface GreetingScreenProps {
+  playerName: string
+  creature: CreatureData
+  now: Timestamp
+  onContinue: () => void
+}
+
+export function GreetingScreen({
+  playerName,
+  creature,
+  now,
+  onContinue,
+}: GreetingScreenProps) {
+  const mood = calculateMood(getCurrentNeeds(creature.needs, now))
+
+  return (
+    <main className="mx-auto flex h-dvh w-full max-w-md flex-col bg-[#31344f]">
+      <OakScene oakPosition="right">
+        <div className="absolute bottom-[6%] left-[27%] flex aspect-square h-[36%] -translate-x-1/2 items-end justify-center">
+          {creature.egg !== null ? (
+            <Egg
+              species={creature.speciesId}
+              readyToHatch
+              showCampfire={false}
+              className="h-[70%] w-[70%]"
+            />
+          ) : (
+            <Creature
+              species={creature.speciesId}
+              stage={creature.stage}
+              mood={mood}
+              className="h-full w-full"
+            />
+          )}
+        </div>
+      </OakScene>
+      <div className="flex flex-col gap-4 p-4">
+        <DialogueBox className="min-h-28" onClick={onContinue}>
+          {getGreetingMessage(playerName, creature, now)}
+        </DialogueBox>
+        <p className="font-pixel-body grid h-19 place-items-center text-[24px] text-[#c9cbe0]">
+          Toca para seguir
+        </p>
+      </div>
+    </main>
+  )
+}
