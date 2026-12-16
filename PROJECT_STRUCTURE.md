@@ -53,7 +53,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `startScreen.ts`  | ✅        | Con qué pantalla se abre el juego y cuándo se apunta la visita        |
 | `eggChoice.ts`    | ✅        | Frases de Oak al elegir huevo                                         |
 | `eggIntro.ts`     | ✅        | Frases de Oak al entregar el huevo                                    |
-| `creature.ts`     | ✅        | Crea la criatura recién elegida, dentro de su huevo                   |
+| `creature.ts`     | ✅        | Crea la criatura dentro de su huevo y la saca al eclosionar           |
 | `energy.ts`       | 🕐 Fase 2 | Energía y su recarga                                                  |
 | `xp.ts`           | 🕐 Fase 2 | Experiencia, niveles, multiplicador de bienestar                      |
 | `training.ts`     | 🕐 Fase 2 | Puntos de entrenamiento (en cuartos) y tope blando                    |

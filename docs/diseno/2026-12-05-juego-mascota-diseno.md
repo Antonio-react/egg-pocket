@@ -252,7 +252,7 @@ El profesor Oak guía al jugador hasta que tiene su huevo:
 
 El huevo empieza a contar al confirmar la elección, no al terminar la explicación. Si se cierra el juego a medias, al volver se sigue por lo último guardado: con nombre, por la elección; con huevo, directamente por el juego.
 
-Las necesidades también se desgastan desde que se elige el huevo, así que **al eclosionar hay que volver a poner los valores iniciales** (apartado 5.3).
+Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en ese momento se ponen los valores iniciales (apartado 5.3). Mientras es un huevo, no se muestran ni se usan.
 
 ### 5.13 Textos de los diálogos
 
