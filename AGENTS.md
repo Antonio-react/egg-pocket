@@ -43,6 +43,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 - Exportaciones con nombre (`export function`), no `export default`.
 - Estilos con clases de Tailwind. Nada de CSS suelto salvo en el archivo global.
 - _Mobile-first_: diseñar primero para 375 px de ancho. Zonas táctiles de al menos 44×44 px.
+- **El juego se instalará como PWA.** Sin la barra del navegador la pantalla es más alta: comprueba cada pantalla en los dos casos (por ejemplo, 440×763 en Safari y unos 440×894 instalada). No fijes posiciones pensando en un solo alto; reparte el espacio que sobra.
 - Animaciones que respeten `prefers-reduced-motion`.
 - Formato y lint con la configuración del repositorio (Prettier + oxlint, el linter que trae la plantilla de Vite). No discutas el formato: ejecuta el formateador.
 
