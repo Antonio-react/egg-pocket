@@ -278,7 +278,7 @@ src/
     localRepository.ts     ← implementación con localStorage (Fases 1–3)
     supabaseRepository.ts  ← implementación con Supabase (Fase 4)
   ui/
-    creatures/   ← componentes SVG de las criaturas
+    creatures/   ← componentes de las criaturas (dibujos en WebP)
     screens/     ← elegir inicial, huevo, casa, minijuegos, combate
     components/
   hooks/
@@ -362,14 +362,14 @@ Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio spr
 
 ## 8. Fases
 
-| Fase | Contenido                                                                               | Resultado jugable      |
-| ---- | --------------------------------------------------------------------------------------- | ---------------------- |
-| 0    | Repositorio, herramientas, CI, despliegue                                               | URL vacía publicada    |
-| 1    | Elegir inicial, huevo, necesidades, guardado local, SVG de las fases bebé               | Cuidar a la criatura   |
-| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, SVG juvenil y adulta | Entrenar y evolucionar |
-| 3    | Motor de combate + combate contra la máquina                                            | Combatir               |
-| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos             | Jugar con amigos       |
-| 5    | Combates en tiempo real, notificaciones push                                            | Retos en directo       |
+| Fase | Contenido                                                                                | Resultado jugable      |
+| ---- | ---------------------------------------------------------------------------------------- | ---------------------- |
+| 0    | Repositorio, herramientas, CI, despliegue                                                | URL vacía publicada    |
+| 1    | Elegir inicial, huevo, necesidades, guardado local, WebP de las fases bebé               | Cuidar a la criatura   |
+| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, WebP juvenil y adulta | Entrenar y evolucionar |
+| 3    | Motor de combate + combate contra la máquina                                             | Combatir               |
+| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos              | Jugar con amigos       |
+| 5    | Combates en tiempo real, notificaciones push                                             | Retos en directo       |
 
 ### 8.1 Partes de cada fase
 
@@ -395,7 +395,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 | 1.3  | Huevo                 | Cuándo eclosiona y "Dar calor", con tests                                               | Lógica         | Autor / Amigo                       |
 | 1.4  | Necesidades y ánimo   | Desgaste con el tiempo, comer, limpiar, mimar y cálculo del ánimo, con tests            | Lógica         | Autor / Amigo                       |
 | 1.5  | Guardado              | `SaveRepository` + `localStorage` + versión para migraciones                            | Lógica / datos | Autor / Amigo                       |
-| 1.6  | Criaturas en SVG      | 3 bebés × 5 ánimos, con animaciones                                                     | Interfaz       | **Pendiente** (probablemente Amigo) |
+| 1.6  | Criaturas en WebP     | 3 bebés × 5 ánimos, con animaciones                                                     | Interfaz       | **Pendiente** (probablemente Amigo) |
 | 1.7  | Componentes           | Barras de necesidades y botones de acción                                               | Interfaz       | Amigo / Autor                       |
 | 1.8  | Pantallas             | Elegir inicial, huevo y casa (primero con datos de prueba)                              | Interfaz       | Amigo / Autor                       |
 | 1.9  | Unirlo todo           | `useGame`: conecta pantallas, lógica y guardado                                         | Las dos        | Juntos                              |
@@ -414,7 +414,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 | 2.6  | Evolución                | Cuándo y cómo cambia de fase, con tests                                 | Lógica   | Autor / Amigo    |
 | 2.7  | Diseño de los minijuegos | Definir en papel los 5 minijuegos: mecánica, duración, puntuación       | Diseño   | Juntos           |
 | 2.8  | Minijuegos               | Los 5 minijuegos jugables (se pueden repartir entre los dos)            | Interfaz | Amigo / Autor    |
-| 2.9  | SVG juvenil y adulto     | 6 diseños nuevos con sus ánimos                                         | Interfaz | Amigo / Autor    |
+| 2.9  | WebP juvenil y adulto    | 6 diseños nuevos con sus ánimos                                         | Interfaz | Amigo / Autor    |
 | 2.10 | Pantallas de progreso    | Energía y cansancio, nivel, aprender movimiento, animación de evolución | Interfaz | Amigo / Autor    |
 | 2.11 | Unirlo todo              | Ampliar `useGame` con todo lo nuevo                                     | Las dos  | Juntos           |
 | 2.12 | Probar y equilibrar      | Jugar y ajustar los números (desgaste, energía, experiencia)            | —        | Juntos           |
@@ -497,7 +497,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 **Por el equipo:**
 
 1. Nombre definitivo del juego (temporal: **EggPocket**, repositorio `egg-pocket`).
-2. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en SVG (1.6).
+2. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en WebP (1.6).
 3. Diseñar los 5 minijuegos (uno por estadística y uno general).
 4. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
 
