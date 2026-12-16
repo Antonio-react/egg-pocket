@@ -73,20 +73,20 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/ui/` — interfaz
 
-| Ruta          | Estado | Para qué                                                                                                                                                                                                                                                                   |
-| ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `creatures/`  | ✅     | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts`                                                                                                                                                       |
-| `screens/`    | ✅     | Pantallas. `OakFlow` encadena las de Oak: `WelcomeScreen`, `ChooseEggScreen`, `EggIntroScreen` y `GreetingScreen`, con sus piezas `OakScene`, `PlayerNameForm` y `EggPicker`. `EggWaitScreen` es provisional hasta la tarea 1.8. Faltan: huevo, casa, minijuegos y combate |
-| `components/` | ✅     | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts`                                                                                                                       |
+| Ruta          | Estado | Para qué                                                                                                                                                                                                                                                                                                                  |
+| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `creatures/`  | ✅     | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts`                                                                                                                                                                                                      |
+| `screens/`    | ✅     | Pantallas. `OakFlow` encadena las de Oak: `WelcomeScreen`, `ChooseEggScreen`, `EggIntroScreen` y `GreetingScreen`, con sus piezas `OakScene`, `PlayerNameForm` y `EggPicker`. `ScreenFrame` las ajusta al teclado del móvil. `EggWaitScreen` es provisional hasta la tarea 1.8. Faltan: huevo, casa, minijuegos y combate |
+| `components/` | ✅     | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts`                                                                                                                                                                      |
 
 ## `src/hooks/`
 
-| Ruta                  | Estado    | Para qué                                                     |
-| --------------------- | --------- | ------------------------------------------------------------ |
-| `useSave.ts`          | ✅        | Carga la partida al abrir el juego y la guarda cuando cambia |
-| `useTypewriter.ts`    | ✅        | Escribe un texto letra a letra                               |
-| `useVisibleHeight.ts` | ✅        | Alto de la pantalla que no tapa el teclado del móvil         |
-| `useGame.ts`          | 🕐 Fase 1 | Conecta `src/game/` y `src/storage/` con React               |
+| Ruta                | Estado    | Para qué                                                     |
+| ------------------- | --------- | ------------------------------------------------------------ |
+| `useSave.ts`        | ✅        | Carga la partida al abrir el juego y la guarda cuando cambia |
+| `useTypewriter.ts`  | ✅        | Escribe un texto letra a letra                               |
+| `useVisibleArea.ts` | ✅        | Zona de la pantalla que no tapa el teclado del móvil         |
+| `useGame.ts`        | 🕐 Fase 1 | Conecta `src/game/` y `src/storage/` con React               |
 
 ## `supabase/` — backend
 

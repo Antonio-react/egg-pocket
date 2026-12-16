@@ -24,7 +24,7 @@ export function ChooseEggScreen({
   }
 
   return (
-    <main className="mx-auto flex h-dvh w-full max-w-md flex-col bg-[#31344f]">
+    <main className="mx-auto flex h-full w-full max-w-md flex-col bg-[#31344f]">
       <div className="relative flex min-h-0 flex-1 flex-col @container-size">
         <OakScene oakPosition="back" />
         <div className="pointer-events-none absolute inset-x-2 bottom-[4%] z-10">

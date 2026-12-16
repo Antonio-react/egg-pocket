@@ -26,7 +26,7 @@ export interface EggWaitScreenProps {
  */
 export function EggWaitScreen({ species }: EggWaitScreenProps) {
   return (
-    <main className="mx-auto flex h-dvh w-full max-w-md flex-col bg-[#31344f]">
+    <main className="mx-auto flex h-full w-full max-w-md flex-col bg-[#31344f]">
       <div className="relative min-h-0 flex-1 overflow-hidden bg-[linear-gradient(#101c46,#3a3f70_70%,#23233f_70%,#1d1c38)] @container-size">
         {STARS.map(({ left, top }) => (
           <span

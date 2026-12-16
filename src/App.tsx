@@ -3,6 +3,7 @@ import { UnsupportedVersionError } from './storage/SaveRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
 import { EggWaitScreen } from './ui/screens/EggWaitScreen.tsx'
 import { OakFlow } from './ui/screens/OakFlow.tsx'
+import { ScreenFrame } from './ui/screens/ScreenFrame.tsx'
 
 export interface AppProps {
   repository: SaveRepository
@@ -31,10 +32,12 @@ export function App({ repository }: AppProps) {
   const { save, openedAt } = opened
 
   return (
-    <OakFlow save={save} now={openedAt} onSave={updateSave}>
-      {save.creature !== null && (
-        <EggWaitScreen species={save.creature.speciesId} />
-      )}
-    </OakFlow>
+    <ScreenFrame>
+      <OakFlow save={save} now={openedAt} onSave={updateSave}>
+        {save.creature !== null && (
+          <EggWaitScreen species={save.creature.speciesId} />
+        )}
+      </OakFlow>
+    </ScreenFrame>
   )
 }

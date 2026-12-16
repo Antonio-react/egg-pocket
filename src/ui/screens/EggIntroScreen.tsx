@@ -31,7 +31,7 @@ export function EggIntroScreen({
   }
 
   return (
-    <main className="mx-auto flex h-dvh w-full max-w-md flex-col bg-[#31344f]">
+    <main className="mx-auto flex h-full w-full max-w-md flex-col bg-[#31344f]">
       <OakScene oakPosition="right">
         <div className="absolute bottom-[6%] left-[27%] flex aspect-square h-[36%] -translate-x-1/2 items-end justify-center">
           <Egg
