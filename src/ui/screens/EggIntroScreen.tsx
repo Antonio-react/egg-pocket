@@ -1,0 +1,54 @@
+import { useState } from 'react'
+import { getEggIntroMessages } from '../../game/eggIntro.ts'
+import type { SpeciesId } from '../../game/types.ts'
+import { DialogueBox } from '../components/index.ts'
+import { Egg } from '../creatures/index.ts'
+import { OakScene } from './OakScene.tsx'
+
+export interface EggIntroScreenProps {
+  playerName: string
+  species: SpeciesId
+  onComplete: () => void
+}
+
+/** Oak entrega el huevo elegido y explica cómo cuidarlo. */
+export function EggIntroScreen({
+  playerName,
+  species,
+  onComplete,
+}: EggIntroScreenProps) {
+  const [step, setStep] = useState(0)
+
+  const messages = getEggIntroMessages(playerName, species)
+  const isLastStep = step === messages.length - 1
+
+  function handleNext() {
+    if (isLastStep) {
+      onComplete()
+    } else {
+      setStep(step + 1)
+    }
+  }
+
+  return (
+    <main className="mx-auto flex h-dvh w-full max-w-md flex-col bg-[#31344f]">
+      <OakScene oakPosition="right">
+        <div className="absolute bottom-[6%] left-[27%] flex aspect-square h-[36%] -translate-x-1/2 items-end justify-center">
+          <Egg
+            species={species}
+            showCampfire={false}
+            className="h-[70%] w-[70%]"
+          />
+        </div>
+      </OakScene>
+      <div className="flex flex-col gap-4 p-4">
+        <DialogueBox className="min-h-28" onClick={handleNext}>
+          {messages[step]}
+        </DialogueBox>
+        <p className="font-pixel-body grid h-19 place-items-center text-[24px] text-[#c9cbe0]">
+          Toca para seguir
+        </p>
+      </div>
+    </main>
+  )
+}
