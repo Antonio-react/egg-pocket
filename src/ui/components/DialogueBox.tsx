@@ -55,7 +55,7 @@ export function DialogueBox({
     <svg
       viewBox="0 0 14 8"
       aria-hidden="true"
-      className={`pointer-events-none absolute right-3 bottom-2.5 h-2 w-[14px] text-[#23263b] ${
+      className={`pointer-events-none absolute right-3 bottom-2.5 h-2 w-3.5 text-[#23263b] ${
         shouldAnimate ? 'animate-ui-cursor-blink' : ''
       } ${isDone ? '' : 'invisible'}`.trim()}
     >

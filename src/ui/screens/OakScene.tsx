@@ -32,7 +32,7 @@ export interface OakSceneProps {
 export function OakScene({ children, oakPosition = 'center' }: OakSceneProps) {
   return (
     <div
-      className={`relative min-h-0 flex-1 overflow-hidden [container-type:size] ${LAB_BACKGROUND_CLASS}`}
+      className={`relative min-h-0 flex-1 overflow-hidden @container-size ${LAB_BACKGROUND_CLASS}`}
     >
       <div className={STAGE_CLASS}>
         <div
