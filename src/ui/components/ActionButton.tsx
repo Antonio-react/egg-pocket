@@ -19,7 +19,7 @@ export interface ActionButtonProps {
 }
 
 /**
- * Botón retro general para acciones principales («Dar calor», «¡Me lo quedo!», «Aceptar»).
+ * Botón retro general para acciones principales («Dar calor», «¡Te elijo a ti!», «Aceptar»).
  * Muestra el tiempo restante cuando está en enfriamiento y se desactiva automáticamente.
  */
 export function ActionButton({

@@ -278,7 +278,7 @@ export function Gallery() {
 
             <div className="grid grid-cols-2 gap-2">
               <ActionButton
-                label="¡Me lo quedo!"
+                label="¡Te elijo a ti!"
                 onClick={() =>
                   setDialogue('¡Has elegido tu huevo! ¡Empieza la aventura!')
                 }

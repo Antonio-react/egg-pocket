@@ -28,6 +28,6 @@ describe('ChooseEggScreen', () => {
 
     expect(markup).toMatch(/<button[^>]*\sdisabled=""/)
     expect(markup).toContain('Toca un huevo')
-    expect(markup).not.toContain('¡Me lo quedo!')
+    expect(markup).not.toContain('¡Te elijo a ti!')
   })
 })

@@ -3,11 +3,11 @@ import type { SpeciesId } from './types.ts'
 /** Lo que dice Oak de cada huevo. */
 const EGG_TEXT: Readonly<Record<SpeciesId, string>> = {
   bulbasaur:
-    '¡El huevo de Bulbasaur, de tipo planta! Es tranquilo y aguanta mucho. ¿Te lo quedas?',
+    '¡El huevo de Bulbasaur, de tipo planta! Es tranquilo y aguanta mucho.',
   charmander:
-    '¡El huevo de Charmander, de tipo fuego! Es rápido y pega fuerte. ¿Te lo quedas?',
+    '¡El huevo de Charmander, de tipo fuego! Es rápido y pega fuerte.',
   squirtle:
-    '¡El huevo de Squirtle, de tipo agua! Su caparazón lo protege muy bien. ¿Te lo quedas?',
+    '¡El huevo de Squirtle, de tipo agua! Su caparazón lo protege muy bien.',
 }
 
 /** Devuelve lo que dice Oak según el huevo elegido, o la invitación a elegir si no hay ninguno. */

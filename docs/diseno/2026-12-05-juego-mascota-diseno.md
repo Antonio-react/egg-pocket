@@ -246,7 +246,7 @@ El huevo solo tiene una frase porque eclosiona como mucho en 1 hora: cuando Oak 
 El profesor Oak guía al jugador hasta que tiene su huevo:
 
 1. **Bienvenida:** se presenta, cuenta que ha encontrado unos huevos y pregunta el nombre.
-2. **Elección:** se toca un huevo y se confirma con «¡Me lo quedo!». Hasta confirmar, se puede tocar otro.
+2. **Elección:** se toca un huevo y se confirma con «¡Te elijo a ti!». Hasta confirmar, se puede tocar otro.
 3. **Explicación:** entrega el huevo, explica cuándo nace y cómo darle calor, y se despide.
 4. Se pasa a la pantalla del huevo.
 

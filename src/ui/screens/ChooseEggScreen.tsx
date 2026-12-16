@@ -11,7 +11,7 @@ export interface ChooseEggScreenProps {
   onChoose: (species: SpeciesId) => void
 }
 
-/** Elección de inicial: se toca un huevo y se confirma con «¡Me lo quedo!». */
+/** Elección de inicial: se toca un huevo y se confirma con «¡Te elijo a ti!». */
 export function ChooseEggScreen({
   playerName,
   onChoose,
@@ -37,7 +37,7 @@ export function ChooseEggScreen({
           {getEggChoiceMessage(playerName, selected)}
         </DialogueBox>
         <ActionButton
-          label={selected === null ? 'Toca un huevo' : '¡Me lo quedo!'}
+          label={selected === null ? 'Toca un huevo' : '¡Te elijo a ti!'}
           disabled={selected === null}
           onClick={handleConfirm}
           className="relative z-10"
