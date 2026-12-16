@@ -1,0 +1,38 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { PlayerNameForm } from './PlayerNameForm.tsx'
+
+function renderForm(value: string): string {
+  return renderToStaticMarkup(
+    <PlayerNameForm value={value} onChange={() => {}} onSubmit={() => {}} />,
+  )
+}
+
+const DISABLED_BUTTON = /<button[^>]*\sdisabled=""/
+
+describe('PlayerNameForm', () => {
+  it('muestra el nombre escrito en un campo con etiqueta accesible', () => {
+    const markup = renderForm('Antonio')
+
+    expect(markup).toContain('aria-label="Tu nombre"')
+    expect(markup).toContain('value="Antonio"')
+  })
+
+  it('explica el largo que debe tener el nombre', () => {
+    expect(renderForm('')).toContain('De 3 a 12 letras')
+  })
+
+  it('desactiva «Aceptar» mientras el nombre no es válido', () => {
+    expect(renderForm('')).toMatch(DISABLED_BUTTON)
+    expect(renderForm('An')).toMatch(DISABLED_BUTTON)
+    expect(renderForm('Antonio7')).toMatch(DISABLED_BUTTON)
+  })
+
+  it('activa «Aceptar» cuando el nombre es válido', () => {
+    const markup = renderForm('Antonio')
+
+    expect(markup).toContain('Aceptar')
+    expect(markup).toContain('type="submit"')
+    expect(markup).not.toMatch(DISABLED_BUTTON)
+  })
+})

@@ -141,6 +141,10 @@ export interface Creature {
 export interface SaveData {
   /** Versión del esquema de guardado (entero positivo, empieza en 1). */
   version: number
+  /** Nombre del jugador, o `null` si Oak todavía no se lo ha preguntado. */
+  playerName: string | null
+  /** Marca de tiempo (ms) de la última visita, o `null` si es la primera. */
+  lastVisitAt: Timestamp | null
   /** Criatura actual del jugador, o `null` si aún no ha elegido inicial. */
   creature: Creature | null
 }

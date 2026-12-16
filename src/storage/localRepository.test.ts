@@ -5,7 +5,12 @@ import { UnsupportedVersionError } from './SaveRepository.ts'
 
 const NOW = 1_700_000_000_000
 
-const NEW_GAME: SaveData = { version: 1, creature: null }
+const NEW_GAME: SaveData = {
+  version: 1,
+  playerName: null,
+  lastVisitAt: null,
+  creature: null,
+}
 
 /** Partida guardada por una versión de la app más nueva que este código. */
 const NEWER_SAVE = '{"version":2,"creature":null}'
@@ -20,6 +25,11 @@ function createFakeStorage() {
       items.set(key, value)
     },
   }
+}
+
+/** Texto de una partida nueva con algunos campos cambiados (`undefined` quita el campo). */
+function storedWith(changes: Record<string, unknown>): string {
+  return JSON.stringify({ ...NEW_GAME, ...changes })
 }
 
 function makeCreature(overrides: Partial<Creature> = {}): Creature {
@@ -59,15 +69,19 @@ describe('load', () => {
     ['es null', 'null'],
     ['es un número', '42'],
     ['es una lista', '[]'],
-    ['no tiene versión', '{"creature":null}'],
+    ['no tiene versión', storedWith({ version: undefined })],
+    ['tiene una versión que no es un número', storedWith({ version: '1' })],
+    ['tiene una versión menor que 1', storedWith({ version: 0 })],
+    ['no tiene criatura', storedWith({ creature: undefined })],
+    ['tiene una criatura que no es un objeto', storedWith({ creature: 'a' })],
+    ['tiene una lista como criatura', storedWith({ creature: [] })],
+    ['no tiene nombre de jugador', storedWith({ playerName: undefined })],
+    ['tiene un nombre que no es un texto', storedWith({ playerName: 42 })],
+    ['no tiene última visita', storedWith({ lastVisitAt: undefined })],
     [
-      'tiene una versión que no es un número',
-      '{"version":"1","creature":null}',
+      'tiene una última visita que no es un número',
+      storedWith({ lastVisitAt: '42' }),
     ],
-    ['tiene una versión menor que 1', '{"version":0,"creature":null}'],
-    ['no tiene criatura', '{"version":1}'],
-    ['tiene una criatura que no es un objeto', '{"version":1,"creature":"a"}'],
-    ['tiene una lista como criatura', '{"version":1,"creature":[]}'],
   ])('devuelve una partida nueva si el dato %s', async (_case, stored) => {
     const storage = createFakeStorage()
     storage.setItem(SAVE_KEY, stored)
@@ -89,7 +103,12 @@ describe('load', () => {
 describe('save', () => {
   it('conserva la partida al volver a abrir la app', async () => {
     const storage = createFakeStorage()
-    const data: SaveData = { version: 1, creature: makeCreature() }
+    const data: SaveData = {
+      version: 1,
+      playerName: 'Antonio',
+      lastVisitAt: NOW,
+      creature: makeCreature(),
+    }
 
     await createLocalRepository(storage).save(data)
 
@@ -97,14 +116,27 @@ describe('save', () => {
     expect(await createLocalRepository(storage).load()).toEqual(data)
   })
 
+  it('conserva el nombre aunque todavía no haya elegido huevo', async () => {
+    const storage = createFakeStorage()
+    const data: SaveData = {
+      ...NEW_GAME,
+      playerName: 'Antonio',
+      lastVisitAt: NOW,
+    }
+
+    await createLocalRepository(storage).save(data)
+
+    expect(await createLocalRepository(storage).load()).toEqual(data)
+  })
+
   it('sustituye la partida anterior', async () => {
     const repository = createLocalRepository(createFakeStorage())
     const latest: SaveData = {
-      version: 1,
+      ...NEW_GAME,
       creature: makeCreature({ level: 2, egg: null }),
     }
 
-    await repository.save({ version: 1, creature: makeCreature() })
+    await repository.save({ ...NEW_GAME, creature: makeCreature() })
     await repository.save(latest)
 
     expect(await repository.load()).toEqual(latest)

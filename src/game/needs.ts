@@ -282,3 +282,20 @@ export function calculateMood(needs: Needs, energy?: number): Mood {
 
   return 'normal'
 }
+
+/** Devuelve las necesidades que están bajas, en orden: saciedad, higiene y felicidad. */
+export function getLowNeeds(needs: Needs): (keyof Needs)[] {
+  const low: (keyof Needs)[] = []
+
+  if (needs.satiety < LOW_NEED_THRESHOLD) {
+    low.push('satiety')
+  }
+  if (needs.hygiene < LOW_NEED_THRESHOLD) {
+    low.push('hygiene')
+  }
+  if (needs.happiness < LOW_NEED_THRESHOLD) {
+    low.push('happiness')
+  }
+
+  return low
+}

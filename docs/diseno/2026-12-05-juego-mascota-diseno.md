@@ -217,6 +217,49 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
 
 Los tres modos usan **el mismo motor**. Solo cambia de dónde llegan las acciones del rival.
 
+### 5.10 Saludo de Oak al volver
+
+- **Menos de 3 horas** desde la última visita: se entra directo al juego.
+- **3 horas o más:** el profesor Oak saluda al jugador. A las 3 horas exactas ya saluda.
+- Si la hora del móvil se ha atrasado, no saluda.
+- **Qué dice:** saluda por el nombre y cuenta todas las necesidades bajas (menos de 25) en una sola frase.
+
+| Estado         | Frase                                                                              |
+| -------------- | ---------------------------------------------------------------------------------- |
+| Todo bien      | ¡Hola, Antonio! Charmander está muy bien. ¡Se nota que lo cuidas!                  |
+| Saciedad baja  | ¡Hola, Antonio! Charmander tiene hambre.                                           |
+| Higiene baja   | ¡Hola, Antonio! Charmander necesita un baño.                                       |
+| Felicidad baja | ¡Hola, Antonio! Charmander te ha echado de menos.                                  |
+| Varias bajas   | ¡Hola, Antonio! Charmander tiene hambre, necesita un baño y te ha echado de menos. |
+| Huevo          | ¡Hola, Antonio! ¡Corre, el huevo se está abriendo!                                 |
+
+El huevo solo tiene una frase porque eclosiona como mucho en 1 hora: cuando Oak saluda, a las 3 horas, siempre está listo para abrirse.
+
+### 5.11 Nombre del jugador
+
+- **De 3 a 12 caracteres**, contando los espacios. Si un nombre no cabe, se puede poner un apodo.
+- **Solo letras**, con tildes y ñ, y espacios entre palabras («Ana María»). Sin números, símbolos ni emojis.
+- Los espacios de más no dan error: se quitan los del principio y el final, y entre palabras se deja uno solo.
+
+### 5.12 Primera partida
+
+El profesor Oak guía al jugador hasta que tiene su huevo:
+
+1. **Bienvenida:** se presenta, cuenta que ha encontrado unos huevos y pregunta el nombre.
+2. **Elección:** se toca un huevo y se confirma con «¡Te elijo a ti!». Hasta confirmar, se puede tocar otro.
+3. **Explicación:** entrega el huevo, explica cuándo nace y cómo darle calor, y se despide.
+4. Se pasa a la pantalla del huevo.
+
+El huevo empieza a contar al confirmar la elección, no al terminar la explicación. Si se cierra el juego a medias, al volver se sigue por lo último guardado: con nombre, por la elección; con huevo, directamente por el juego.
+
+Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en ese momento se ponen los valores iniciales (apartado 5.3). Mientras es un huevo, no se muestran ni se usan.
+
+### 5.13 Textos de los diálogos
+
+- Se escriben **letra a letra**, a 18 ms por letra.
+- **Un toque completa la frase** y el siguiente pasa a la próxima. En las pantallas de Oak vale tocar en cualquier sitio.
+- Con `prefers-reduced-motion`, la frase sale entera.
+
 ## 6. Arquitectura
 
 ### 6.1 Estructura de carpetas [Propuesta]
@@ -235,7 +278,7 @@ src/
     localRepository.ts     ← implementación con localStorage (Fases 1–3)
     supabaseRepository.ts  ← implementación con Supabase (Fase 4)
   ui/
-    creatures/   ← componentes SVG de las criaturas
+    creatures/   ← componentes de las criaturas (dibujos en WebP)
     screens/     ← elegir inicial, huevo, casa, minijuegos, combate
     components/
   hooks/
@@ -270,7 +313,9 @@ Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio spr
 
 **Automático, sin botón de guardar.** La partida se guarda justo después de cada acción del jugador:
 
+- escribir el nombre;
 - elegir la criatura inicial;
+- cerrar el saludo de Oak;
 - dar calor al huevo;
 - eclosionar;
 - comer, limpiar y mimar.
@@ -280,15 +325,17 @@ Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio spr
 **Quién hace qué:**
 
 - `SaveRepository` (tarea 1.5) solo sabe **cargar** y **guardar**. No decide cuándo.
-- `useGame` (tarea 1.9) decide **cuándo**: después de cada acción llama a la lógica de `src/game/` y luego a `save()`.
+- `useGame` (tarea 1.9) decide **cuándo**: después de cada acción llama a la lógica de `src/game/` y luego a `save()`. Mientras no exista, `useSave` carga la partida al abrir y guarda lo que se decide con Oak.
+
+**Qué se guarda:** la versión, el nombre del jugador (`playerName`), la hora de la última visita (`lastVisitAt`) y la criatura. El nombre y la última visita valen `null` hasta que se conocen. La última visita se apunta al elegir huevo, al entrar directo al juego y al cerrar el saludo de Oak.
 
 **Al cargar** hay tres casos:
 
-1. No hay partida guardada → partida nueva (`{ version: 1, creature: null }`) y se muestra la elección de inicial.
+1. No hay partida guardada → partida nueva (`{ version: 1, playerName: null, lastVisitAt: null, creature: null }`) y se muestra la bienvenida de Oak.
 2. Partida de la versión actual → se usa tal cual.
 3. Partida de una versión anterior → se migra a la actual con el número de `version`. Si el dato está roto, se trata como partida nueva.
 
-**Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. `useGame` (tarea 1.9) pedirá al jugador que actualice la app para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
+**Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. Se pide al jugador que recargue la página para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
 
 **Antes de publicar la versión 2 es obligatorio** escribir la migración de la versión 1 a la 2, con su test, para que nadie pierda su partida.
 
@@ -315,14 +362,14 @@ Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio spr
 
 ## 8. Fases
 
-| Fase | Contenido                                                                               | Resultado jugable      |
-| ---- | --------------------------------------------------------------------------------------- | ---------------------- |
-| 0    | Repositorio, herramientas, CI, despliegue                                               | URL vacía publicada    |
-| 1    | Elegir inicial, huevo, necesidades, guardado local, SVG de las fases bebé               | Cuidar a la criatura   |
-| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, SVG juvenil y adulta | Entrenar y evolucionar |
-| 3    | Motor de combate + combate contra la máquina                                            | Combatir               |
-| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos             | Jugar con amigos       |
-| 5    | Combates en tiempo real, notificaciones push                                            | Retos en directo       |
+| Fase | Contenido                                                                                | Resultado jugable      |
+| ---- | ---------------------------------------------------------------------------------------- | ---------------------- |
+| 0    | Repositorio, herramientas, CI, despliegue                                                | URL vacía publicada    |
+| 1    | Elegir inicial, huevo, necesidades, guardado local, WebP de las fases bebé               | Cuidar a la criatura   |
+| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, WebP juvenil y adulta | Entrenar y evolucionar |
+| 3    | Motor de combate + combate contra la máquina                                             | Combatir               |
+| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos              | Jugar con amigos       |
+| 5    | Combates en tiempo real, notificaciones push                                             | Retos en directo       |
 
 ### 8.1 Partes de cada fase
 
@@ -348,7 +395,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 | 1.3  | Huevo                 | Cuándo eclosiona y "Dar calor", con tests                                               | Lógica         | Autor / Amigo                       |
 | 1.4  | Necesidades y ánimo   | Desgaste con el tiempo, comer, limpiar, mimar y cálculo del ánimo, con tests            | Lógica         | Autor / Amigo                       |
 | 1.5  | Guardado              | `SaveRepository` + `localStorage` + versión para migraciones                            | Lógica / datos | Autor / Amigo                       |
-| 1.6  | Criaturas en SVG      | 3 bebés × 5 ánimos, con animaciones                                                     | Interfaz       | **Pendiente** (probablemente Amigo) |
+| 1.6  | Criaturas en WebP     | 3 bebés × 5 ánimos, con animaciones                                                     | Interfaz       | **Pendiente** (probablemente Amigo) |
 | 1.7  | Componentes           | Barras de necesidades y botones de acción                                               | Interfaz       | Amigo / Autor                       |
 | 1.8  | Pantallas             | Elegir inicial, huevo y casa (primero con datos de prueba)                              | Interfaz       | Amigo / Autor                       |
 | 1.9  | Unirlo todo           | `useGame`: conecta pantallas, lógica y guardado                                         | Las dos        | Juntos                              |
@@ -367,7 +414,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 | 2.6  | Evolución                | Cuándo y cómo cambia de fase, con tests                                 | Lógica   | Autor / Amigo    |
 | 2.7  | Diseño de los minijuegos | Definir en papel los 5 minijuegos: mecánica, duración, puntuación       | Diseño   | Juntos           |
 | 2.8  | Minijuegos               | Los 5 minijuegos jugables (se pueden repartir entre los dos)            | Interfaz | Amigo / Autor    |
-| 2.9  | SVG juvenil y adulto     | 6 diseños nuevos con sus ánimos                                         | Interfaz | Amigo / Autor    |
+| 2.9  | WebP juvenil y adulto    | 6 diseños nuevos con sus ánimos                                         | Interfaz | Amigo / Autor    |
 | 2.10 | Pantallas de progreso    | Energía y cansancio, nivel, aprender movimiento, animación de evolución | Interfaz | Amigo / Autor    |
 | 2.11 | Unirlo todo              | Ampliar `useGame` con todo lo nuevo                                     | Las dos  | Juntos           |
 | 2.12 | Probar y equilibrar      | Jugar y ajustar los números (desgaste, energía, experiencia)            | —        | Juntos           |
@@ -450,7 +497,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 **Por el equipo:**
 
 1. Nombre definitivo del juego (temporal: **EggPocket**, repositorio `egg-pocket`).
-2. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en SVG (1.6).
+2. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en WebP (1.6).
 3. Diseñar los 5 minijuegos (uno por estadística y uno general).
 4. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
 

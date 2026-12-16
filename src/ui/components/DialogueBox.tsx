@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTypewriter } from '../../hooks/useTypewriter.ts'
 import { RETRO_FRAME_CLASS } from './metadata.ts'
 
 export interface DialogueBoxProps {
@@ -6,6 +7,8 @@ export interface DialogueBoxProps {
   showIndicator?: boolean
   animatedIndicator?: boolean
   onClick?: () => void
+  /** Los toques valen en toda la pantalla, salvo en lo que tenga `z-10` (botones, campos...). */
+  tapAnywhere?: boolean
   ariaLabel?: string
   className?: string
 }
@@ -19,9 +22,13 @@ export function DialogueBox({
   showIndicator,
   animatedIndicator,
   onClick,
+  tapAnywhere = false,
   ariaLabel,
   className = '',
 }: DialogueBoxProps) {
+  const text = typeof children === 'string' ? children : ''
+  const { visibleText, isDone, finish } = useTypewriter(text)
+
   const hasIndicator = showIndicator ?? Boolean(onClick)
   const shouldAnimate = animatedIndicator ?? Boolean(onClick)
 
@@ -30,13 +37,27 @@ export function DialogueBox({
       hasIndicator ? 'pr-9' : ''
     } ${RETRO_FRAME_CLASS} ${className}`.trim()
 
+  // El texto entero ocupa su sitio desde el principio, para que la caja no crezca al escribir.
+  const content =
+    text === '' ? (
+      children
+    ) : (
+      <>
+        <span className="sr-only">{text}</span>
+        <span aria-hidden="true">
+          {visibleText}
+          <span className="invisible">{text.slice(visibleText.length)}</span>
+        </span>
+      </>
+    )
+
   const indicator = hasIndicator ? (
     <svg
       viewBox="0 0 14 8"
       aria-hidden="true"
-      className={`pointer-events-none absolute right-3 bottom-2.5 h-2 w-[14px] text-[#23263b] ${
+      className={`pointer-events-none absolute right-3 bottom-2.5 h-2 w-3.5 text-[#23263b] ${
         shouldAnimate ? 'animate-ui-cursor-blink' : ''
-      }`.trim()}
+      } ${isDone ? '' : 'invisible'}`.trim()}
     >
       <polygon points="0,0 14,0 7,8" fill="currentColor" />
     </svg>
@@ -46,19 +67,24 @@ export function DialogueBox({
     return (
       <button
         type="button"
-        onClick={onClick}
+        onClick={isDone ? onClick : finish}
         aria-label={ariaLabel}
-        className={`min-h-11 cursor-pointer text-left transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${baseClass}`}
+        className={`min-h-11 cursor-pointer text-left transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${tapAnywhere ? 'after:fixed after:inset-0' : ''} ${baseClass}`}
       >
-        <span className="block">{children}</span>
+        <span className="block">{content}</span>
         {indicator}
       </button>
     )
   }
 
   return (
-    <div role="status" aria-live="polite" className={baseClass}>
-      <div>{children}</div>
+    <div
+      role="status"
+      aria-live="polite"
+      onClick={isDone ? undefined : finish}
+      className={`${tapAnywhere && !isDone ? 'after:fixed after:inset-0' : ''} ${baseClass}`.trim()}
+    >
+      <div>{content}</div>
       {indicator}
     </div>
   )
