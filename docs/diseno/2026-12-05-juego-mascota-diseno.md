@@ -241,6 +241,25 @@ El huevo solo tiene una frase porque eclosiona como mucho en 1 hora: cuando Oak 
 - **Solo letras**, con tildes y ñ, y espacios entre palabras («Ana María»). Sin números, símbolos ni emojis.
 - Los espacios de más no dan error: se quitan los del principio y el final, y entre palabras se deja uno solo.
 
+### 5.12 Primera partida
+
+El profesor Oak guía al jugador hasta que tiene su huevo:
+
+1. **Bienvenida:** se presenta, cuenta que ha encontrado unos huevos y pregunta el nombre.
+2. **Elección:** se toca un huevo y se confirma con «¡Me lo quedo!». Hasta confirmar, se puede tocar otro.
+3. **Explicación:** entrega el huevo, explica cuándo nace y cómo darle calor, y se despide.
+4. Se pasa a la pantalla del huevo.
+
+El huevo empieza a contar al confirmar la elección, no al terminar la explicación. Si se cierra el juego a medias, al volver se sigue por lo último guardado: con nombre, por la elección; con huevo, directamente por el juego.
+
+Las necesidades también se desgastan desde que se elige el huevo, así que **al eclosionar hay que volver a poner los valores iniciales** (apartado 5.3).
+
+### 5.13 Textos de los diálogos
+
+- Se escriben **letra a letra**, a 18 ms por letra.
+- **Un toque completa la frase** y el siguiente pasa a la próxima. En las pantallas de Oak vale tocar en cualquier sitio.
+- Con `prefers-reduced-motion`, la frase sale entera.
+
 ## 6. Arquitectura
 
 ### 6.1 Estructura de carpetas [Propuesta]
@@ -294,7 +313,9 @@ Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio spr
 
 **Automático, sin botón de guardar.** La partida se guarda justo después de cada acción del jugador:
 
+- escribir el nombre;
 - elegir la criatura inicial;
+- cerrar el saludo de Oak;
 - dar calor al huevo;
 - eclosionar;
 - comer, limpiar y mimar.
@@ -304,17 +325,17 @@ Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio spr
 **Quién hace qué:**
 
 - `SaveRepository` (tarea 1.5) solo sabe **cargar** y **guardar**. No decide cuándo.
-- `useGame` (tarea 1.9) decide **cuándo**: después de cada acción llama a la lógica de `src/game/` y luego a `save()`.
+- `useGame` (tarea 1.9) decide **cuándo**: después de cada acción llama a la lógica de `src/game/` y luego a `save()`. Mientras no exista, `useSave` carga la partida al abrir y guarda lo que se decide con Oak.
 
-**Qué se guarda:** la versión, el nombre del jugador (`playerName`), la hora de la última visita (`lastVisitAt`) y la criatura. El nombre y la última visita valen `null` hasta que se conocen.
+**Qué se guarda:** la versión, el nombre del jugador (`playerName`), la hora de la última visita (`lastVisitAt`) y la criatura. El nombre y la última visita valen `null` hasta que se conocen. La última visita se apunta al elegir huevo, al entrar directo al juego y al cerrar el saludo de Oak.
 
 **Al cargar** hay tres casos:
 
-1. No hay partida guardada → partida nueva (`{ version: 1, playerName: null, lastVisitAt: null, creature: null }`) y se muestra la elección de inicial.
+1. No hay partida guardada → partida nueva (`{ version: 1, playerName: null, lastVisitAt: null, creature: null }`) y se muestra la bienvenida de Oak.
 2. Partida de la versión actual → se usa tal cual.
 3. Partida de una versión anterior → se migra a la actual con el número de `version`. Si el dato está roto, se trata como partida nueva.
 
-**Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. `useGame` (tarea 1.9) pedirá al jugador que actualice la app para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
+**Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. Se pide al jugador que recargue la página para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
 
 **Antes de publicar la versión 2 es obligatorio** escribir la migración de la versión 1 a la 2, con su test, para que nadie pierda su partida.
 

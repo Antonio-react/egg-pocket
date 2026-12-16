@@ -28,12 +28,13 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## `src/` — entrada de la aplicación
 
-| Ruta        | Estado | Para qué                                                                                                                   |
-| ----------- | ------ | -------------------------------------------------------------------------------------------------------------------------- |
-| `main.tsx`  | ✅     | Arranca React y monta `<App />`                                                                                            |
-| `App.tsx`   | ✅     | Componente raíz (galería provisional de sprites y componentes; sustituir en tareas 1.8 y 1.9)                              |
-| `index.css` | ✅     | Estilos globales e importación de Tailwind                                                                                 |
-| `assets/`   | ✅     | Imágenes estáticas (`creatures/`: sprites WebP estilo anime) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL) |
+| Ruta          | Estado | Para qué                                                                                                                                         |
+| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `main.tsx`    | ✅     | Arranca React y monta `<App />`, o la galería si la dirección lleva `?galeria`                                                                   |
+| `App.tsx`     | ✅     | Componente raíz: abre la partida guardada y enseña la pantalla que toca                                                                          |
+| `Gallery.tsx` | ✅     | Galería provisional de sprites y componentes (`/?galeria`)                                                                                       |
+| `index.css`   | ✅     | Estilos globales e importación de Tailwind                                                                                                       |
+| `assets/`     | ✅     | Imágenes estáticas (`creatures/`: sprites WebP estilo anime; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL) |
 
 ## `src/game/` — lógica del juego (TypeScript puro)
 
@@ -49,6 +50,10 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `visit.ts`        | ✅        | Regla de las 3 horas: si Oak saluda al volver                         |
 | `playerName.ts`   | ✅        | Limpia y valida el nombre del jugador                                 |
 | `greeting.ts`     | ✅        | Frases de Oak al volver, según la criatura o el huevo                 |
+| `startScreen.ts`  | ✅        | Con qué pantalla se abre el juego y cuándo se apunta la visita        |
+| `eggChoice.ts`    | ✅        | Frases de Oak al elegir huevo                                         |
+| `eggIntro.ts`     | ✅        | Frases de Oak al entregar el huevo                                    |
+| `creature.ts`     | ✅        | Crea la criatura recién elegida, dentro de su huevo                   |
 | `energy.ts`       | 🕐 Fase 2 | Energía y su recarga                                                  |
 | `xp.ts`           | 🕐 Fase 2 | Experiencia, niveles, multiplicador de bienestar                      |
 | `training.ts`     | 🕐 Fase 2 | Puntos de entrenamiento (en cuartos) y tope blando                    |
@@ -68,17 +73,19 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/ui/` — interfaz
 
-| Ruta          | Estado    | Para qué                                                                                                                                             |
-| ------------- | --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `creatures/`  | ✅        | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts`                                 |
-| `screens/`    | 🕐 Fase 1 | Pantallas: elegir inicial, huevo, casa, minijuegos, combate                                                                                          |
-| `components/` | ✅        | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts` |
+| Ruta          | Estado | Para qué                                                                                                                                                                                                                                                                   |
+| ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `creatures/`  | ✅     | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts`                                                                                                                                                       |
+| `screens/`    | ✅     | Pantallas. `OakFlow` encadena las de Oak: `WelcomeScreen`, `ChooseEggScreen`, `EggIntroScreen` y `GreetingScreen`, con sus piezas `OakScene`, `PlayerNameForm` y `EggPicker`. `EggWaitScreen` es provisional hasta la tarea 1.8. Faltan: huevo, casa, minijuegos y combate |
+| `components/` | ✅     | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts`                                                                                                                       |
 
 ## `src/hooks/`
 
-| Ruta         | Estado    | Para qué                                       |
-| ------------ | --------- | ---------------------------------------------- |
-| `useGame.ts` | 🕐 Fase 1 | Conecta `src/game/` y `src/storage/` con React |
+| Ruta               | Estado    | Para qué                                                     |
+| ------------------ | --------- | ------------------------------------------------------------ |
+| `useSave.ts`       | ✅        | Carga la partida al abrir el juego y la guarda cuando cambia |
+| `useTypewriter.ts` | ✅        | Escribe un texto letra a letra                               |
+| `useGame.ts`       | 🕐 Fase 1 | Conecta `src/game/` y `src/storage/` con React               |
 
 ## `supabase/` — backend
 
