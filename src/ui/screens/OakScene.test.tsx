@@ -1,0 +1,28 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { OakScene } from './OakScene.tsx'
+
+describe('OakScene', () => {
+  it('muestra al profesor Oak con un texto alternativo', () => {
+    const markup = renderToStaticMarkup(<OakScene />)
+
+    expect(markup).toContain('alt="Profesor Oak"')
+    expect(markup).toMatch(/src="[^"]*oak\.webp"/)
+  })
+
+  it('oculta la plataforma a los lectores de pantalla, porque es decoración', () => {
+    const markup = renderToStaticMarkup(<OakScene />)
+
+    expect(markup).toContain('aria-hidden="true"')
+  })
+
+  it('muestra dentro de la escena lo que se le pase', () => {
+    const markup = renderToStaticMarkup(
+      <OakScene>
+        <p>Charmander</p>
+      </OakScene>,
+    )
+
+    expect(markup).toContain('<p>Charmander</p>')
+  })
+})
