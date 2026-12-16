@@ -81,11 +81,12 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/hooks/`
 
-| Ruta               | Estado    | Para qué                                                     |
-| ------------------ | --------- | ------------------------------------------------------------ |
-| `useSave.ts`       | ✅        | Carga la partida al abrir el juego y la guarda cuando cambia |
-| `useTypewriter.ts` | ✅        | Escribe un texto letra a letra                               |
-| `useGame.ts`       | 🕐 Fase 1 | Conecta `src/game/` y `src/storage/` con React               |
+| Ruta                  | Estado    | Para qué                                                     |
+| --------------------- | --------- | ------------------------------------------------------------ |
+| `useSave.ts`          | ✅        | Carga la partida al abrir el juego y la guarda cuando cambia |
+| `useTypewriter.ts`    | ✅        | Escribe un texto letra a letra                               |
+| `useVisibleHeight.ts` | ✅        | Alto de la pantalla que no tapa el teclado del móvil         |
+| `useGame.ts`          | 🕐 Fase 1 | Conecta `src/game/` y `src/storage/` con React               |
 
 ## `supabase/` — backend
 
