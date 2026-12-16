@@ -8,9 +8,24 @@ const LAB_BACKGROUND_CLASS =
 const STAGE_CLASS =
   'absolute bottom-0 left-1/2 aspect-[375/489] w-[min(100cqw,76.7cqh)] -translate-x-1/2'
 
+/** Dónde se coloca Oak: solo en el centro, a la derecha con una criatura, o al fondo tras los huevos. */
+export type OakPosition = 'center' | 'right' | 'back'
+
+const OAK_CLASS: Readonly<Record<OakPosition, string>> = {
+  center: 'bottom-[7%] left-1/2 h-[78%]',
+  right: 'bottom-[7%] left-[65%] h-[78%]',
+  back: 'bottom-[49%] left-1/2 h-[48%]',
+}
+
+const PLATFORM_CLASS: Readonly<Record<OakPosition, string>> = {
+  center: 'bottom-[4%] aspect-[270/64] w-[72%]',
+  right: 'bottom-[4%] aspect-[352/76] w-[94%]',
+  back: 'bottom-[47%] aspect-[196/42] w-[52%]',
+}
+
 export interface OakSceneProps {
   children?: ReactNode
-  oakPosition?: 'center' | 'right'
+  oakPosition?: OakPosition
 }
 
 /** Escenario del laboratorio con el profesor Oak; encima se coloca lo que pida cada pantalla. */
@@ -22,14 +37,12 @@ export function OakScene({ children, oakPosition = 'center' }: OakSceneProps) {
       <div className={STAGE_CLASS}>
         <div
           aria-hidden="true"
-          className={`absolute bottom-[4%] left-1/2 -translate-x-1/2 rounded-[50%] border-[5px] border-[#8fb3ab] bg-[#b5d0cb] ${oakPosition === 'right' ? 'aspect-[352/76] w-[94%]' : 'aspect-[270/64] w-[72%]'}`}
+          className={`absolute left-1/2 -translate-x-1/2 rounded-[50%] border-[5px] border-[#8fb3ab] bg-[#b5d0cb] ${PLATFORM_CLASS[oakPosition]}`}
         />
         <img
           src={oak}
           alt="Profesor Oak"
-          className={`absolute bottom-[7%] h-[78%] max-w-none -translate-x-1/2 ${
-            oakPosition === 'right' ? 'left-[65%]' : 'left-1/2'
-          }`}
+          className={`absolute max-w-none -translate-x-1/2 ${OAK_CLASS[oakPosition]}`}
         />
         {children}
       </div>

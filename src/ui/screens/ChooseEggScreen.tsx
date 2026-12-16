@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import { getEggChoiceMessage } from '../../game/eggChoice.ts'
+import type { SpeciesId } from '../../game/types.ts'
+import { ActionButton, DialogueBox } from '../components/index.ts'
+import { EggPicker } from './EggPicker.tsx'
+import { OakScene } from './OakScene.tsx'
+
+export interface ChooseEggScreenProps {
+  playerName: string
+  onChoose: (species: SpeciesId) => void
+}
+
+/** Elección de inicial: se toca un huevo y se confirma con «¡Me lo quedo!». */
+export function ChooseEggScreen({
+  playerName,
+  onChoose,
+}: ChooseEggScreenProps) {
+  const [selected, setSelected] = useState<SpeciesId | null>(null)
+
+  function handleConfirm() {
+    if (selected !== null) {
+      onChoose(selected)
+    }
+  }
+
+  return (
+    <main className="mx-auto flex h-dvh w-full max-w-md flex-col bg-[#31344f]">
+      <div className="relative flex min-h-0 flex-1 flex-col @container-size">
+        <OakScene oakPosition="back" />
+        <div className="absolute inset-x-2 bottom-[4%]">
+          <EggPicker selected={selected} onSelect={setSelected} />
+        </div>
+      </div>
+      <div className="flex flex-col gap-4 p-4">
+        <DialogueBox className="min-h-28">
+          {getEggChoiceMessage(playerName, selected)}
+        </DialogueBox>
+        <ActionButton
+          label={selected === null ? 'Toca un huevo' : '¡Me lo quedo!'}
+          disabled={selected === null}
+          onClick={handleConfirm}
+        />
+      </div>
+    </main>
+  )
+}
