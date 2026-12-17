@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { PlayerNameForm } from './PlayerNameForm.tsx'
 
 function renderForm(value: string): string {
@@ -34,5 +34,19 @@ describe('PlayerNameForm', () => {
     expect(markup).toContain('Aceptar')
     expect(markup).toContain('type="submit"')
     expect(markup).not.toMatch(DISABLED_BUTTON)
+  })
+
+  it('solo envía el nombre si es válido, aunque el teclado se salte el botón', () => {
+    const onSubmit = vi.fn()
+    const submit = (value: string) =>
+      PlayerNameForm({ value, onChange: () => {}, onSubmit }).props.onSubmit({
+        preventDefault: () => {},
+      })
+
+    submit('An')
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    submit('Antonio')
+    expect(onSubmit).toHaveBeenCalledOnce()
   })
 })
