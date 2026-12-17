@@ -28,13 +28,13 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## `src/` — entrada de la aplicación
 
-| Ruta          | Estado | Para qué                                                                                                                                         |
-| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `main.tsx`    | ✅     | Arranca React y monta `<App />`, o la galería si la dirección lleva `?galeria`                                                                   |
-| `App.tsx`     | ✅     | Componente raíz: abre la partida guardada y enseña la pantalla que toca                                                                          |
-| `Gallery.tsx` | ✅     | Galería provisional de sprites y componentes (`/?galeria`)                                                                                       |
-| `index.css`   | ✅     | Estilos globales e importación de Tailwind                                                                                                       |
-| `assets/`     | ✅     | Imágenes estáticas (`creatures/`: sprites WebP estilo anime; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL) |
+| Ruta          | Estado | Para qué                                                                                                                                                                                          |
+| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.tsx`    | ✅     | Arranca React y monta `<App />`, o la galería si la dirección lleva `?galeria`                                                                                                                    |
+| `App.tsx`     | ✅     | Componente raíz: abre la partida guardada y enseña la pantalla que toca                                                                                                                           |
+| `Gallery.tsx` | ✅     | Galería provisional de sprites y componentes (`/?galeria`)                                                                                                                                        |
+| `index.css`   | ✅     | Estilos globales e importación de Tailwind                                                                                                                                                        |
+| `assets/`     | ✅     | Imágenes estáticas (`backgrounds/`: paisajes diurnos y lava en WebP; `creatures/`: sprites WebP estilo anime; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL) |
 
 ## `src/game/` — lógica del juego (TypeScript puro)
 
@@ -46,7 +46,9 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `data/species.ts` | ✅        | Las 3 especies: estadísticas base, fases, línea evolutiva             |
 | `data/moves.ts`   | 🕐 Fase 2 | Movimientos: tipo, potencia, precisión, efecto                        |
 | `egg.ts`          | ✅        | Eclosión del huevo y acción "Dar calor"                               |
-| `needs.ts`        | ✅        | Desgaste de necesidades, acciones de cuidado, ánimo                   |
+| `needs.ts`        | ✅        | Desgaste de necesidades, acciones de cuidado, ánimo compuesto         |
+| `timeOfDay.ts`    | ✅        | Momento del día (día, tarde, noche) según época del año y hora local  |
+| `moon.ts`         | ✅        | Cálculo de la fase real de la luna (ciclo sinódico de ~29,53 días)    |
 | `visit.ts`        | ✅        | Regla de las 3 horas: si Oak saluda al volver                         |
 | `playerName.ts`   | ✅        | Limpia y valida el nombre del jugador                                 |
 | `greeting.ts`     | ✅        | Frases de Oak al volver, según la criatura o el huevo                 |
@@ -73,11 +75,12 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/ui/` — interfaz
 
-| Ruta          | Estado | Para qué                                                                                                                                                                                                                                                                                                                                                                               |
-| ------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `creatures/`  | ✅     | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts`                                                                                                                                                                                                                                                                   |
-| `screens/`    | ✅     | Pantallas. `OakFlow` encadena las de Oak: `WelcomeScreen`, `ChooseEggScreen`, `EggIntroScreen` y `GreetingScreen`, con sus piezas `OakScene`, `PlayerNameForm` y `EggPicker`. `ScreenFrame` las ajusta al teclado del móvil. `metadata.ts` guarda el alto reservado para el texto de Oak. `EggWaitScreen` es provisional hasta la tarea 1.8. Faltan: huevo, casa, minijuegos y combate |
-| `components/` | ✅     | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts`                                                                                                                                                                                                                                   |
+| Ruta           | Estado | Para qué                                                                                                                                                                                                                                                                                                                                                                               |
+| -------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backgrounds/` | ✅     | Fondos por hábitat (`HabitatBackground`, `assets.ts`) y fases lunares (`Moon`) con mapa lunar simplificado a 3 tonos                                                                                                                                                                                                                                                                   |
+| `creatures/`   | ✅     | Criaturas, huevos y fogata en estilo anime: `Creature`, `Egg`, `Campfire`, `MoodAccents`, `assets.ts`, `metadata.ts`                                                                                                                                                                                                                                                                   |
+| `screens/`     | ✅     | Pantallas. `OakFlow` encadena las de Oak: `WelcomeScreen`, `ChooseEggScreen`, `EggIntroScreen` y `GreetingScreen`, con sus piezas `OakScene`, `PlayerNameForm` y `EggPicker`. `ScreenFrame` las ajusta al teclado del móvil. `metadata.ts` guarda el alto reservado para el texto de Oak. `EggWaitScreen` es provisional hasta la tarea 1.8. Faltan: huevo, casa, minijuegos y combate |
+| `components/`  | ✅     | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts`                                                                                                                                                                                                                                   |
 
 ## `src/hooks/`
 

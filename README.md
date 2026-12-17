@@ -12,3 +12,7 @@ Juego de mascota virtual para móvil (PWA). React + TypeScript + Tailwind + Vite
 - **Despliegue automático (Cloudflare Workers):** el repositorio está conectado directamente mediante Workers Builds usando `wrangler.jsonc` (sirviendo `./dist` con fallback SPA):
   - Cada cambio en `main` se despliega automáticamente a producción.
   - Cada pull request genera automáticamente una URL de previsualización (_preview URL_).
+
+## Créditos y fuentes
+
+- **Mapa lunar:** manchas lunares simplificadas a tres tonos adaptadas del mapa de la cara visible de la Luna de la **NASA** (_Lunar Reconnaissance Orbiter / NASA Scientific Visualization Studio_).
