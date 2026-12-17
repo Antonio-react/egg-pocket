@@ -38,7 +38,7 @@ const MOOD_OPTIONS: ReadonlyArray<{ id: Mood; label: string }> = [
 const CARE_DIALOGUES: Readonly<Record<CareAction, string>> = {
   feed: '¡Le has dado de comer! Saciedad +30.',
   clean: '¡Está reluciente! Higiene al 100.',
-  pet: '¡Qué mimo tan bueno! Felicidad +10.',
+  pet: '¡Qué mimo tan bueno! Felicidad +24.',
 }
 
 const STEPPED_DIALOGUES: readonly string[] = [

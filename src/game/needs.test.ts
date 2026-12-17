@@ -73,7 +73,7 @@ describe('constantes de necesidades', () => {
       happiness: 12 * MINUTE_MS,
     })
     expect(FEED_SATIETY_GAIN).toBe(30)
-    expect(PET_HAPPINESS_GAIN).toBe(10)
+    expect(PET_HAPPINESS_GAIN).toBe(24)
     expect(PET_COOLDOWN_MS).toBe(30 * MINUTE_MS)
   })
 })
@@ -231,16 +231,16 @@ describe('marcas de tiempo independientes y conservación de resto (opción 1b)'
       happiness: 15,
     })
 
-    // A los 30 min pierde 2 puntos (24 min usados, 6 min de resto) y suma +10 -> 23
+    // A los 30 min pierde 2 puntos (24 min usados, 6 min de resto) y suma +24 -> 37
     const at30Min = BASE_TIME + 30 * MINUTE_MS
     state = pet(state, at30Min)
-    expect(state.happiness).toBe(23)
+    expect(state.happiness).toBe(37)
     expect(state.happinessUpdatedAt).toBe(BASE_TIME + 24 * MINUTE_MS)
 
-    // A los 60 min (36 min desde el último múltiplo) pierde 3 puntos y suma +10 -> 30 (no 31)
+    // A los 60 min (36 min desde el último múltiplo) pierde 3 puntos y suma +24 -> 58 (no 59)
     const at60Min = BASE_TIME + 60 * MINUTE_MS
     state = pet(state, at60Min)
-    expect(state.happiness).toBe(30)
+    expect(state.happiness).toBe(58)
     expect(state.happinessUpdatedAt).toBe(at60Min)
   })
 
@@ -405,17 +405,28 @@ describe('pet, canPet y getPetCooldownRemainingMs', () => {
     expect(canPet(state, now)).toBe(true)
     expect(getPetCooldownRemainingMs(state, now)).toBe(0)
 
-    // En 1 h 5 min: felicidad pierde 5 puntos (60 min usados): 50 - 5 = 45 -> +10 = 55
+    // En 1 h 5 min: felicidad pierde 5 puntos (60 min usados): 50 - 5 = 45 -> +24 = 69
     const next = pet(state, now)
     expect(next).toEqual({
       satiety: 80,
       hygiene: 80,
-      happiness: 55,
+      happiness: 69,
       satietyUpdatedAt: BASE_TIME,
       hygieneUpdatedAt: BASE_TIME,
       happinessUpdatedAt: BASE_TIME + HOUR_MS,
       lastPettedAt: now,
     })
+  })
+
+  it('desde 0 hacen falta dos mimos para que la felicidad deje de estar baja', () => {
+    const firstPet = pet(makeNeedsState({ happiness: 0 }), BASE_TIME)
+    expect(firstPet.happiness).toBe(24)
+    expect(getLowNeeds(firstPet)).toContain('happiness')
+
+    // En los 30 min de espera pierde 2 puntos: 24 - 2 + 24 = 46
+    const secondPet = pet(firstPet, BASE_TIME + PET_COOLDOWN_MS)
+    expect(secondPet.happiness).toBe(46)
+    expect(getLowNeeds(secondPet)).not.toContain('happiness')
   })
 
   it('impide mimar durante los 30 minutos de enfriamiento y devuelve el estado intacto', () => {
@@ -460,7 +471,7 @@ describe('pet, canPet y getPetCooldownRemainingMs', () => {
     expect(canPet(state, readyAt)).toBe(true)
     expect(getPetCooldownRemainingMs(state, readyAt)).toBe(0)
 
-    // En 30 min: felicidad pierde 2 puntos -> 93 + 10 = 100, reinicia happinessUpdatedAt a readyAt
+    // En 30 min: felicidad pierde 2 puntos -> 93 + 24 = 100 (tope), reinicia happinessUpdatedAt a readyAt
     expect(pet(state, readyAt)).toEqual({
       satiety: 80,
       hygiene: 80,
@@ -616,24 +627,24 @@ describe('escenario combinado de cuidados y paso del tiempo', () => {
     })
     expect(calculateMood(getCurrentNeeds(state, t2))).toBe('sad')
 
-    // En t2: dos comidas y un mimo (felicidad conserva sus 6 min de resto: 504 min)
+    // En t2: dos comidas y un mimo (58 + 24 = 82, conserva sus 6 min de resto: 504 min) -> contenta
     state = feed(state, t2)
     state = feed(state, t2)
     state = pet(state, t2)
     expect(getCurrentNeeds(state, t2)).toEqual({
       satiety: 84,
       hygiene: 91,
-      happiness: 68,
+      happiness: 82,
     })
-    expect(calculateMood(getCurrentNeeds(state, t2))).toBe('normal')
+    expect(calculateMood(getCurrentNeeds(state, t2))).toBe('happy')
 
-    // 30 min después: felicidad ha perdido 3 puntos (65) y al mimar sube a 75 -> contenta
+    // 30 min después: felicidad ha perdido 3 puntos (79) y al mimar llega al tope de 100 -> sigue contenta
     const t3 = t2 + 30 * MINUTE_MS
     state = pet(state, t3)
     expect(getCurrentNeeds(state, t3)).toEqual({
       satiety: 81,
       hygiene: 89,
-      happiness: 75,
+      happiness: 100,
     })
     expect(calculateMood(getCurrentNeeds(state, t3))).toBe('happy')
     expect(calculateMood(getCurrentNeeds(state, t3), 0)).toBe('sleeping')
