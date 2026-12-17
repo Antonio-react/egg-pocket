@@ -8,11 +8,8 @@ import type {
   TimeOfDay,
 } from '../../game/types.ts'
 import { getCreatureAsset } from './assets.ts'
-import {
-  CHARMANDER_FLAME_REGION,
-  POSE_ANIMATION_CLASS,
-  getMoodLabelEs,
-} from './metadata.ts'
+import { CharmanderSprite } from './CharmanderSprite.tsx'
+import { POSE_ANIMATION_CLASS, getMoodLabelEs } from './metadata.ts'
 import { MoodAccents } from './MoodAccents.tsx'
 
 export interface CreatureProps {
@@ -63,9 +60,32 @@ function GroundShadow({
   )
 }
 
+/** Luz tenue que la llama de Charmander deja en el suelo de noche. */
+function FlameGroundLight({
+  pose,
+  animated,
+}: {
+  pose: CreaturePose
+  animated: boolean
+}) {
+  const positionClass = isCurledSleepingPose(pose)
+    ? 'top-[92%] left-[44%] h-[30%] w-[120%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.34),rgba(255,135,50,0.2)_30%,rgba(255,120,40,0.08)_60%,transparent)]'
+    : 'top-[93%] left-[80%] h-[17%] w-[84%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.24),rgba(255,135,50,0.14)_30%,rgba(255,120,40,0.055)_60%,transparent)]'
+
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="charmander-ground-light"
+      className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 ${positionClass} ${
+        animated ? 'animate-flame-light' : ''
+      }`.trim()}
+    />
+  )
+}
+
 /**
  * Muestra una criatura en estilo anime mediante sprite WebP transparente
- * con animaciones CSS adaptadas a su estado de ánimo y brillo nocturno en la llama de Charmander.
+ * con animaciones CSS adaptadas a su estado de ánimo y la llama de Charmander en movimiento.
  */
 export function Creature({
   species,
@@ -80,8 +100,7 @@ export function Creature({
   const asset = getCreatureAsset(species, stage, pose)
   const bodyAnimation = animated ? POSE_ANIMATION_CLASS[pose] : ''
   const isNight = timeOfDay === 'night'
-  const flameRegion =
-    species === 'charmander' && isNight ? CHARMANDER_FLAME_REGION[pose] : null
+  const alt = `${stageName} ${getMoodLabelEs(mood)}`
 
   return (
     <div
@@ -89,46 +108,28 @@ export function Creature({
       className={`relative inline-flex select-none items-center justify-center ${className}`.trim()}
     >
       <GroundShadow species={species} pose={pose} />
+      {species === 'charmander' && isNight && (
+        <FlameGroundLight pose={pose} animated={animated} />
+      )}
       <div className={`relative h-full w-full ${bodyAnimation}`.trim()}>
-        <img
-          src={asset}
-          alt={`${stageName} ${getMoodLabelEs(mood)}`}
-          draggable={false}
-          decoding="async"
-          className={`h-full w-full object-contain ${
-            isNight ? 'brightness-[0.82] saturate-[0.92]' : ''
-          }`.trim()}
-        />
-
-        {flameRegion !== null && (
-          <>
-            <div
-              aria-hidden="true"
-              data-testid="charmander-flame-glow"
-              className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 rounded-full mix-blend-screen blur-md ${
-                animated ? 'animate-flame-glow' : ''
-              }`.trim()}
-              style={{
-                left: `${flameRegion.cx}%`,
-                top: `${flameRegion.cy}%`,
-                width: `${flameRegion.rx * 3}%`,
-                height: `${flameRegion.ry * 2.8}%`,
-                background:
-                  'radial-gradient(circle, rgba(255, 195, 70, 0.72) 0%, rgba(255, 120, 30, 0.35) 52%, transparent 74%)',
-              }}
-            />
-            <img
-              src={asset}
-              alt=""
-              aria-hidden="true"
-              draggable={false}
-              decoding="async"
-              className="pointer-events-none absolute inset-0 h-full w-full object-contain brightness-125 saturate-125 drop-shadow-[0_0_8px_rgba(255,145,30,0.9)]"
-              style={{
-                clipPath: `ellipse(${flameRegion.rx}% ${flameRegion.ry}% at ${flameRegion.cx}% ${flameRegion.cy}%)`,
-              }}
-            />
-          </>
+        {species === 'charmander' ? (
+          <CharmanderSprite
+            src={asset}
+            alt={alt}
+            pose={pose}
+            isNight={isNight}
+            animated={animated}
+          />
+        ) : (
+          <img
+            src={asset}
+            alt={alt}
+            draggable={false}
+            decoding="async"
+            className={`h-full w-full object-contain ${
+              isNight ? 'brightness-[0.82] saturate-[0.92]' : ''
+            }`.trim()}
+          />
         )}
       </div>
       <MoodAccents species={species} mood={mood} animated={animated} />

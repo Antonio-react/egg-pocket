@@ -109,19 +109,19 @@ export function Egg({
 
   return (
     <div
-      className={`relative inline-flex h-40 w-32 select-none items-end justify-center ${className}`.trim()}
+      className={`relative inline-flex h-44 w-[134px] select-none items-end justify-center ${className}`.trim()}
     >
       {warming && (
         <>
           {/* Resplandor cálido detrás de la fogata y el huevo */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute bottom-5 left-1/2 z-0 h-20 w-28 -translate-x-1/2 rounded-full blur-md ${
+            className={`pointer-events-none absolute -bottom-10 left-1/2 z-0 h-[190px] w-[260px] -translate-x-1/2 ${
               animated ? 'animate-fire-glow' : 'opacity-80'
             }`.trim()}
             style={{
               background:
-                'radial-gradient(circle, rgba(251, 146, 60, 0.58) 0%, rgba(245, 158, 11, 0.24) 50%, transparent 74%)',
+                'radial-gradient(closest-side, rgba(251, 146, 60, 0.45), rgba(245, 158, 11, 0.18) 50%, transparent)',
             }}
           />
           {/* Llama trasera saliendo de los troncos detrás del huevo */}
@@ -132,7 +132,7 @@ export function Egg({
             data-layer="back-flame"
             draggable={false}
             decoding="async"
-            className={`pointer-events-none absolute bottom-7 left-1/2 z-10 h-[72px] w-24 -translate-x-1/2 object-contain ${
+            className={`pointer-events-none absolute bottom-[39px] left-1/2 z-10 h-24 w-[134px] -translate-x-1/2 object-contain ${
               animated ? 'animate-fire-flicker' : ''
             }`.trim()}
           />
@@ -140,7 +140,7 @@ export function Egg({
       )}
 
       {/* Huevo en la capa intermedia, más oscuro arriba y cálido abajo cuando hay fuego */}
-      <div className="relative z-20 mb-11 h-28 w-28">
+      <div className="relative z-20 mb-16 h-28 w-28">
         <img
           src={src}
           alt={statusLabel}
@@ -178,8 +178,8 @@ export function Egg({
             data-layer="front-flame"
             draggable={false}
             decoding="async"
-            className={`pointer-events-none absolute bottom-5 left-1/2 z-30 h-[54px] w-20 -translate-x-1/2 object-contain opacity-85 brightness-110 ${
-              animated ? 'animate-fire-core' : 'scale-85'
+            className={`pointer-events-none absolute bottom-7 left-1/2 z-30 h-[84px] w-[118px] -translate-x-1/2 object-contain ${
+              animated ? 'animate-fire-flicker [animation-delay:-0.4s]' : ''
             }`.trim()}
           />
           {/* Base fija de piedras y troncos delante abajo */}
@@ -188,13 +188,13 @@ export function Egg({
             alt="Fogata encendida"
             draggable={false}
             decoding="async"
-            className="pointer-events-none absolute bottom-0 left-1/2 z-40 h-24 w-28 -translate-x-1/2 object-contain"
+            className="pointer-events-none absolute bottom-0 left-1/2 z-40 size-[134px] -translate-x-1/2 object-contain"
           />
           {animated && (
             <svg
               viewBox="0 0 128 80"
               aria-hidden="true"
-              className="animate-ember-rise pointer-events-none absolute bottom-8 left-1/2 z-50 h-20 w-24 -translate-x-1/2"
+              className="animate-ember-rise pointer-events-none absolute bottom-[45px] left-1/2 z-50 h-20 w-24 -translate-x-1/2"
             >
               <circle cx="48" cy="14" r="2.2" fill="#ffd95a" />
               <circle cx="80" cy="18" r="2" fill="#ff9436" />
@@ -208,7 +208,7 @@ export function Egg({
           alt="Fogata apagada"
           draggable={false}
           decoding="async"
-          className="pointer-events-none absolute bottom-0 left-1/2 z-10 h-24 w-28 -translate-x-1/2 object-contain"
+          className="pointer-events-none absolute bottom-0 left-1/2 z-10 size-[134px] -translate-x-1/2 object-contain"
         />
       )}
     </div>

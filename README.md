@@ -15,4 +15,4 @@ Juego de mascota virtual para móvil (PWA). React + TypeScript + Tailwind + Vite
 
 ## Créditos y fuentes
 
-- **Mapa lunar:** manchas lunares simplificadas a tres tonos adaptadas del mapa de la cara visible de la Luna de la **NASA** (_Lunar Reconnaissance Orbiter / NASA Scientific Visualization Studio_).
+- **Mapa lunar:** dibujo de la luna adaptado del mapa de la cara visible de la Luna de la **NASA** (_Lunar Reconnaissance Orbiter / NASA Scientific Visualization Studio_).

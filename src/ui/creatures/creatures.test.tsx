@@ -14,6 +14,8 @@ import {
   MoodAccents,
   preloadSpeciesAssets,
 } from './index.ts'
+import { CharmanderSprite } from './CharmanderSprite.tsx'
+import { CHARMANDER_FLAME, HUNGRY_BUBBLE_POSITION } from './metadata.ts'
 
 const SPECIES: readonly SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
 const POSES: readonly CreaturePose[] = [
@@ -152,7 +154,7 @@ describe('Creature, Egg, Campfire y MoodAccents (sprites anime)', () => {
     expect(bulbaSleeping).toContain('bottom-[6%]')
   })
 
-  it('ilumina la llama de Charmander de noche y no en el resto de especies', () => {
+  it('mueve la llama de Charmander siempre y solo da luz de noche', () => {
     const charDay = renderToStaticMarkup(
       <Creature
         species="charmander"
@@ -175,81 +177,88 @@ describe('Creature, Egg, Campfire y MoodAccents (sprites anime)', () => {
       />,
     )
 
-    expect(charDay).not.toContain('charmander-flame-glow')
-    expect(charNight).toContain('charmander-flame-glow')
-    expect(charNight).toContain('clip-path:ellipse(')
-    expect(bulbaNight).not.toContain('charmander-flame-glow')
+    const charStatic = renderToStaticMarkup(
+      <Creature
+        species="charmander"
+        mood={makeMood({ base: 'happy' })}
+        timeOfDay="night"
+        animated={false}
+      />,
+    )
+
+    for (const html of [charDay, charNight]) {
+      expect(html).toContain('data-layer="tail-flame"')
+      expect(html).toContain('animate-tail-flame')
+    }
+    for (const light of ['charmander-ground-light', 'charmander-skin-light']) {
+      expect(charDay).not.toContain(light)
+      expect(charNight).toContain(light)
+      expect(bulbaNight).not.toContain(light)
+    }
+    expect(bulbaNight).not.toContain('tail-flame')
+    expect(charStatic).toContain('data-layer="tail-flame"')
+    expect(charStatic).not.toContain('animate-')
   })
 
-  it('renderiza MoodAccents con overflow-visible, gota solo si unhappy, manzana si hungry y combinaciones dormida', () => {
-    const dirtyHtml = renderToStaticMarkup(
-      <MoodAccents
-        species="bulbasaur"
-        mood={makeMood({ dirty: true })}
-        animated
-      />,
-    )
-    const hungryOnly = renderToStaticMarkup(
-      <MoodAccents
-        species="squirtle"
-        mood={makeMood({ base: 'sad', hungry: true, unhappy: false })}
-        animated
-      />,
-    )
-    const unhappyOnly = renderToStaticMarkup(
-      <MoodAccents
-        species="squirtle"
-        mood={makeMood({ base: 'sad', hungry: false, unhappy: true })}
-        animated
-      />,
-    )
-    const sleepingCombined = renderToStaticMarkup(
-      <MoodAccents
-        species="charmander"
-        mood={makeMood({
-          base: 'sad',
-          dirty: true,
-          hungry: true,
-          unhappy: true,
-          sleeping: true,
-        })}
-        animated
-      />,
-    )
-    const peekingCombined = renderToStaticMarkup(
-      <MoodAccents
-        species="bulbasaur"
-        mood={makeMood({
-          base: 'sad',
-          dirty: true,
-          hungry: true,
-          unhappy: true,
-          sleeping: true,
-          peeking: true,
-        })}
-        animated
-      />,
+  it('recorta la llama y el cuerpo con el mismo contorno en todas las poses', () => {
+    for (const pose of POSES) {
+      const outline = CHARMANDER_FLAME[pose].outline.join(', ')
+      const html = renderToStaticMarkup(
+        <CharmanderSprite
+          src="charmander.webp"
+          alt="Charmander"
+          pose={pose}
+          isNight={false}
+          animated
+        />,
+      )
+      expect(html).toContain(`clip-path:polygon(${outline})`)
+      expect(html).toContain(`0% 0%, ${outline}, `)
+    }
+  })
+
+  it('muestra la manzana si tiene hambre, también dormida, y no añade acentos por tristeza ni suciedad', () => {
+    const render = (overrides: Partial<Mood>) =>
+      renderToStaticMarkup(
+        <MoodAccents
+          species="charmander"
+          mood={makeMood(overrides)}
+          animated
+        />,
+      )
+
+    expect(render({ base: 'sad', dirty: true, unhappy: true })).toBe('')
+    expect(render({ base: 'sad', hungry: true })).toContain(
+      'data-accent="hungry"',
     )
 
-    expect(dirtyHtml).toContain('overflow-visible')
-    expect(dirtyHtml).toContain('data-accent="dirty"')
+    const sleeping = render({
+      base: 'sad',
+      dirty: true,
+      hungry: true,
+      unhappy: true,
+      sleeping: true,
+    })
+    expect(sleeping).toContain('overflow-visible')
+    expect(sleeping).toContain('translate(48 39)')
+    expect(sleeping).toContain('data-accent="sleeping"')
+    expect(sleeping).toContain('data-accent="hungry"')
 
-    expect(hungryOnly).toContain('data-accent="hungry"')
-    expect(hungryOnly).not.toContain('data-accent="unhappy"')
+    const peeking = render({
+      base: 'sad',
+      hungry: true,
+      sleeping: true,
+      peeking: true,
+    })
+    expect(peeking).not.toContain('data-accent="sleeping"')
+    expect(peeking).toContain('data-accent="hungry"')
+  })
 
-    expect(unhappyOnly).toContain('data-accent="unhappy"')
-    expect(unhappyOnly).not.toContain('data-accent="hungry"')
-
-    expect(sleepingCombined).toContain('translate(48 39)')
-    expect(sleepingCombined).toContain('data-accent="sleeping"')
-    expect(sleepingCombined).toContain('data-accent="dirty"')
-    expect(sleepingCombined).toContain('data-accent="unhappy"')
-    expect(sleepingCombined).toContain('data-accent="hungry"')
-
-    expect(peekingCombined).not.toContain('data-accent="sleeping"')
-    expect(peekingCombined).toContain('data-accent="dirty"')
-    expect(peekingCombined).toContain('data-accent="unhappy"')
-    expect(peekingCombined).toContain('data-accent="hungry"')
+  it('coloca la manzana más abajo cuando la criatura está dormida', () => {
+    for (const species of SPECIES) {
+      const { awake, curled } = HUNGRY_BUBBLE_POSITION[species]
+      expect(curled.bottom).toBeLessThan(awake.bottom)
+    }
   })
 
   it('omite animaciones cuando animated es false y anima las dos capas de llama + resplandor en Campfire', () => {

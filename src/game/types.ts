@@ -65,7 +65,7 @@ export interface Mood {
   dirty: boolean
   /** Saciedad < 25: muestra el bocadillo con manzana. */
   hungry: boolean
-  /** Felicidad < 25: muestra la gota azul. */
+  /** Felicidad < 25: se ve triste si está despierta; dormida no se nota. */
   unhappy: boolean
   /** Duerme (por ser de noche sin despertar o por energía <= 0). */
   sleeping: boolean

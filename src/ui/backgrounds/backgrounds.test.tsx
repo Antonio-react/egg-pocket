@@ -8,6 +8,7 @@ import {
   getBackgroundAsset,
   getLavaOverlayAsset,
 } from './index.ts'
+import { MOON_ASSETS, SKY_COLORS } from './assets.ts'
 
 const SPECIES: readonly SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
 
@@ -45,10 +46,12 @@ describe('Moon', () => {
       <Moon phase={getMoonPhaseById('full')} />,
     )
 
-    expect(newMoonHtml).not.toContain('#f7efc9')
-    expect(fullMoonHtml).toContain('#f7efc9')
-    expect(fullMoonHtml).toContain('#ded29e')
-    expect(fullMoonHtml).toContain('#bcae78')
+    expect(newMoonHtml).toContain(MOON_ASSETS.shadow)
+    expect(newMoonHtml).not.toContain(MOON_ASSETS.lit)
+    expect(newMoonHtml).not.toContain('data-layer="moon-halo"')
+    expect(fullMoonHtml).toContain(MOON_ASSETS.shadow)
+    expect(fullMoonHtml).toContain(MOON_ASSETS.lit)
+    expect(fullMoonHtml).toContain('data-layer="moon-halo"')
   })
 })
 
@@ -90,6 +93,42 @@ describe('HabitatBackground', () => {
     expect(charDay).not.toContain('animate-lava-glow')
     expect(charNight).toContain('charmander-lava')
     expect(charNight).toContain('animate-lava-glow')
+  })
+
+  it('refleja la luna solo en el lago de Squirtle, de noche y si no hay luna nueva', () => {
+    const render = (
+      species: SpeciesId,
+      timeOfDay: 'day' | 'night',
+      phase: 'full' | 'new',
+      animated = true,
+    ) =>
+      renderToStaticMarkup(
+        <HabitatBackground
+          species={species}
+          timeOfDay={timeOfDay}
+          moonPhase={getMoonPhaseById(phase)}
+          animated={animated}
+        />,
+      )
+
+    expect(render('squirtle', 'night', 'full')).toContain('moon-reflection')
+    expect(render('squirtle', 'night', 'full')).toContain('animate-moon-glint')
+    expect(render('squirtle', 'night', 'full', false)).not.toContain('animate-')
+    expect(render('squirtle', 'night', 'new')).not.toContain('moon-reflection')
+    expect(render('squirtle', 'day', 'full')).not.toContain('moon-reflection')
+    expect(render('bulbasaur', 'night', 'full')).not.toContain(
+      'moon-reflection',
+    )
+  })
+
+  it('prolonga el cielo en las pantallas altas en lugar de recortar el paisaje', () => {
+    for (const species of SPECIES) {
+      const html = renderToStaticMarkup(
+        <HabitatBackground species={species} timeOfDay="day" />,
+      )
+      expect(html).toContain(`background-color:${SKY_COLORS[species]}`)
+      expect(html).not.toContain('object-cover')
+    }
   })
 
   it('baja la luna cuando panelOpen está activo', () => {

@@ -6,8 +6,13 @@ import type {
   TimeOfDay,
   Timestamp,
 } from '../../game/types.ts'
-import { getBackgroundAsset, getLavaOverlayAsset } from './assets.ts'
+import {
+  SKY_COLORS,
+  getBackgroundAsset,
+  getLavaOverlayAsset,
+} from './assets.ts'
 import { Moon } from './Moon.tsx'
+import { MoonReflection } from './MoonReflection.tsx'
 
 export interface HabitatBackgroundProps {
   species: SpeciesId
@@ -58,6 +63,13 @@ const NIGHT_STARS: ReadonlyArray<{
 ]
 
 /**
+ * El paisaje ocupa todo el ancho y se apoya abajo. En una pantalla más alta que el dibujo
+ * (app instalada) no se recortan los lados: el hueco de arriba se rellena con cielo.
+ */
+const LANDSCAPE_CLASS =
+  'pointer-events-none absolute inset-x-0 bottom-0 h-auto w-full select-none'
+
+/**
  * Fondo del hábitat de cada criatura con tinte automático de día, tarde y noche,
  * capa luminosa de lava para Charmander, cielo estrellado y luna según fase real.
  */
@@ -93,14 +105,20 @@ export function HabitatBackground({
       data-time-of-day={timeOfDay}
       className={`relative overflow-hidden ${className}`.trim()}
     >
-      <img
-        src={backgroundAsset}
-        alt=""
+      <div
         aria-hidden="true"
-        draggable={false}
-        decoding="async"
-        className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom select-none ${IMAGE_FILTER_CLASS[timeOfDay]}`.trim()}
-      />
+        className={`pointer-events-none absolute inset-0 ${IMAGE_FILTER_CLASS[timeOfDay]}`.trim()}
+        style={{ backgroundColor: SKY_COLORS[species] }}
+      >
+        <img
+          src={backgroundAsset}
+          alt=""
+          aria-hidden="true"
+          draggable={false}
+          decoding="async"
+          className={LANDSCAPE_CLASS}
+        />
+      </div>
 
       {tintClass !== null && (
         <div
@@ -116,7 +134,7 @@ export function HabitatBackground({
           aria-hidden="true"
           draggable={false}
           decoding="async"
-          className={`pointer-events-none absolute inset-0 h-full w-full object-cover object-bottom select-none ${lavaClass}`}
+          className={`${LANDSCAPE_CLASS} ${lavaClass}`}
         />
       )}
 
@@ -140,6 +158,10 @@ export function HabitatBackground({
               />
             ))}
           </div>
+
+          {species === 'squirtle' && (
+            <MoonReflection phase={resolvedMoonPhase} animated={animated} />
+          )}
 
           <div
             data-testid="moon-slot"

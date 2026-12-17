@@ -1,4 +1,4 @@
-import type { CreaturePose, Mood, Stage } from '../../game/types.ts'
+import type { CreaturePose, Mood, SpeciesId, Stage } from '../../game/types.ts'
 
 export const POSE_ANIMATION_CLASS: Readonly<Record<CreaturePose, string>> = {
   happy: 'animate-creature-bounce',
@@ -38,30 +38,120 @@ export function getMoodLabelEs(mood: Mood): string {
   return POSE_LABEL_ES[mood.base]
 }
 
+interface FlameCut {
+  /** Contorno de la llama, en % del sprite. El vértice interior es la punta de la cola. */
+  readonly outline: readonly string[]
+  /** Punta de la cola: el punto fijo desde el que sube y baja la llama. */
+  readonly tip: { readonly x: number; readonly y: number }
+  /** Giro desde la vertical hacia donde apunta la llama. */
+  readonly tilt: number
+}
+
+const HAPPY_FLAME: FlameCut = {
+  outline: [
+    '72.9% 26.4%',
+    '92.7% 26.4%',
+    '92.7% 60.6%',
+    '83.6% 60.6%',
+    '82.1% 57.6%',
+    '80.8% 60.6%',
+    '72.9% 60.6%',
+  ],
+  tip: { x: 82.1, y: 57.6 },
+  tilt: 0,
+}
+const NORMAL_FLAME: FlameCut = {
+  outline: [
+    '73.9% 29.4%',
+    '91.7% 29.4%',
+    '91.7% 60.9%',
+    '83.8% 60.9%',
+    '82.4% 59.1%',
+    '81.2% 60.9%',
+    '73.9% 60.9%',
+  ],
+  tip: { x: 82.4, y: 59.1 },
+  tilt: 0,
+}
+const SAD_FLAME: FlameCut = {
+  outline: [
+    '75.6% 36.2%',
+    '90.2% 36.2%',
+    '90.2% 60.8%',
+    '83.5% 60.8%',
+    '82.3% 58.2%',
+    '81.1% 60.8%',
+    '75.6% 60.8%',
+  ],
+  tip: { x: 82.3, y: 58.2 },
+  tilt: 0,
+}
+/** Dormido, la cola está en el suelo y la llama apunta a la izquierda. */
+const CURLED_FLAME: FlameCut = {
+  outline: [
+    '32.6% 81.4%',
+    '42% 78.8%',
+    '55.2% 78.8%',
+    '55.2% 80.2%',
+    '57% 80.2%',
+    '57% 87%',
+    '52% 88.3%',
+    '57% 91.2%',
+    '57% 95.2%',
+    '32.6% 95.2%',
+  ],
+  tip: { x: 52, y: 88.3 },
+  tilt: -70,
+}
+
 /**
- * Región elíptica aproximada (en porcentajes del sprite) ocupada por la llama de la cola
- * de Charmander en cada pose, usada para aislar el brillo nocturno.
+ * Llama de la cola de Charmander en cada pose (en % del sprite): cómo se recorta, desde dónde
+ * se mueve y el centro de la luz que da de noche sobre la piel.
  */
-export const CHARMANDER_FLAME_REGION: Readonly<
+export const CHARMANDER_FLAME: Readonly<
   Record<
     CreaturePose,
-    {
-      readonly cx: number
-      readonly cy: number
-      readonly rx: number
-      readonly ry: number
-    }
+    FlameCut & { readonly light: { readonly x: number; readonly y: number } }
   >
 > = {
-  happy: { cx: 82.6, cy: 44.7, rx: 10.8, ry: 18.0 },
-  normal: { cx: 82.7, cy: 46.1, rx: 9.6, ry: 16.0 },
-  sad: { cx: 82.7, cy: 49.5, rx: 8.3, ry: 12.6 },
-  dirty: { cx: 82.7, cy: 46.2, rx: 9.6, ry: 15.9 },
-  'sad-dirty': { cx: 82.9, cy: 49.1, rx: 8.3, ry: 13.0 },
-  sleeping: { cx: 46.1, cy: 85.5, rx: 13.1, ry: 10.7 },
-  'sleeping-dirty': { cx: 43.6, cy: 85.5, rx: 15.4, ry: 10.7 },
-  peeking: { cx: 43.1, cy: 85.5, rx: 14.8, ry: 10.7 },
-  'peeking-dirty': { cx: 43.5, cy: 85.5, rx: 15.2, ry: 10.7 },
+  happy: { ...HAPPY_FLAME, light: { x: 82.6, y: 44.7 } },
+  normal: { ...NORMAL_FLAME, light: { x: 82.7, y: 46.1 } },
+  sad: { ...SAD_FLAME, light: { x: 82.7, y: 49.5 } },
+  dirty: { ...NORMAL_FLAME, light: { x: 82.7, y: 46.2 } },
+  'sad-dirty': { ...SAD_FLAME, light: { x: 82.9, y: 49.1 } },
+  sleeping: { ...CURLED_FLAME, light: { x: 46.1, y: 85.5 } },
+  'sleeping-dirty': { ...CURLED_FLAME, light: { x: 43.6, y: 85.5 } },
+  peeking: { ...CURLED_FLAME, light: { x: 43.1, y: 85.5 } },
+  'peeking-dirty': { ...CURLED_FLAME, light: { x: 43.5, y: 85.5 } },
+}
+
+interface BubbleCorner {
+  readonly right: number
+  readonly bottom: number
+}
+
+/**
+ * Dónde va la esquina inferior derecha del bocadillo de la manzana, en % del dibujo contando
+ * desde la derecha y desde abajo. Dormida, la cabeza está más baja.
+ */
+export const HUNGRY_BUBBLE_POSITION: Readonly<
+  Record<
+    SpeciesId,
+    { readonly awake: BubbleCorner; readonly curled: BubbleCorner }
+  >
+> = {
+  bulbasaur: {
+    awake: { right: 93.1, bottom: 70 },
+    curled: { right: 91.6, bottom: 65.3 },
+  },
+  charmander: {
+    awake: { right: 80.6, bottom: 82.5 },
+    curled: { right: 83, bottom: 69.2 },
+  },
+  squirtle: {
+    awake: { right: 79.1, bottom: 76.2 },
+    curled: { right: 81.4, bottom: 56 },
+  },
 }
 
 /**

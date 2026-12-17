@@ -8,3 +8,4 @@ export {
   type HabitatBackgroundProps,
 } from './HabitatBackground.tsx'
 export { Moon, type MoonProps } from './Moon.tsx'
+export { MoonReflection, type MoonReflectionProps } from './MoonReflection.tsx'
