@@ -34,6 +34,10 @@ function makeCreature(
 }
 
 describe('describeLowNeeds', () => {
+  it('devuelve un texto vacío si no hay ninguna necesidad baja', () => {
+    expect(describeLowNeeds([])).toBe('')
+  })
+
   it('describe cada necesidad por separado', () => {
     expect(describeLowNeeds(['satiety'])).toBe('tiene hambre')
     expect(describeLowNeeds(['hygiene'])).toBe('necesita un baño')

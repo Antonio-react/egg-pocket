@@ -12,6 +12,10 @@ const LOW_NEED_TEXT: Readonly<Record<keyof Needs, string>> = {
 export function describeLowNeeds(lowNeeds: (keyof Needs)[]): string {
   const texts = lowNeeds.map((need) => LOW_NEED_TEXT[need])
 
+  if (texts.length === 0) {
+    return ''
+  }
+
   if (texts.length === 1) {
     return texts[0]
   }
