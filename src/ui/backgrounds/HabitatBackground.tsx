@@ -19,7 +19,6 @@ export interface HabitatBackgroundProps {
   timeOfDay: TimeOfDay
   moonPhase?: MoonPhase
   now?: Timestamp
-  panelOpen?: boolean
   animated?: boolean
   className?: string
   children?: ReactNode
@@ -78,7 +77,6 @@ export function HabitatBackground({
   timeOfDay,
   moonPhase,
   now,
-  panelOpen = false,
   animated = true,
   className = '',
   children,
@@ -165,10 +163,7 @@ export function HabitatBackground({
 
           <div
             data-testid="moon-slot"
-            data-lowered={panelOpen ? 'true' : 'false'}
-            className={`pointer-events-none absolute right-[8%] transition-moon-position ${
-              panelOpen ? 'top-[30%]' : 'top-[8%]'
-            }`}
+            className="pointer-events-none absolute top-[8%] right-[8%]"
           >
             <Moon phase={resolvedMoonPhase} className="h-12 w-12" />
           </div>

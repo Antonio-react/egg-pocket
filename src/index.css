@@ -395,10 +395,6 @@
   transform-origin: center;
 }
 
-.transition-moon-position {
-  transition: top 0.35s ease-out;
-}
-
 .transition-need-bar {
   transition: width 0.5s steps(10);
 }
@@ -425,7 +421,6 @@
   .animate-flame-light,
   .animate-tail-flame,
   .animate-moon-glint,
-  .transition-moon-position,
   .transition-need-bar {
     animation: none !important;
     transition: none !important;

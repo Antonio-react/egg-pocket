@@ -204,6 +204,21 @@ describe('StatusPanel', () => {
     expect(expanded).toContain('Felicidad')
     expect(expanded).toContain('points="7,0 14,8 0,8"')
   })
+
+  it('pasa cada barra a su propia línea cuando el panel es estrecho', () => {
+    const expanded = renderToStaticMarkup(
+      <StatusPanel
+        name="Squirtle"
+        level={5}
+        needs={{ satiety: 15, hygiene: 45, happiness: 85 }}
+        open
+      />,
+    )
+
+    expect(expanded).toContain('@container')
+    expect(expanded).toContain('@max-[280px]:basis-full')
+    expect(expanded).toContain('@max-[280px]:order-last')
+  })
 })
 
 describe('DialogueBox', () => {
@@ -259,7 +274,7 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(enabled).not.toContain('disabled=""')
 
     expect(disabled).toContain('disabled=""')
-    expect(disabled).toContain('border-[#23263b]')
+    expect(disabled).toContain('border-[#66666d]')
     expect(disabled).toContain('bg-[#cfcabb]')
     expect(disabled).toContain('text-[#5a5b66]')
 

@@ -1,3 +1,6 @@
+/** Fondo carbón de todas las pantallas, detrás de los cuadros y botones. */
+export const SCREEN_BACKGROUND_CLASS = 'bg-[#2b2b2e]'
+
 /**
  * Alto reservado para la parte de abajo cuando Oak solo habla: un cuadro de 3
  * líneas (4 en pantallas estrechas) y «Toca para seguir». Si la frase es más

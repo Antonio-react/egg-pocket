@@ -321,17 +321,17 @@ export function Gallery() {
           ))}
         </div>
 
-        <div className="overflow-hidden rounded-2xl border-2 border-[#23263b] bg-[#31344f]">
+        {/* De borde a borde, como en el juego: así el panel se ve con el ancho real del móvil */}
+        <div className="-mx-4 overflow-hidden bg-[#2b2b2e]">
           <HabitatBackground
             species={bgSpecies}
             timeOfDay={bgTimeOfDay}
             moonPhase={getMoonPhaseById(bgMoonId)}
-            panelOpen={bgPanelOpen}
             animated={animated}
             className="h-[460px] w-full"
           >
             <div className="flex h-full flex-col justify-between p-3">
-              <div className="max-w-[78%]">
+              <div>
                 <StatusPanel
                   name={getSpecies(bgSpecies).name}
                   level={1}
@@ -635,7 +635,7 @@ export function Gallery() {
           </button>
         </div>
 
-        <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#23263b] bg-[#31344f] p-3">
+        <div className="flex flex-col gap-3 rounded-2xl border-2 border-[#23263b] bg-[#2b2b2e] p-3">
           <StatusPanel
             name="Charmander"
             level={1}

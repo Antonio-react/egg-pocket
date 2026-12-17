@@ -50,15 +50,15 @@ export const NEED_BAR_FILL_CLASS: Readonly<Record<NeedStatus, string>> = {
 
 /** Marco retro compartido (borde de 4 px, esquinas de 6 px y marco interior beige). */
 export const RETRO_FRAME_CLASS =
-  'rounded-[6px] border-4 border-[#23263b] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_0_0_3px_#fbf7e9,inset_0_0_0_6px_#d9d2ba]'
+  'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_0_0_3px_#fbf7e9,inset_0_0_0_6px_#d9d2ba]'
 
 /** Estilos de botón retro habilitado con franja beige inferior tipo tecla. */
 export const RETRO_BUTTON_ENABLED_CLASS =
-  'rounded-[6px] border-4 border-[#23263b] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_-5px_0_0_#d9d2ba] hover:bg-[#f6f1df] active:shadow-[inset_0_5px_0_0_#d9d2ba] cursor-pointer'
+  'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_-5px_0_0_#d9d2ba] hover:bg-[#f6f1df] active:shadow-[inset_0_5px_0_0_#d9d2ba] cursor-pointer'
 
 /** Estilos de botón retro deshabilitado (enfriamiento, al máximo o bloqueado). */
 export const RETRO_BUTTON_DISABLED_CLASS =
-  'rounded-[6px] border-4 border-[#23263b] bg-[#cfcabb] text-[#5a5b66] shadow-none cursor-not-allowed'
+  'rounded-[6px] border-4 border-[#66666d] bg-[#cfcabb] text-[#5a5b66] shadow-none cursor-not-allowed'
 
 /** Acota el valor de una necesidad como entero entre 0 y 100. */
 export function clampNeedValue(value: number): number {
