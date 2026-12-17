@@ -1,4 +1,13 @@
-import type { CareAction, Mood, Needs, NeedsState, Timestamp } from './types.ts'
+import type {
+  CalculateMoodOptions,
+  CareAction,
+  CreaturePose,
+  Mood,
+  MoodBase,
+  Needs,
+  NeedsState,
+  Timestamp,
+} from './types.ts'
 
 /** Valor mínimo posible de cada necesidad. */
 export const MIN_NEED = 0
@@ -253,34 +262,59 @@ export function applyCareAction(
 }
 
 /**
- * Calcula el estado de ánimo derivado a partir de las necesidades y, opcionalmente,
- * de la energía actual (prioridad: `sleeping` > `dirty` > `sad` > `happy` > `normal`).
+ * Calcula el estado de ánimo compuesto a partir de las necesidades y las opciones de sueño.
+ * Combina bienestar base (`happy` | `normal` | `sad`) con los indicadores simultáneos de
+ * suciedad, hambre, infelicidad, sueño y ojo entreabierto.
  */
-export function calculateMood(needs: Needs, energy?: number): Mood {
-  if (energy !== undefined && energy <= 0) {
-    return 'sleeping'
-  }
+export function calculateMood(
+  needs: Needs,
+  options: CalculateMoodOptions = {},
+): Mood {
+  const dirty = needs.hygiene < LOW_NEED_THRESHOLD
+  const hungry = needs.satiety < LOW_NEED_THRESHOLD
+  const unhappy = needs.happiness < LOW_NEED_THRESHOLD
 
-  if (needs.hygiene < LOW_NEED_THRESHOLD) {
-    return 'dirty'
-  }
-
-  if (
-    needs.satiety < LOW_NEED_THRESHOLD ||
-    needs.happiness < LOW_NEED_THRESHOLD
-  ) {
-    return 'sad'
-  }
-
-  if (
+  let base: MoodBase = 'normal'
+  if (hungry || unhappy) {
+    base = 'sad'
+  } else if (
+    !dirty &&
     needs.satiety > HIGH_NEED_THRESHOLD &&
     needs.hygiene > HIGH_NEED_THRESHOLD &&
     needs.happiness > HIGH_NEED_THRESHOLD
   ) {
-    return 'happy'
+    base = 'happy'
   }
 
-  return 'normal'
+  const exhausted = options.energy !== undefined && options.energy <= 0
+  const sleeping =
+    exhausted || (Boolean(options.isNight) && !options.awakeAtNight)
+  const peeking = sleeping && Boolean(options.peeking)
+
+  return {
+    base,
+    dirty,
+    hungry,
+    unhappy,
+    sleeping,
+    peeking,
+  }
+}
+
+/** Traduce un ánimo compuesto a una de las 9 poses visuales disponibles de la criatura. */
+export function getCreaturePose(mood: Mood): CreaturePose {
+  if (mood.sleeping) {
+    if (mood.peeking) {
+      return mood.dirty ? 'peeking-dirty' : 'peeking'
+    }
+    return mood.dirty ? 'sleeping-dirty' : 'sleeping'
+  }
+
+  if (mood.dirty) {
+    return mood.base === 'sad' ? 'sad-dirty' : 'dirty'
+  }
+
+  return mood.base
 }
 
 /** Devuelve las necesidades que están bajas, en orden: saciedad, higiene y felicidad. */
