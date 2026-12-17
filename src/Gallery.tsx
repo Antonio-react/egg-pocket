@@ -1,10 +1,11 @@
 /**
- * Galería PROVISIONAL para revisar los componentes de las tareas 1.6 (#11) y 1.7 (#12)
+ * Galería PROVISIONAL para revisar los componentes de las tareas 1.6 (#11), 1.7 (#12) y #65
  * en la URL de previsualización. Se abre con `/?galeria`, aparte del juego.
  */
 import { useEffect, useState } from 'react'
-import { SPECIES_LIST } from './game/data/species.ts'
+import { SPECIES_LIST, getSpecies } from './game/data/species.ts'
 import { WARM_COOLDOWN_MS } from './game/egg.ts'
+import { MOON_PHASES, getMoonPhaseById } from './game/moon.ts'
 import {
   applyCareAction,
   calculateMood,
@@ -13,7 +14,16 @@ import {
   getPetCooldownRemainingMs,
   PET_COOLDOWN_MS,
 } from './game/needs.ts'
-import type { CareAction, Mood, Needs, NeedsState } from './game/types.ts'
+import type {
+  CareAction,
+  MoonPhaseId,
+  Mood,
+  Needs,
+  NeedsState,
+  SpeciesId,
+  TimeOfDay,
+} from './game/types.ts'
+import { HabitatBackground, Moon } from './ui/backgrounds/index.ts'
 import {
   ActionButton,
   CareActionBar,
@@ -27,12 +37,139 @@ import {
   preloadSpeciesAssets,
 } from './ui/creatures/index.ts'
 
-const MOOD_OPTIONS: ReadonlyArray<{ id: Mood; label: string }> = [
-  { id: 'happy', label: 'Contenta' },
-  { id: 'normal', label: 'Normal' },
-  { id: 'sad', label: 'Triste' },
-  { id: 'dirty', label: 'Sucia' },
-  { id: 'sleeping', label: 'Dormida' },
+interface MoodPreset {
+  readonly id: string
+  readonly label: string
+  readonly mood: Mood
+}
+
+const MOOD_PRESETS: ReadonlyArray<MoodPreset> = [
+  {
+    id: 'happy',
+    label: 'Contenta',
+    mood: {
+      base: 'happy',
+      dirty: false,
+      hungry: false,
+      unhappy: false,
+      sleeping: false,
+      peeking: false,
+    },
+  },
+  {
+    id: 'normal',
+    label: 'Normal',
+    mood: {
+      base: 'normal',
+      dirty: false,
+      hungry: false,
+      unhappy: false,
+      sleeping: false,
+      peeking: false,
+    },
+  },
+  {
+    id: 'sad',
+    label: 'Triste',
+    mood: {
+      base: 'sad',
+      dirty: false,
+      hungry: false,
+      unhappy: true,
+      sleeping: false,
+      peeking: false,
+    },
+  },
+  {
+    id: 'hungry',
+    label: 'Hambre',
+    mood: {
+      base: 'sad',
+      dirty: false,
+      hungry: true,
+      unhappy: false,
+      sleeping: false,
+      peeking: false,
+    },
+  },
+  {
+    id: 'dirty',
+    label: 'Sucia',
+    mood: {
+      base: 'normal',
+      dirty: true,
+      hungry: false,
+      unhappy: false,
+      sleeping: false,
+      peeking: false,
+    },
+  },
+  {
+    id: 'sad-dirty',
+    label: 'Triste y sucia',
+    mood: {
+      base: 'sad',
+      dirty: true,
+      hungry: true,
+      unhappy: true,
+      sleeping: false,
+      peeking: false,
+    },
+  },
+  {
+    id: 'sleeping',
+    label: 'Dormida',
+    mood: {
+      base: 'normal',
+      dirty: false,
+      hungry: false,
+      unhappy: false,
+      sleeping: true,
+      peeking: false,
+    },
+  },
+  {
+    id: 'sleeping-dirty',
+    label: 'Dormida y sucia',
+    mood: {
+      base: 'sad',
+      dirty: true,
+      hungry: true,
+      unhappy: false,
+      sleeping: true,
+      peeking: false,
+    },
+  },
+  {
+    id: 'peeking',
+    label: 'Un ojo abierto',
+    mood: {
+      base: 'normal',
+      dirty: false,
+      hungry: false,
+      unhappy: false,
+      sleeping: true,
+      peeking: true,
+    },
+  },
+  {
+    id: 'peeking-dirty',
+    label: 'Ojo y sucia',
+    mood: {
+      base: 'normal',
+      dirty: true,
+      hungry: false,
+      unhappy: false,
+      sleeping: true,
+      peeking: true,
+    },
+  },
+]
+
+const TIME_OPTIONS: ReadonlyArray<{ id: TimeOfDay; label: string }> = [
+  { id: 'day', label: 'Día' },
+  { id: 'afternoon', label: 'Tarde' },
+  { id: 'night', label: 'Noche' },
 ]
 
 const CARE_DIALOGUES: Readonly<Record<CareAction, string>> = {
@@ -58,7 +195,13 @@ function createPresetNeeds(values: Needs, now: number): NeedsState {
 }
 
 export function Gallery() {
-  const [selectedMood, setSelectedMood] = useState<Mood>('normal')
+  const [bgSpecies, setBgSpecies] = useState<SpeciesId>('charmander')
+  const [bgTimeOfDay, setBgTimeOfDay] = useState<TimeOfDay>('night')
+  const [bgMoonId, setBgMoonId] = useState<MoonPhaseId>('waxing-gibbous')
+  const [bgPanelOpen, setBgPanelOpen] = useState(false)
+
+  const [selectedPresetId, setSelectedPresetId] = useState<string>('happy')
+  const [creatureNightPreview, setCreatureNightPreview] = useState(false)
   const [warming, setWarming] = useState(true)
   const [readyToHatch, setReadyToHatch] = useState(false)
   const [animated, setAnimated] = useState(true)
@@ -74,6 +217,10 @@ export function Gallery() {
   const [dialogue, setDialogue] = useState(
     '¡Buenas noches! ¿Qué quieres hacer con Charmander?',
   )
+
+  const selectedMood =
+    MOOD_PRESETS.find((preset) => preset.id === selectedPresetId)?.mood ??
+    MOOD_PRESETS[0].mood
 
   const currentNeeds = getCurrentNeeds(needsState, demoNow)
   const previewMood = calculateMood(currentNeeds)
@@ -116,18 +263,318 @@ export function Gallery() {
             EggPocket
           </h1>
           <p className="text-xs text-slate-600">
-            Galería provisional · Fase 1 (componentes y sprites)
+            Galería provisional · Fase 1 (fondos, luna, sprites y componentes)
           </p>
         </div>
 
         <button
           type="button"
           onClick={() => setAnimated((current) => !current)}
-          className="min-h-11 min-w-11 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs active:scale-95"
+          className="min-h-11 shrink-0 whitespace-nowrap rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 shadow-xs active:scale-95"
         >
           {animated ? 'Animación: Sí' : 'Animación: No'}
         </button>
       </header>
+
+      <section
+        aria-labelledby="habitats-heading"
+        className="flex flex-col gap-3"
+      >
+        <h2
+          id="habitats-heading"
+          className="text-sm font-semibold text-slate-800"
+        >
+          Paisajes día, tarde y noche + luna (#65)
+        </h2>
+
+        <div className="grid grid-cols-3 gap-2">
+          {SPECIES_LIST.map((species) => (
+            <button
+              key={species.id}
+              type="button"
+              onClick={() => setBgSpecies(species.id)}
+              className={`min-h-11 rounded-xl px-2 py-2 text-xs font-semibold transition ${
+                bgSpecies === species.id
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'border border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              {species.name}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {TIME_OPTIONS.map((option) => (
+            <button
+              key={option.id}
+              type="button"
+              onClick={() => setBgTimeOfDay(option.id)}
+              className={`min-h-11 rounded-xl px-2 py-2 text-xs font-semibold transition ${
+                bgTimeOfDay === option.id
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'border border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border-2 border-[#23263b] bg-[#31344f]">
+          <HabitatBackground
+            species={bgSpecies}
+            timeOfDay={bgTimeOfDay}
+            moonPhase={getMoonPhaseById(bgMoonId)}
+            panelOpen={bgPanelOpen}
+            animated={animated}
+            className="h-[460px] w-full"
+          >
+            <div className="flex h-full flex-col justify-between p-3">
+              <div className="max-w-[78%]">
+                <StatusPanel
+                  name={getSpecies(bgSpecies).name}
+                  level={1}
+                  needs={currentNeeds}
+                  open={bgPanelOpen}
+                  onToggle={setBgPanelOpen}
+                  animated={animated}
+                />
+              </div>
+
+              <div className="flex justify-center pb-[10%]">
+                <Creature
+                  species={bgSpecies}
+                  stage={1}
+                  mood={selectedMood}
+                  timeOfDay={bgTimeOfDay}
+                  animated={animated}
+                  className="h-36 w-36"
+                />
+              </div>
+            </div>
+          </HabitatBackground>
+        </div>
+
+        <div className="flex flex-col gap-2 rounded-2xl border border-slate-200 bg-[#1a2146] p-3 text-white">
+          <span className="text-xs font-semibold text-slate-200">
+            Fases de la luna (pulsa una para probarla en el cielo nocturno)
+          </span>
+          <div className="grid grid-cols-4 gap-2">
+            {MOON_PHASES.map((meta) => {
+              const phase = getMoonPhaseById(meta.id)
+              const active = bgMoonId === meta.id
+              return (
+                <button
+                  key={meta.id}
+                  type="button"
+                  onClick={() => setBgMoonId(meta.id)}
+                  className={`flex min-h-11 flex-col items-center justify-center gap-1 rounded-xl p-1.5 text-center transition ${
+                    active
+                      ? 'bg-white/15 ring-1 ring-amber-200'
+                      : 'hover:bg-white/5'
+                  }`}
+                >
+                  <Moon phase={phase} className="h-9 w-9" />
+                  <span className="text-[10px] leading-tight text-slate-200">
+                    {meta.label}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section aria-labelledby="eggs-heading" className="flex flex-col gap-3">
+        <div className="flex items-center justify-between gap-2">
+          <h2
+            id="eggs-heading"
+            className="text-sm font-semibold text-slate-800"
+          >
+            Huevo de noche y fogata por capas
+          </h2>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => setWarming((current) => !current)}
+              className={`min-h-11 rounded-xl px-3 py-2 text-xs font-semibold ${
+                warming
+                  ? 'bg-amber-500 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              {warming ? 'Fogata encendida' : 'Fogata apagada'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setReadyToHatch((current) => !current)}
+              className={`min-h-11 rounded-xl px-3 py-2 text-xs font-semibold ${
+                readyToHatch
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              {readyToHatch ? 'Listo' : 'Incubando'}
+            </button>
+          </div>
+        </div>
+
+        <div className="overflow-hidden rounded-2xl border-2 border-[#23263b]">
+          <HabitatBackground
+            species={bgSpecies}
+            timeOfDay="night"
+            moonPhase={getMoonPhaseById(bgMoonId)}
+            animated={animated}
+            className="h-72 w-full"
+          >
+            <div className="flex h-full items-end justify-center pb-[10%]">
+              <Egg
+                species={bgSpecies}
+                warming={warming}
+                readyToHatch={readyToHatch}
+                animated={animated}
+                showCampfire
+              />
+            </div>
+          </HabitatBackground>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {SPECIES_LIST.map((species) => (
+            <article
+              key={species.id}
+              className="flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-900/95 p-2 text-white shadow-xs"
+            >
+              <Egg
+                species={species.id}
+                warming={warming}
+                readyToHatch={readyToHatch}
+                animated={animated}
+                showCampfire
+              />
+              <span className="mt-1 text-xs font-semibold">{species.name}</span>
+            </article>
+          ))}
+        </div>
+
+        <div className="flex items-center justify-around rounded-2xl border border-slate-200 bg-slate-900/95 p-3 text-xs text-slate-200">
+          <div className="flex flex-col items-center gap-1">
+            <Campfire lit={false} animated={animated} className="h-20 w-24" />
+            <span>Apagada</span>
+          </div>
+          <div className="flex flex-col items-center gap-1">
+            <Campfire lit animated={animated} className="h-20 w-24" />
+            <span>Encendida</span>
+          </div>
+        </div>
+      </section>
+
+      <section
+        aria-labelledby="creatures-heading"
+        className="flex flex-col gap-3"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <h2
+            id="creatures-heading"
+            className="text-sm font-semibold text-slate-800"
+          >
+            Criaturas y estados combinados (9 poses × 3)
+          </h2>
+          <button
+            type="button"
+            onClick={() => setCreatureNightPreview((current) => !current)}
+            className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold ${
+              creatureNightPreview
+                ? 'bg-indigo-600 text-white'
+                : 'border border-slate-200 bg-white text-slate-700'
+            }`}
+          >
+            {creatureNightPreview ? 'Luz: Noche' : 'Luz: Día'}
+          </button>
+        </div>
+
+        <div
+          role="group"
+          aria-label="Seleccionar estado de ánimo"
+          className="grid grid-cols-2 gap-2 sm:grid-cols-3"
+        >
+          {MOOD_PRESETS.map((preset) => {
+            const active = selectedPresetId === preset.id
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                onClick={() => setSelectedPresetId(preset.id)}
+                className={`min-h-11 rounded-xl px-2 py-2 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-emerald-600 text-white shadow-xs'
+                    : 'border border-slate-200 bg-white text-slate-700'
+                }`}
+              >
+                {preset.label}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          {SPECIES_LIST.map((species) => (
+            <article
+              key={species.id}
+              className={`flex flex-col items-center rounded-2xl border px-2 pt-5 pb-2 shadow-xs ${
+                creatureNightPreview
+                  ? 'border-indigo-900 bg-[#141a3a] text-white'
+                  : 'border-slate-200 bg-white text-slate-800'
+              }`}
+            >
+              <Creature
+                species={species.id}
+                stage={1}
+                mood={selectedMood}
+                timeOfDay={creatureNightPreview ? 'night' : 'day'}
+                animated={animated}
+                className="h-28 w-28"
+              />
+              <span className="mt-1 text-xs font-semibold">{species.name}</span>
+            </article>
+          ))}
+        </div>
+
+        <details className="rounded-2xl border border-slate-200 bg-white p-3">
+          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-slate-700">
+            Ver todos los estados combinados (3 × 10)
+          </summary>
+          <div className="mt-3 flex flex-col gap-3">
+            {SPECIES_LIST.map((species) => (
+              <div key={species.id} className="flex flex-col gap-1">
+                <span className="text-xs font-semibold text-slate-700">
+                  {species.name}
+                </span>
+                <div className="grid grid-cols-5 gap-1">
+                  {MOOD_PRESETS.map((preset) => (
+                    <div
+                      key={preset.id}
+                      className="flex flex-col items-center rounded-lg bg-slate-50 px-1 pt-3 pb-1 text-center"
+                    >
+                      <Creature
+                        species={species.id}
+                        stage={1}
+                        mood={preset.mood}
+                        animated={animated}
+                        className="h-14 w-14"
+                      />
+                      <span className="text-[9px] leading-tight text-slate-500">
+                        {preset.label}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </details>
+      </section>
 
       <section
         aria-labelledby="components-heading"
@@ -203,6 +650,7 @@ export function Gallery() {
               species="charmander"
               stage={1}
               mood={previewMood}
+              timeOfDay="night"
               animated={animated}
               className="h-32 w-32"
             />
@@ -285,160 +733,6 @@ export function Gallery() {
               />
               <ActionButton label="Toca un huevo" disabled />
             </div>
-          </div>
-        </div>
-      </section>
-
-      <section
-        aria-labelledby="creatures-heading"
-        className="flex flex-col gap-3"
-      >
-        <h2
-          id="creatures-heading"
-          className="text-sm font-semibold text-slate-800"
-        >
-          Criaturas bebé por ánimo
-        </h2>
-
-        <div
-          role="group"
-          aria-label="Seleccionar estado de ánimo"
-          className="grid grid-cols-3 gap-2 sm:grid-cols-5"
-        >
-          {MOOD_OPTIONS.map((option) => {
-            const active = selectedMood === option.id
-            return (
-              <button
-                key={option.id}
-                type="button"
-                onClick={() => setSelectedMood(option.id)}
-                className={`min-h-11 rounded-xl px-2 py-2 text-xs font-semibold transition ${
-                  active
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'border border-slate-200 bg-white text-slate-700'
-                }`}
-              >
-                {option.label}
-              </button>
-            )
-          })}
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          {SPECIES_LIST.map((species) => (
-            <article
-              key={species.id}
-              className="flex flex-col items-center rounded-2xl border border-slate-200 bg-white px-2 pt-4 pb-2 shadow-xs"
-            >
-              <Creature
-                species={species.id}
-                stage={1}
-                mood={selectedMood}
-                animated={animated}
-                className="h-28 w-28"
-              />
-              <span className="mt-1 text-xs font-semibold text-slate-800">
-                {species.name}
-              </span>
-            </article>
-          ))}
-        </div>
-
-        <details className="rounded-2xl border border-slate-200 bg-white p-3">
-          <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-slate-700">
-            Ver los 15 estados completos (3 × 5)
-          </summary>
-          <div className="mt-3 flex flex-col gap-3">
-            {SPECIES_LIST.map((species) => (
-              <div key={species.id} className="flex flex-col gap-1">
-                <span className="text-xs font-semibold text-slate-700">
-                  {species.name}
-                </span>
-                <div className="grid grid-cols-5 gap-1">
-                  {MOOD_OPTIONS.map((option) => (
-                    <div
-                      key={option.id}
-                      className="flex flex-col items-center rounded-lg bg-slate-50 px-1 pt-2.5 pb-1"
-                    >
-                      <Creature
-                        species={species.id}
-                        stage={1}
-                        mood={option.id}
-                        animated={animated}
-                        className="h-14 w-14"
-                      />
-                      <span className="text-[10px] text-slate-500">
-                        {option.label}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        </details>
-      </section>
-
-      <section aria-labelledby="eggs-heading" className="flex flex-col gap-3">
-        <div className="flex items-center justify-between gap-2">
-          <h2
-            id="eggs-heading"
-            className="text-sm font-semibold text-slate-800"
-          >
-            Huevos y fogata
-          </h2>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setWarming((current) => !current)}
-              className={`min-h-11 rounded-xl px-3 py-2 text-xs font-semibold ${
-                warming
-                  ? 'bg-amber-500 text-white'
-                  : 'border border-slate-200 bg-white text-slate-700'
-              }`}
-            >
-              {warming ? 'Fogata encendida' : 'Fogata apagada'}
-            </button>
-            <button
-              type="button"
-              onClick={() => setReadyToHatch((current) => !current)}
-              className={`min-h-11 rounded-xl px-3 py-2 text-xs font-semibold ${
-                readyToHatch
-                  ? 'bg-emerald-600 text-white'
-                  : 'border border-slate-200 bg-white text-slate-700'
-              }`}
-            >
-              {readyToHatch ? 'Listo' : 'Incubando'}
-            </button>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2">
-          {SPECIES_LIST.map((species) => (
-            <article
-              key={species.id}
-              className="flex flex-col items-center rounded-2xl border border-slate-200 bg-slate-900/95 p-2 text-white shadow-xs"
-            >
-              <Egg
-                species={species.id}
-                warming={warming}
-                readyToHatch={readyToHatch}
-                animated={animated}
-                showCampfire
-              />
-              <span className="mt-1 text-xs font-semibold">{species.name}</span>
-            </article>
-          ))}
-        </div>
-
-        <div className="flex items-center justify-around rounded-2xl border border-slate-200 bg-slate-900/95 p-3 text-xs text-slate-200">
-          <div className="flex flex-col items-center gap-1">
-            <Campfire lit={false} animated={animated} className="h-20 w-24" />
-            <span>Apagada</span>
-          </div>
-          <div className="flex flex-col items-center gap-1">
-            <Campfire lit animated={animated} className="h-20 w-24" />
-            <span>Encendida</span>
           </div>
         </div>
       </section>

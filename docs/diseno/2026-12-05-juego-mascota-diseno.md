@@ -94,7 +94,7 @@ Nombres definitivos mientras solo juguemos los dos.
 - Cuando pasan exactamente 10 minutos, ya se puede volver a usar.
 - Un huevo que ya ha eclosionado no se puede calentar.
 - **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y un texto lo explica ("El fuego todavía está caliente. Espera a que se apague para encenderlo"). Una vez eclosionado el huevo, el botón desaparece.
-- **Diseño y fogata:** cada especie tiene un huevo distinto en estilo anime (`bulbasaur`, `charmander`, `squirtle`). Debajo del huevo aparece la fogata con el fuego encendido durante los 10 minutos de espera y apagada cuando ya se puede dar calor.
+- **Diseño y fogata:** cada especie tiene un huevo distinto en estilo anime (`bulbasaur`, `charmander`, `squirtle`). La escena del huevo transcurre **siempre de noche** sobre el paisaje de su especie para que luzca la fogata. Debajo del huevo aparece la fogata con el fuego encendido durante los 10 minutos de espera y apagada cuando ya se puede dar calor. Al dar calor, la llama nace de los troncos con una capa por detrás del huevo y otra por delante lamiendo su base; la fogata es más ancha que el huevo, que flota encima; el huevo se ve más apagado por arriba y más claro y cálido por abajo donde le da la luz del fuego.
 - Nada malo le pasa al huevo si no se le hace caso.
 
 ### 5.3 Necesidades (tiempo real)
@@ -123,27 +123,44 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
 
 **Si se descuida (opción B elegida):** nunca muere. Por debajo de 25 en alguna necesidad se pone triste o sucia (cambia su expresión) y **no gana experiencia**.
 
-**Umbrales visuales de higiene [Propuesta]:** son dos umbrales distintos y separados del cálculo de `Mood` (que mantiene 5 ánimos para la tarea 1.6):
+**Umbrales visuales de higiene [Propuesta]:** son dos umbrales distintos y separados del cálculo del ánimo:
 
-- `hygiene < 50`: aviso visual suave de suciedad en la interfaz (no cambia el `Mood` a `dirty`).
-- `hygiene < 25`: aviso visual más intenso en la interfaz, cambio de `Mood` a `dirty` y multiplicador `×0` de experiencia.
+- `hygiene < 50`: aviso visual suave de suciedad en la interfaz (barra e indicador en el panel).
+- `hygiene < 25`: aviso visual intenso, la criatura se ve sucia (se combina con otros estados) y multiplicador `×0` de experiencia.
 
-**Cálculo y prioridad del ánimo [Propuesta]:** el ánimo se deriva al leer según este orden de prioridad:
+**Ánimo compuesto y estados que se juntan:** `calculateMood(needs, options)` devuelve un estado compuesto que permite distinguir al instante qué necesita la criatura aunque coincidan varias carencias o esté dormida:
 
-| Prioridad | Ánimo      | Condición                                                         |
-| --------- | ---------- | ----------------------------------------------------------------- |
-| 1         | `sleeping` | Sin energía (`energy <= 0`)                                       |
-| 2         | `dirty`    | `hygiene < 25`                                                    |
-| 3         | `sad`      | `satiety < 25` o `happiness < 25`                                 |
-| 4         | `happy`    | Todas las necesidades `> 70` (alineado con el multiplicador ×1,5) |
-| 5         | `normal`   | Resto de casos (todas en `25–100` y alguna `<= 70`)               |
+- **Despierta**
+
+| Qué le pasa                                      | Qué se ve (pose) | Acentos                                |
+| ------------------------------------------------ | ---------------- | -------------------------------------- |
+| Las tres barras por encima de 70                 | Contenta         | Destellos de alegría                   |
+| Nada por debajo de 25                            | Normal           | —                                      |
+| Saciedad o felicidad por debajo de 25            | Triste           | Bocadillo con manzana si saciedad < 25 |
+| Solo higiene por debajo de 25                    | Sucia            | —                                      |
+| Higiene < 25 y también saciedad o felicidad < 25 | Triste y sucia   | Bocadillo con manzana si saciedad < 25 |
+
+> Contenta y sucia no puede ocurrir porque contenta exige tener las tres barras por encima de 70.
+
+- **Dormida** (para que ningún descuido pase desapercibido de noche ni sin energía)
+
+| Qué le pasa                    | Qué se ve (pose)                            | Acentos                                                      |
+| ------------------------------ | ------------------------------------------- | ------------------------------------------------------------ |
+| Limpia                         | Dormida                                     | «zzz»                                                        |
+| Sucia                          | Dormida y sucia                             | «zzz»                                                        |
+| Hambrienta (saciedad < 25)     | El dibujo de dormida que toque              | «zzz» + bocadillo con manzana                                |
+| Se la toca (Fase 2, tarea 2.1) | Dormida con un ojo abierto (limpia o sucia) | Sin «zzz»; conserva la suciedad y la manzana si corresponden |
+
+> La tristeza y la suciedad no llevan acento porque ya se ven en el dibujo (llora o tiene manchas). Dormida no se ve triste: solo sucia o con hambre.
+
+Cada bebé cuenta así con **9 dibujos** por especie (`happy`, `normal`, `sad`, `dirty`, `sad-dirty`, `sleeping`, `sleeping-dirty`, `peeking` y `peeking-dirty`).
 
 ### 5.4 Energía y descanso
 
 - Máximo **5 puntos de energía** [Propuesta].
 - Cada minijuego o combate iniciado **gasta 1**.
 - Se recupera **1 punto cada 3 horas** [Propuesta]: de 0 a 5 en 15 horas.
-- **Sin energía**, la criatura está cansada y descansa (estado visual de dormir).
+- **Sin energía**, la criatura está cansada y duerme aunque sea de día (estado visual de dormir). Dormir no gasta energía: conserva la que tenga y sigue recuperando al mismo ritmo.
 - Usa la **misma técnica que las necesidades**: valor + `energyUpdatedAt`. No depende de la medianoche ni de la zona horaria.
 - En los combates asíncronos **solo gasta energía quien ataca**. Que te reten no te cuesta nada.
 
@@ -260,15 +277,42 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
 - **Un toque completa la frase** y el siguiente pasa a la próxima. En las pantallas de Oak vale tocar en cualquier sitio.
 - Con `prefers-reduced-motion`, la frase sale entera.
 
+### 5.14 Fondos, ciclo día/tarde/noche, luna y dormir
+
+- **Paisajes por especie:** cada criatura tiene un único dibujo vertical de día en WebP (`src/assets/backgrounds/`), con el suelo a la misma altura, el centro despejado y solo cielo en la parte superior para el panel de estado y la luna. Es puramente decorativo: no modifica las necesidades ni se guarda en la partida.
+- **Pantallas altas (app instalada):** el paisaje ocupa todo el ancho y se apoya abajo. El hueco que queda arriba se rellena con el color del cielo de cada dibujo, en lugar de ampliar la imagen y recortar los lados.
+  - **Bulbasaur:** campo con árboles y flores.
+  - **Charmander:** volcán de rocas moradas con la lava en una imagen transparente aparte (`charmander-lava.webp`) para que siga brillando de noche. La llama de su cola sube y baja siempre, desde la punta de la cola, y de noche da una luz tenue en el suelo y en la piel que tiene cerca. Las «zzz» de Charmander dormido se mantienen encima del volcán.
+  - **Squirtle:** lago con montañas detrás y hierba en la orilla.
+- **Tarde y noche por CSS:** se generan tiñendo el fondo diurno con filtros y degradados CSS, añadiendo estrellas discretas y la luna de noche.
+- **Horarios aproximados para España:**
+
+| Época                                                  | Día          | Tarde         | Noche        |
+| ------------------------------------------------------ | ------------ | ------------- | ------------ |
+| Invierno (noviembre a febrero)                         | 8:00 a 16:59 | 17:00 a 18:59 | 19:00 a 7:59 |
+| Primavera y otoño (marzo, abril, septiembre y octubre) | 8:00 a 18:59 | 19:00 a 20:59 | 21:00 a 7:59 |
+| Verano (mayo a agosto)                                 | 7:00 a 19:59 | 20:00 a 21:59 | 22:00 a 6:59 |
+
+- **Luna:** situada arriba a la derecha, algo separada de la esquina; baja suavemente cuando se abre el panel de necesidades para que no la tape. Sigue la fase real calculada a partir de la fecha (ciclo sinódico de ~29,53 días, sin conexión y coherente entre jugadores). El dibujo procede del mapa de la cara visible de la Luna de la NASA (Lunar Reconnaissance Orbiter / NASA Scientific Visualization Studio), citado en el proyecto.
+- **Reflejo en el lago:** de noche, la luna se refleja en el agua del paisaje de Squirtle, justo debajo de ella y con un brillo suave en movimiento. Brilla más cuanto más iluminada está y no aparece con luna nueva.
+- **Dormir y despertar (interacción completa en Fase 2, tras la tarea 2.1):** la criatura duerme cuando es de noche o cuando se queda sin energía (`<= 0`). Al tocarla dormida:
+  - **Si le queda energía (`> 0`):** abre un ojo (`peeking`), te ve y se despierta; ya puede jugar. Despertarla **no modifica ninguna barra** (evita subir felicidad tocándola sin parar). Si pasan **5 minutos** sin tocar nada de noche `[Propuesta]`, vuelve a dormirse.
+  - **Si no le queda energía (`<= 0`):** abre un ojo (`peeking`), te saluda y se vuelve a dormir.
+
 ## 6. Arquitectura
 
 ### 6.1 Estructura de carpetas [Propuesta]
 
 ```
 src/
+  assets/
+    backgrounds/ ← paisajes diurnos y capa de lava en WebP
+    creatures/   ← sprites de criaturas, huevos y fogata en WebP
   game/          ← TypeScript puro: SIN React, SIN navegador, SIN Supabase
     data/        ← especies, movimientos, evoluciones (datos fijos)
-    needs.ts     ← necesidades y su desgaste
+    needs.ts     ← necesidades, desgaste y ánimo compuesto
+    timeOfDay.ts ← día, tarde y noche según época y hora local
+    moon.ts      ← fase real de la luna (~29,53 días)
     energy.ts
     xp.ts        ← experiencia, niveles, multiplicador
     battle/      ← motor de combate
@@ -278,6 +322,7 @@ src/
     localRepository.ts     ← implementación con localStorage (Fases 1–3)
     supabaseRepository.ts  ← implementación con Supabase (Fase 4)
   ui/
+    backgrounds/ ← HabitatBackground y Moon
     creatures/   ← componentes de las criaturas (dibujos en WebP)
     screens/     ← elegir inicial, huevo, casa, minijuegos, combate
     components/
@@ -297,17 +342,19 @@ Las especies, los movimientos y las evoluciones van en `src/game/data/`:
 - se versionan con Git;
 - no gastan consultas.
 
-### 6.3 Criaturas, huevos y fogata (sprites estilo anime)
+### 6.3 Criaturas, huevos, fogata y fondos (sprites estilo anime)
 
 Cada criatura es un componente de React que muestra su sprite WebP con fondo transparente (estilo anime fiel a los diseños originales, en `src/assets/creatures/`):
 
 ```tsx
-<Creature species="bulbasaur" stage={1} mood="sad" />
+<HabitatBackground species="charmander" timeOfDay="night" now={now}>
+  <Creature species="charmander" stage={1} mood={mood} timeOfDay="night" />
+</HabitatBackground>
 <Egg species="charmander" warming showCampfire />
 <Campfire lit />
 ```
 
-Cada ánimo (contenta, normal, triste, sucia o dormida) cuenta con su propio sprite con expresión y pose acorde, precargado por especie, más pequeños acentos animados y movimiento por CSS. Los huevos tienen un diseño propio por especie sobre una fogata encendida o apagada. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
+Cada bebé cuenta con **9 sprites** según su pose (`happy`, `normal`, `sad`, `dirty`, `sad-dirty`, `sleeping`, `sleeping-dirty`, `peeking`, `peeking-dirty`), precargados por especie, más acentos superpuestos combinables (destellos, «zzz» y bocadillo con manzana), llama de la cola de Charmander animada y movimiento por CSS. Los huevos tienen un diseño propio por especie sobre una fogata encendida por capas o apagada. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
 
 ### 6.4 Guardado
 

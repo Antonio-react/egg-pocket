@@ -10,11 +10,80 @@ export type SpeciesId = 'bulbasaur' | 'charmander' | 'squirtle'
 /** Fase evolutiva de la criatura: 1 (bebé), 2 (juvenil), 3 (adulta). */
 export type Stage = 1 | 2 | 3
 
+/** Momento del día para el paisaje de la criatura y el ciclo de sueño nocturno. */
+export type TimeOfDay = 'day' | 'afternoon' | 'night'
+
+/** Identificadores de las 8 fases discretas de la luna. */
+export type MoonPhaseId =
+  | 'new'
+  | 'waxing-crescent'
+  | 'first-quarter'
+  | 'waxing-gibbous'
+  | 'full'
+  | 'waning-gibbous'
+  | 'last-quarter'
+  | 'waning-crescent'
+
+/** Fase lunar calculada a partir de una fecha concreta. */
+export interface MoonPhase {
+  id: MoonPhaseId
+  /** Nombre visible en español (p. ej. «Cuarto creciente»). */
+  label: string
+  /** Índice discreto de la fase (0 = nueva … 4 = llena … 7 = menguante). */
+  phaseIndex: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7
+  /** Ángulo entero del ciclo lunar en grados (0–359): 0 = nueva, 180 = llena. */
+  phaseDeg: number
+  /** Porcentaje entero iluminado (0–100). */
+  illuminationPercent: number
+  /** `true` mientras crece (lado derecho iluminado en el hemisferio norte); `false` al menguar. */
+  waxing: boolean
+}
+
+/** Pose visual (dibujo WebP) de la criatura según su estado combinado. */
+export type CreaturePose =
+  | 'happy'
+  | 'normal'
+  | 'sad'
+  | 'dirty'
+  | 'sad-dirty'
+  | 'sleeping'
+  | 'sleeping-dirty'
+  | 'peeking'
+  | 'peeking-dirty'
+
+/** Estado base de bienestar de la criatura. */
+export type MoodBase = 'happy' | 'normal' | 'sad'
+
 /**
- * Estado de ánimo calculado de la criatura (no se guarda en base de datos):
- * contenta, normal, triste, sucia o dormida.
+ * Estado de ánimo compuesto calculado de la criatura (no se guarda en base de datos):
+ * combina bienestar base, suciedad, hambre, tristeza y sueño.
  */
-export type Mood = 'happy' | 'normal' | 'sad' | 'dirty' | 'sleeping'
+export interface Mood {
+  /** Estado base de bienestar: feliz (>70 todas), normal, o triste (saciedad o felicidad <25). */
+  base: MoodBase
+  /** Higiene < 25: se ve sucia (combinable con triste y/o dormida). */
+  dirty: boolean
+  /** Saciedad < 25: muestra el bocadillo con manzana. */
+  hungry: boolean
+  /** Felicidad < 25: se ve triste si está despierta; dormida no se nota. */
+  unhappy: boolean
+  /** Duerme (por ser de noche sin despertar o por energía <= 0). */
+  sleeping: boolean
+  /** Está dormida abriendo un ojo al tocarla. */
+  peeking: boolean
+}
+
+/** Opciones adicionales al calcular el estado de ánimo de la criatura. */
+export interface CalculateMoodOptions {
+  /** Energía actual (si <= 0, duerme incluso de día y no puede quedarse despierta). */
+  energy?: number
+  /** `true` si es de noche según el horario del juego. */
+  isNight?: boolean
+  /** `true` si el jugador la ha despertado de noche (solo aplica si energy > 0 o no se indica). */
+  awakeAtNight?: boolean
+  /** `true` mientras abre un ojo al tocarla dormida (solo aplica si `sleeping` es `true`). */
+  peeking?: boolean
+}
 
 /** Claves de las cuatro estadísticas: PS, Ataque, Defensa y Velocidad. */
 export type StatKey = 'hp' | 'attack' | 'defense' | 'speed'

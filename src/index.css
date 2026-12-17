@@ -118,24 +118,10 @@
 @keyframes anime-float {
   0%,
   100% {
-    opacity: 0.6;
     transform: translateY(0);
   }
   50% {
-    opacity: 0.95;
-    transform: translateY(-4px);
-  }
-}
-
-@keyframes anime-drip {
-  0%,
-  100% {
-    opacity: 0.45;
-    transform: translateY(0);
-  }
-  50% {
-    opacity: 1;
-    transform: translateY(4px);
+    transform: translateY(-3px);
   }
 }
 
@@ -246,6 +232,59 @@
   }
 }
 
+@keyframes lava-glow {
+  0%,
+  100% {
+    opacity: 0.88;
+    filter: brightness(1.08) drop-shadow(0 0 8px rgba(255, 125, 30, 0.65));
+  }
+  50% {
+    opacity: 1;
+    filter: brightness(1.24) drop-shadow(0 0 14px rgba(255, 155, 45, 0.9));
+  }
+}
+
+@keyframes star-twinkle {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(0.85);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+}
+
+/* Luz de la llama de Charmander en el suelo y en la piel: un parpadeo leve. */
+@keyframes flame-light {
+  0%,
+  100% {
+    opacity: 0.86;
+  }
+  35% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 0.9;
+  }
+  80% {
+    opacity: 0.97;
+  }
+}
+
+/* La llama de la cola solo se estira y se encoge en la dirección a la que apunta. */
+@keyframes tail-flame {
+  from {
+    transform: rotate(var(--flame-tilt)) scaleY(0.965)
+      rotate(calc(-1 * var(--flame-tilt)));
+  }
+  to {
+    transform: rotate(var(--flame-tilt)) scaleY(1.085)
+      rotate(calc(-1 * var(--flame-tilt)));
+  }
+}
+
 .animate-creature-breathe {
   animation: creature-breathe 2.6s ease-in-out infinite;
   transform-origin: bottom center;
@@ -285,10 +324,6 @@
   animation: anime-float 2s ease-in-out infinite;
 }
 
-.animate-anime-drip {
-  animation: anime-drip 1.8s ease-in-out infinite;
-}
-
 .animate-egg-idle {
   animation: egg-idle 3.6s ease-in-out infinite;
   transform-origin: bottom center;
@@ -326,6 +361,44 @@
   animation: ui-cursor-blink 1.1s steps(2, start) infinite;
 }
 
+.animate-lava-glow {
+  animation: lava-glow 2.8s ease-in-out infinite;
+}
+
+.animate-star-twinkle {
+  animation: star-twinkle 3.2s ease-in-out infinite;
+}
+
+.animate-flame-light {
+  animation: flame-light 1.43s ease-in-out infinite;
+}
+
+.animate-tail-flame {
+  animation: tail-flame 0.63s ease-in-out infinite alternate;
+}
+
+@keyframes moon-glint {
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scaleX(0.72);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleX(1);
+  }
+}
+
+.animate-moon-glint {
+  animation: moon-glint 3.2s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.transition-moon-position {
+  transition: top 0.35s ease-out;
+}
+
 .transition-need-bar {
   transition: width 0.5s steps(10);
 }
@@ -339,7 +412,6 @@
   .animate-anime-zzz,
   .animate-anime-twinkle,
   .animate-anime-float,
-  .animate-anime-drip,
   .animate-egg-idle,
   .animate-egg-warm,
   .animate-egg-hatch,
@@ -348,6 +420,12 @@
   .animate-fire-glow,
   .animate-ember-rise,
   .animate-ui-cursor-blink,
+  .animate-lava-glow,
+  .animate-star-twinkle,
+  .animate-flame-light,
+  .animate-tail-flame,
+  .animate-moon-glint,
+  .transition-moon-position,
   .transition-need-bar {
     animation: none !important;
     transition: none !important;

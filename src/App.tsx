@@ -35,7 +35,7 @@ export function App({ repository }: AppProps) {
     <ScreenFrame>
       <OakFlow save={save} now={openedAt} onSave={updateSave}>
         {save.creature !== null && (
-          <EggWaitScreen species={save.creature.speciesId} />
+          <EggWaitScreen species={save.creature.speciesId} now={openedAt} />
         )}
       </OakFlow>
     </ScreenFrame>

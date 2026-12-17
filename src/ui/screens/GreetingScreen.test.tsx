@@ -63,6 +63,9 @@ describe('GreetingScreen', () => {
     expect(renderGreeting(makeCreature({ hygiene: 10 }))).toContain(
       'charmander-dirty',
     )
+    const combined = renderGreeting(makeCreature({ satiety: 10, hygiene: 10 }))
+    expect(combined).toContain('charmander-sad-dirty')
+    expect(combined).toContain('data-accent="hungry"')
   })
 
   it('calcula el ánimo en el instante `now`, no cuando se guardó', () => {
