@@ -131,22 +131,13 @@ describe('HabitatBackground', () => {
     }
   })
 
-  it('baja la luna cuando panelOpen está activo', () => {
-    const closedHtml = renderToStaticMarkup(
-      <HabitatBackground
-        species="squirtle"
-        timeOfDay="night"
-        panelOpen={false}
-      />,
-    )
-    const openHtml = renderToStaticMarkup(
-      <HabitatBackground species="squirtle" timeOfDay="night" panelOpen />,
+  it('deja la luna siempre fija arriba a la derecha', () => {
+    const html = renderToStaticMarkup(
+      <HabitatBackground species="squirtle" timeOfDay="night" />,
     )
 
-    expect(closedHtml).toContain('data-lowered="false"')
-    expect(closedHtml).toContain('top-[8%]')
-    expect(openHtml).toContain('data-lowered="true"')
-    expect(openHtml).toContain('top-[30%]')
+    expect(html).toContain('top-[8%] right-[8%]')
+    expect(html).not.toContain('transition-moon-position')
   })
 
   it('omite las clases de animación cuando animated es false', () => {

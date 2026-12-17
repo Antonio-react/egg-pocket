@@ -97,7 +97,7 @@ export function StatusPanel({
       </span>
 
       {isOpen && (
-        <span className="mt-2.5 flex flex-col gap-2 border-t-2 border-[#d9d2ba] pt-2">
+        <span className="@container mt-2.5 flex flex-col gap-2 border-t-2 border-[#d9d2ba] pt-2">
           {NEED_ORDER.map((need) => (
             <NeedBar key={need} need={need} value={needs[need]} />
           ))}

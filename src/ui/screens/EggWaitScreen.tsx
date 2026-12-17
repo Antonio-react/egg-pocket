@@ -2,6 +2,7 @@ import type { SpeciesId, Timestamp } from '../../game/types.ts'
 import { HabitatBackground } from '../backgrounds/index.ts'
 import { DialogueBox } from '../components/index.ts'
 import { Egg } from '../creatures/index.ts'
+import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
 export interface EggWaitScreenProps {
   species: SpeciesId
@@ -14,7 +15,9 @@ export interface EggWaitScreenProps {
  */
 export function EggWaitScreen({ species, now }: EggWaitScreenProps) {
   return (
-    <main className="mx-auto flex h-full w-full max-w-md flex-col bg-[#31344f]">
+    <main
+      className={`mx-auto flex h-full w-full max-w-md flex-col ${SCREEN_BACKGROUND_CLASS}`}
+    >
       <HabitatBackground
         species={species}
         timeOfDay="night"

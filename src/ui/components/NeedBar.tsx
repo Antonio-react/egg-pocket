@@ -51,10 +51,12 @@ export function NeedBar({
 
   return (
     <span
-      className={`font-pixel-body flex items-center gap-2 text-[24px] leading-none text-[#23263b] ${className}`.trim()}
+      className={`font-pixel-body flex flex-wrap items-center gap-x-2 gap-y-1.5 text-[24px] leading-none text-[#23263b] ${className}`.trim()}
     >
       <PixelIcon name={meta.icon} className="h-4 w-4 shrink-0" />
-      <span className="w-[5.5rem] shrink-0 text-[#23263b]">{displayLabel}</span>
+      <span className="w-[5.5rem] shrink-0 text-[#23263b] @max-[280px]:w-auto @max-[280px]:flex-1">
+        {displayLabel}
+      </span>
       <span
         role="progressbar"
         aria-label={displayLabel}
@@ -62,7 +64,7 @@ export function NeedBar({
         aria-valuemax={MAX_NEED}
         aria-valuenow={clamped}
         aria-valuetext={valueText}
-        className="relative block h-[14px] flex-1 overflow-hidden rounded-none border-[3px] border-[#23263b] bg-[#4b4e61]"
+        className="relative block h-[14px] flex-1 overflow-hidden @max-[280px]:order-last @max-[280px]:basis-full rounded-none border-[3px] border-[#23263b] bg-[#4b4e61]"
       >
         <span
           className={`transition-need-bar block h-full shadow-[inset_0_3px_0_0_rgba(255,255,255,0.4)] ${NEED_BAR_FILL_CLASS[status]}`}

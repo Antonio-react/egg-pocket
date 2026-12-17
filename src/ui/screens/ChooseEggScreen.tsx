@@ -3,7 +3,7 @@ import { getEggChoiceMessage } from '../../game/eggChoice.ts'
 import type { SpeciesId } from '../../game/types.ts'
 import { ActionButton, DialogueBox } from '../components/index.ts'
 import { EggPicker } from './EggPicker.tsx'
-import { OAK_DIALOGUE_CLASS } from './metadata.ts'
+import { OAK_DIALOGUE_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 import { OakScene } from './OakScene.tsx'
 
 export interface ChooseEggScreenProps {
@@ -25,7 +25,9 @@ export function ChooseEggScreen({
   }
 
   return (
-    <main className="mx-auto flex h-full w-full max-w-md flex-col bg-[#31344f]">
+    <main
+      className={`mx-auto flex h-full w-full max-w-md flex-col ${SCREEN_BACKGROUND_CLASS}`}
+    >
       <div className="relative flex min-h-0 flex-1 flex-col @container-size">
         <OakScene oakPosition="back" />
         <div className="pointer-events-none absolute inset-x-2 bottom-[4%] z-10">

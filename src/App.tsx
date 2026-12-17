@@ -2,6 +2,7 @@ import { useSave } from './hooks/useSave.ts'
 import { UnsupportedVersionError } from './storage/SaveRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
 import { EggWaitScreen } from './ui/screens/EggWaitScreen.tsx'
+import { SCREEN_BACKGROUND_CLASS } from './ui/screens/metadata.ts'
 import { OakFlow } from './ui/screens/OakFlow.tsx'
 import { ScreenFrame } from './ui/screens/ScreenFrame.tsx'
 
@@ -15,7 +16,9 @@ export function App({ repository }: AppProps) {
 
   if (error !== null) {
     return (
-      <main className="font-pixel-body grid min-h-dvh place-items-center bg-[#31344f] p-6 text-center text-[24px] text-[#fcf8e8]">
+      <main
+        className={`font-pixel-body grid min-h-dvh place-items-center p-6 text-center text-[24px] text-[#fcf8e8] ${SCREEN_BACKGROUND_CLASS}`}
+      >
         <p role="alert">
           {error instanceof UnsupportedVersionError
             ? 'Hay una versión nueva del juego. Recarga la página para seguir por donde ibas.'
@@ -26,7 +29,12 @@ export function App({ repository }: AppProps) {
   }
 
   if (opened === null) {
-    return <main className="min-h-dvh bg-[#31344f]" aria-busy="true" />
+    return (
+      <main
+        className={`min-h-dvh ${SCREEN_BACKGROUND_CLASS}`}
+        aria-busy="true"
+      />
+    )
   }
 
   const { save, openedAt } = opened

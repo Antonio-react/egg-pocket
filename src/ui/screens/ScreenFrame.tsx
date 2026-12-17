@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useVisibleArea } from '../../hooks/useVisibleArea.ts'
+import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
 export interface ScreenFrameProps {
   children: ReactNode
@@ -13,7 +14,7 @@ export function ScreenFrame({ children }: ScreenFrameProps) {
   const area = useVisibleArea()
 
   return (
-    <div className="mx-auto h-dvh w-full max-w-md bg-[#31344f]">
+    <div className={`mx-auto h-dvh w-full max-w-md ${SCREEN_BACKGROUND_CLASS}`}>
       <div
         className="fixed inset-x-0 top-0 mx-auto h-dvh w-full max-w-md"
         style={area ?? undefined}

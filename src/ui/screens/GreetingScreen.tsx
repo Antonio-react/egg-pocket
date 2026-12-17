@@ -3,7 +3,7 @@ import { calculateMood, getCurrentNeeds } from '../../game/needs.ts'
 import type { Creature as CreatureData, Timestamp } from '../../game/types.ts'
 import { DialogueBox } from '../components/index.ts'
 import { Creature, Egg } from '../creatures/index.ts'
-import { OAK_PANEL_CLASS } from './metadata.ts'
+import { OAK_PANEL_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 import { OakScene } from './OakScene.tsx'
 
 export interface GreetingScreenProps {
@@ -22,7 +22,9 @@ export function GreetingScreen({
   const mood = calculateMood(getCurrentNeeds(creature.needs, now))
 
   return (
-    <main className="mx-auto flex h-full w-full max-w-md flex-col bg-[#31344f]">
+    <main
+      className={`mx-auto flex h-full w-full max-w-md flex-col ${SCREEN_BACKGROUND_CLASS}`}
+    >
       <OakScene oakPosition="right">
         <div className="absolute bottom-[6%] left-[27%] flex aspect-square h-[36%] -translate-x-1/2 items-end justify-center">
           {creature.egg !== null ? (
