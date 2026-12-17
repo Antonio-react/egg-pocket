@@ -105,7 +105,7 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 | --------- | ------------------------- | -------------------------------------------------------------------------- |
 | Saciedad  | 6                         | **Comer:** +30                                                             |
 | Higiene   | 4                         | **Limpiar:** vuelve a 100                                                  |
-| Felicidad | 5                         | **Mimar:** +10, gratis, una vez cada 30 min · **Minijuegos:** +15 cada uno |
+| Felicidad | 5                         | **Mimar:** +24, gratis, una vez cada 30 min · **Minijuegos:** +15 cada uno |
 
 > **Por qué existe "Mimar":** si la felicidad solo subiera con minijuegos (que gastan energía), con unos 8 puntos de energía al día no se compensaría lo que baja (120 al día). La criatura acabaría triste aunque se la cuidara bien.
 

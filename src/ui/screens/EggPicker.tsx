@@ -15,6 +15,7 @@ export function EggPicker({ selected, onSelect }: EggPickerProps) {
         const isSelected = species.id === selected
         const isDimmed = selected !== null && !isSelected
 
+        // El huevo elegido no recibe toques: así, tocarlo completa la frase de Oak.
         return (
           <button
             key={species.id}

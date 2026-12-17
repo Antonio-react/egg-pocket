@@ -52,7 +52,7 @@ export const NEED_DECAY_INTERVAL_MS: Readonly<Needs> = {
 export const FEED_SATIETY_GAIN = 30
 
 /** Puntos de felicidad que recupera la acción «Mimar». */
-export const PET_HAPPINESS_GAIN = 10
+export const PET_HAPPINESS_GAIN = 24
 
 /** Tiempo de espera obligatorio entre mimos (30 minutos en milisegundos). */
 export const PET_COOLDOWN_MS = 30 * MINUTE_MS
@@ -217,7 +217,7 @@ export function clean(state: NeedsState, now: Timestamp): NeedsState {
 }
 
 /**
- * Mima a la criatura (+10 de felicidad, máximo 100), sin tocar las otras necesidades.
+ * Mima a la criatura (+24 de felicidad, máximo 100), sin tocar las otras necesidades.
  * Si está en enfriamiento (30 minutos) o la felicidad actual ya está en 100, devuelve el estado sin cambios.
  */
 export function pet(state: NeedsState, now: Timestamp): NeedsState {

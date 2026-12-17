@@ -17,7 +17,10 @@ export function PlayerNameForm({
     <form
       onSubmit={(event) => {
         event.preventDefault()
-        onSubmit()
+        // Por si algún teclado del móvil envía el formulario con el botón desactivado.
+        if (isValidPlayerName(value)) {
+          onSubmit()
+        }
       }}
       className="relative z-10 flex flex-col gap-2"
     >
