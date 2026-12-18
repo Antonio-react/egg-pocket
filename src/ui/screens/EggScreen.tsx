@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import {
-  canWarm,
   getTimeUntilHatchMs,
   getWarmCooldownRemainingMs,
   isHatched,
@@ -9,13 +8,16 @@ import {
   EGG_COLD_MESSAGE,
   EGG_HATCHING_ACTION,
   EGG_HATCHING_NOTICE,
+  EGG_HATCHING_PROGRESS_MESSAGE,
   EGG_WARM_MESSAGE,
+  getBornMessage,
 } from '../../game/eggMessage.ts'
+import { getSpecies } from '../../game/data/species.ts'
 import type { EggState, SpeciesId, Timestamp } from '../../game/types.ts'
 import { HabitatBackground } from '../backgrounds/index.ts'
 import { ActionButton, DialogueBox } from '../components/index.ts'
 import { formatCooldown } from '../components/metadata.ts'
-import { Egg } from '../creatures/index.ts'
+import { Egg, HatchAnimation, type HatchStage } from '../creatures/index.ts'
 import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
 export interface EggScreenProps {
@@ -46,6 +48,10 @@ export function EggScreen({
   // Con el fuego encendido no hay texto, salvo un momento al tocar el botón desactivado.
   // Cada toque cambia el número, así que vuelve a salir y la cuenta empieza de cero.
   const [warmHintTap, setWarmHintTap] = useState(0)
+  // Tras tocar el huevo listo: la animación ocupa su sitio y, al terminar, nace.
+  const [hatching, setHatching] = useState(false)
+  // Momento de la eclosión, para cambiar el texto: «¡Está naciendo!» y «¡Ha nacido…!».
+  const [hatchStage, setHatchStage] = useState<HatchStage | null>(null)
   const warmHintShown = warmHintTap > 0
 
   useEffect(() => {
@@ -55,7 +61,8 @@ export function EggScreen({
   }, [warmHintTap])
 
   const hatched = isHatched(egg, now)
-  const fireLit = !hatched && !canWarm(egg, now)
+  // Al llegar la hora el fuego se apaga, aunque le quedaran minutos, para que no se queme al nacer.
+  const fireLit = !hatched && getWarmCooldownRemainingMs(egg, now) > 0
 
   function handleWarm() {
     setWarmHintTap(0)
@@ -63,16 +70,21 @@ export function EggScreen({
   }
 
   // El aviso a la izquierda y «Tócalo.» centrado en el hueco que queda a su derecha.
-  const message = hatched ? (
-    <span className="flex flex-wrap gap-x-4">
-      <span>{EGG_HATCHING_NOTICE}</span>
-      <span className="flex-1 text-center">{EGG_HATCHING_ACTION}</span>
-    </span>
-  ) : !fireLit ? (
-    EGG_COLD_MESSAGE
-  ) : warmHintShown ? (
-    EGG_WARM_MESSAGE
-  ) : null
+  const message =
+    hatchStage === 'born' ? (
+      getBornMessage(getSpecies(species).name)
+    ) : hatchStage === 'hatching' ? (
+      EGG_HATCHING_PROGRESS_MESSAGE
+    ) : hatched ? (
+      <span className="flex flex-wrap gap-x-4">
+        <span>{EGG_HATCHING_NOTICE}</span>
+        <span className="flex-1 text-center">{EGG_HATCHING_ACTION}</span>
+      </span>
+    ) : !fireLit ? (
+      EGG_COLD_MESSAGE
+    ) : warmHintShown ? (
+      EGG_WARM_MESSAGE
+    ) : null
 
   const eggImage = (
     <Egg species={species} warming={fireLit} readyToHatch={hatched} />
@@ -89,10 +101,16 @@ export function EggScreen({
         className="min-h-0 flex-1"
       >
         <div className="flex h-full items-end justify-center pb-[12%]">
-          {hatched ? (
+          {hatching ? (
+            <HatchAnimation
+              species={species}
+              onStageChange={setHatchStage}
+              onComplete={onHatch}
+            />
+          ) : hatched ? (
             <button
               type="button"
-              onClick={onHatch}
+              onClick={() => setHatching(true)}
               aria-label="Abrir el huevo"
               className="cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
             >

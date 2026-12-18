@@ -81,6 +81,16 @@ describe('EggScreen', () => {
     expect(markup).not.toContain('Nacerá en')
   })
 
+  it('al llegar la hora el fuego se apaga, aunque le quedaran minutos, para que no se queme al nacer', () => {
+    const original = createEgg(NOW)
+    const egg = warmEgg(original, original.hatchAt - 8 * 60_000)
+    const markup = renderEgg(egg, original.hatchAt)
+
+    expect(markup).toContain('aria-label="Abrir el huevo"')
+    expect(markup).toContain('alt="Fogata apagada"')
+    expect(markup).not.toContain('Dar calor')
+  })
+
   it('el huevo no se puede tocar antes de la hora', () => {
     expect(renderEgg(createEgg(NOW))).not.toContain('Abrir el huevo')
   })

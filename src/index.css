@@ -399,6 +399,373 @@
   transition: width 0.5s steps(10);
 }
 
+/*
+ * Eclosión (6,3 s). Todas las piezas duran lo mismo y cada una entra en su
+ * momento, en porcentaje de la duración: 2,8 s = 44,4 %, 4 s = 63,5 %...
+ */
+@keyframes hatch-egg {
+  0% {
+    transform: none;
+    opacity: 1;
+  }
+  5% {
+    transform: rotate(-1deg);
+  }
+  8% {
+    transform: rotate(1deg);
+  }
+  12% {
+    transform: translateX(-0.5px) rotate(-1.5deg);
+  }
+  16% {
+    transform: translateX(0.5px) rotate(1.5deg);
+  }
+  19% {
+    transform: rotate(-2deg) scale(1.01);
+  }
+  22% {
+    transform: rotate(2.2deg) scale(1.02);
+  }
+  25% {
+    transform: translateX(-1px) rotate(-2.6deg) scale(1.02);
+  }
+  27.5% {
+    transform: translateX(1px) rotate(3deg) scale(1.03);
+  }
+  30% {
+    transform: translateX(-1px) rotate(-3.2deg) scale(1.03);
+  }
+  32% {
+    transform: translateX(1px) rotate(3.4deg) scale(1.04);
+  }
+  34% {
+    transform: translateX(-1.5px) rotate(-3.6deg) scale(1.04);
+  }
+  36% {
+    transform: translateX(1.5px) rotate(3.8deg) scale(1.05);
+  }
+  38% {
+    transform: translateX(-1.5px) rotate(-4deg) scale(1.05);
+  }
+  40% {
+    transform: translateX(1.5px) rotate(4deg) scale(1.05);
+  }
+  42% {
+    transform: rotate(-2deg) scale(1.05);
+  }
+  44.4%,
+  50.8% {
+    transform: scale(1.05);
+  }
+  55.6% {
+    opacity: 1;
+  }
+  59.5% {
+    transform: scale(1.22, 1.3);
+  }
+  62.7%,
+  100% {
+    transform: scale(1.22, 1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-egg-light {
+  0% {
+    filter: brightness(1) saturate(1) drop-shadow(0 0 0 #ffc64d);
+  }
+  34.9% {
+    filter: brightness(1.7) saturate(1) drop-shadow(0 0 20px #ffc64d);
+  }
+  43.7% {
+    filter: brightness(6) saturate(0.4) drop-shadow(0 0 22px #ffc64d);
+  }
+  44.4%,
+  100% {
+    filter: brightness(0) invert(1) drop-shadow(0 0 12px #bfe9ff)
+      drop-shadow(0 0 24px #7fd0ff);
+  }
+}
+
+@keyframes hatch-cracks {
+  0%,
+  44% {
+    opacity: 1;
+  }
+  44.4%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-crack-line {
+  from {
+    stroke-dashoffset: 1;
+    visibility: visible;
+  }
+  to {
+    stroke-dashoffset: 0;
+    visibility: visible;
+  }
+}
+
+@keyframes hatch-halo {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  36.5% {
+    opacity: 0.9;
+    transform: scale(1.05);
+  }
+  45.2% {
+    opacity: 0.9;
+  }
+  52.4%,
+  100% {
+    opacity: 0;
+    transform: scale(1.05);
+  }
+}
+
+@keyframes hatch-flash {
+  0%,
+  39.7% {
+    opacity: 0;
+  }
+  44.4%,
+  45.2% {
+    opacity: 1;
+  }
+  52.4%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/*
+ * La fogata se desvanece poco a poco mientras crece la luz del huevo (1,5 s) y
+ * termina de irse con el destello (2,8 s), para que no se note.
+ */
+@keyframes hatch-campfire-out {
+  0%,
+  23.8% {
+    opacity: 1;
+  }
+  44.4%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/*
+ * La criatura toma forma a la altura del huevo (64 px sobre el suelo), cae
+ * acelerando hasta el suelo (3,95–4,3 s), se aplasta un poco al aterrizar y,
+ * más tarde, sonríe y da el saltito.
+ */
+@keyframes hatch-creature {
+  0%,
+  53.9% {
+    visibility: hidden;
+    opacity: 0;
+    transform: translateY(-64px) scale(0.86);
+  }
+  54% {
+    visibility: visible;
+    opacity: 0;
+    transform: translateY(-64px) scale(0.86);
+  }
+  59.5% {
+    opacity: 1;
+  }
+  62.7% {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(-64px);
+    animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45);
+  }
+  68.3% {
+    transform: none;
+    animation-timing-function: ease-out;
+  }
+  70.5% {
+    transform: scale(1.06, 0.94);
+  }
+  73%,
+  85.7% {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+  90% {
+    transform: translateY(-30px);
+  }
+  94.4% {
+    transform: none;
+  }
+  96.8% {
+    transform: scale(1.07, 0.93);
+  }
+  99.2%,
+  100% {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Encima de la criatura en color: blanca al aparecer y se desvanece para enseñar sus colores. */
+@keyframes hatch-creature-white {
+  0%,
+  65.9% {
+    opacity: 1;
+  }
+  77.8%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Chispa que sale del centro hacia (--spark-x, --spark-y); cada una con su retraso y duración. */
+@keyframes hatch-spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(1);
+  }
+  10% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--spark-x), var(--spark-y)) scale(0.4);
+  }
+}
+
+/* A los 5,4 s (85,7 %) cambia el dibujo normal por el contento, justo antes del saltito. */
+@keyframes hatch-smile-out {
+  0%,
+  85.6% {
+    opacity: 1;
+  }
+  85.7%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-smile-in {
+  0%,
+  85.6% {
+    opacity: 0;
+  }
+  85.7%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* Con «reducir movimiento»: el huevo se funde en la criatura, sin temblores ni saltos. */
+@keyframes hatch-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes hatch-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-hatch-egg {
+  animation: hatch-egg 6.3s linear forwards;
+  transform-origin: 50% 90%;
+}
+
+.animate-hatch-egg-light {
+  animation: hatch-egg-light 6.3s linear forwards;
+}
+
+.animate-hatch-cracks {
+  animation: hatch-cracks 6.3s linear forwards;
+}
+
+.animate-hatch-crack-line {
+  visibility: hidden;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: hatch-crack-line 0.5s ease-out forwards;
+}
+
+.animate-hatch-halo {
+  animation: hatch-halo 6.3s ease-out forwards;
+}
+
+.animate-hatch-flash {
+  animation: hatch-flash 6.3s linear forwards;
+}
+
+.animate-hatch-campfire-out {
+  animation: hatch-campfire-out 6.3s linear forwards;
+}
+
+.animate-hatch-creature {
+  animation: hatch-creature 6.3s ease-out forwards;
+  transform-origin: 50% 94%;
+}
+
+.animate-hatch-creature-white {
+  animation: hatch-creature-white 6.3s linear forwards;
+}
+
+.animate-hatch-spark {
+  opacity: 0;
+  animation: hatch-spark var(--spark-duration) ease-out var(--spark-delay)
+    forwards;
+}
+
+.animate-hatch-smile-out {
+  animation: hatch-smile-out 6.3s linear forwards;
+}
+
+.animate-hatch-smile-in {
+  opacity: 0;
+  animation: hatch-smile-in 6.3s linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-hatch-egg,
+  .animate-hatch-campfire-out {
+    animation: hatch-fade-out 1s linear forwards;
+  }
+
+  .animate-hatch-creature {
+    animation: hatch-fade-in 1s linear forwards;
+  }
+
+  .animate-hatch-smile-out {
+    animation: none;
+  }
+
+  .animate-hatch-egg-light,
+  .animate-hatch-cracks,
+  .animate-hatch-crack-line,
+  .animate-hatch-halo,
+  .animate-hatch-flash,
+  .animate-hatch-creature-white,
+  .animate-hatch-spark,
+  .animate-hatch-smile-in {
+    animation: none;
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-creature-breathe,
   .animate-creature-bounce,

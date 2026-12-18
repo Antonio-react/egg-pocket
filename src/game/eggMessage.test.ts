@@ -5,6 +5,8 @@ import {
   EGG_HATCHING_ACTION,
   EGG_HATCHING_MESSAGE,
   EGG_HATCHING_NOTICE,
+  EGG_HATCHING_PROGRESS_MESSAGE,
+  getBornMessage,
   EGG_WARM_MESSAGE,
   getEggMessage,
 } from './eggMessage.ts'
@@ -41,6 +43,13 @@ describe('getEggMessage', () => {
     const egg = warmEgg(original, original.hatchAt - 8 * 60 * 1000)
 
     expect(getEggMessage(egg, original.hatchAt)).toBe(EGG_HATCHING_MESSAGE)
+  })
+})
+
+describe('frases de la eclosión', () => {
+  it('dicen que el huevo está eclosionando y, al final, quién ha salido', () => {
+    expect(EGG_HATCHING_PROGRESS_MESSAGE).toBe('¡El huevo está eclosionando!')
+    expect(getBornMessage('Squirtle')).toBe('¡Squirtle ha salido del cascarón!')
   })
 })
 

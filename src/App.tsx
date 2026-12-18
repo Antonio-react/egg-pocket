@@ -1,3 +1,4 @@
+import { hatchCreature } from './game/creature.ts'
 import { warmEgg } from './game/egg.ts'
 import { useNow } from './hooks/useNow.ts'
 import { useSave } from './hooks/useSave.ts'
@@ -43,6 +44,12 @@ export function App({ repository }: AppProps) {
   const { save, openedAt } = opened
   const { creature } = save
 
+  function handleHatch() {
+    if (creature?.egg) {
+      updateSave({ ...save, creature: hatchCreature(creature, refresh()) })
+    }
+  }
+
   function handleWarm() {
     if (creature?.egg) {
       const egg = warmEgg(creature.egg, refresh())
@@ -59,8 +66,7 @@ export function App({ repository }: AppProps) {
             egg={creature.egg}
             now={now}
             onWarm={handleWarm}
-            // La eclosión y la casa llegan en el paso siguiente de la 1.8.
-            onHatch={() => {}}
+            onHatch={handleHatch}
           />
         )}
       </OakFlow>
