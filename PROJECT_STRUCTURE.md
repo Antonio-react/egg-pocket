@@ -28,13 +28,14 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## `src/` — entrada de la aplicación
 
-| Ruta          | Estado | Para qué                                                                                                                                                                                                |
-| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `main.tsx`    | ✅     | Arranca React y monta `<App />`, o la galería si la dirección lleva `?galeria`                                                                                                                          |
-| `App.tsx`     | ✅     | Componente raíz: abre la partida guardada y enseña la pantalla que toca                                                                                                                                 |
-| `Gallery.tsx` | ✅     | Galería provisional de sprites y componentes (`/?galeria`)                                                                                                                                              |
-| `index.css`   | ✅     | Estilos globales e importación de Tailwind                                                                                                                                                              |
-| `assets/`     | ✅     | Imágenes estáticas (`backgrounds/`: paisajes diurnos, lava y luna en WebP; `creatures/`: sprites WebP estilo anime; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL) |
+| Ruta          | Estado | Para qué                                                                                                                                                                                                               |
+| ------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.tsx`    | ✅     | Arranca React y monta `<App />`, o la galería (`?galeria`) o la página de pruebas (`?pruebas`)                                                                                                                         |
+| `App.tsx`     | ✅     | Componente raíz: abre la partida guardada y enseña la pantalla que toca                                                                                                                                                |
+| `Gallery.tsx` | ✅     | Galería provisional de sprites y componentes (`/?galeria`)                                                                                                                                                             |
+| `dev/`        | ✅     | Página de pruebas (`/?pruebas`, `TestPage.tsx`): el juego en un móvil con botones para empezar de cero, adelantar el tiempo (`timeTravel.ts`) y quitar la espera de Mimar. Cambia la partida guardada en ese navegador |
+| `index.css`   | ✅     | Estilos globales e importación de Tailwind                                                                                                                                                                             |
+| `assets/`     | ✅     | Imágenes estáticas (`backgrounds/`: paisajes diurnos, lava y luna en WebP; `creatures/`: sprites WebP estilo anime; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL)                |
 
 ## `src/game/` — lógica del juego (TypeScript puro)
 
