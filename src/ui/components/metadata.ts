@@ -52,9 +52,14 @@ export const NEED_BAR_FILL_CLASS: Readonly<Record<NeedStatus, string>> = {
 export const RETRO_FRAME_CLASS =
   'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_0_0_3px_#fbf7e9,inset_0_0_0_6px_#d9d2ba]'
 
-/** Estilos de botón retro habilitado con franja beige inferior tipo tecla. */
+/**
+ * Estilos de botón retro habilitado con franja beige inferior tipo tecla. Al
+ * pulsarlo se encoge un poco, como si se hundiera; con «reducir movimiento», no.
+ * Se hunde deprisa (75 ms) y vuelve más despacio (200 ms): así se ve aunque el
+ * toque sea muy corto.
+ */
 export const RETRO_BUTTON_ENABLED_CLASS =
-  'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_-5px_0_0_#d9d2ba] hover:bg-[#f6f1df] active:shadow-[inset_0_5px_0_0_#d9d2ba] cursor-pointer'
+  'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_-5px_0_0_#d9d2ba] hover:bg-[#f6f1df] active:scale-92 motion-reduce:active:scale-100 duration-200 ease-out active:duration-75 cursor-pointer'
 
 /** Estilos de botón retro deshabilitado (enfriamiento, al máximo o bloqueado). */
 export const RETRO_BUTTON_DISABLED_CLASS =

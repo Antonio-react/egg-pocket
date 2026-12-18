@@ -269,7 +269,12 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(enabled).toContain('Dar calor')
     expect(enabled).toContain('font-pixel-body')
     expect(enabled).toContain('inset_0_-5px_0_0_#d9d2ba')
-    expect(enabled).toContain('active:shadow-[inset_0_5px_0_0_#d9d2ba]')
+    // Al pulsarlo se encoge un poco, como si se hundiera (salvo con «reducir movimiento»).
+    expect(enabled).toContain('active:scale-92')
+    expect(enabled).toContain('motion-reduce:active:scale-100')
+    // Se hunde deprisa y vuelve más despacio, para que se vea aunque el toque sea corto.
+    expect(enabled).toContain('active:duration-75')
+    expect(enabled).toContain('duration-200')
     expect(enabled).toContain('min-h-12')
     expect(enabled).not.toContain('disabled=""')
 
