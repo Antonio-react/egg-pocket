@@ -3,7 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { createEgg, warmEgg } from '../../game/egg.ts'
 import {
   EGG_COLD_MESSAGE,
-  EGG_HATCHING_MESSAGE,
+  EGG_HATCHING_ACTION,
+  EGG_HATCHING_NOTICE,
   EGG_WARM_MESSAGE,
 } from '../../game/eggMessage.ts'
 import type { EggState } from '../../game/types.ts'
@@ -71,7 +72,9 @@ describe('EggScreen', () => {
     const egg = createEgg(NOW)
     const markup = renderEgg(egg, egg.hatchAt)
 
-    expect(markup).toContain(EGG_HATCHING_MESSAGE)
+    expect(markup).toContain(EGG_HATCHING_NOTICE)
+    expect(markup).toContain(EGG_HATCHING_ACTION)
+    expect(markup).toContain('flex-1 text-center')
     expect(markup).toContain('Huevo de Squirtle listo para eclosionar')
     expect(markup).toContain('aria-label="Abrir el huevo"')
     expect(markup).not.toContain('Dar calor')

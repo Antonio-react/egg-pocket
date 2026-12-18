@@ -45,14 +45,14 @@ export function CareActionButton({
       disabled={isDisabled}
       onClick={onClick}
       aria-label={accessibleLabel}
-      className={`font-pixel-body flex min-h-[4.75rem] min-w-11 flex-col items-center justify-center gap-1 px-2 pt-2.5 pb-3 transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+      className={`font-pixel-body flex min-h-19 min-w-11 flex-col items-center justify-center gap-1 px-2 pt-2.5 pb-3 transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
         isDisabled ? RETRO_BUTTON_DISABLED_CLASS : RETRO_BUTTON_ENABLED_CLASS
       } ${className}`.trim()}
     >
       <PixelIcon
         name={meta.icon}
         className={`h-7 w-7 shrink-0 ${
-          isDisabled ? 'opacity-50 grayscale-[45%]' : ''
+          isDisabled ? 'opacity-50 grayscale-45' : ''
         }`.trim()}
       />
       <span className="text-[24px] leading-none">{meta.label}</span>

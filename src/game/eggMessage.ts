@@ -9,8 +9,14 @@ export const EGG_COLD_MESSAGE =
 export const EGG_WARM_MESSAGE =
   'El fuego todavía está caliente. Espera a que se apague para encenderlo.'
 
-/** Frase cuando el huevo ya puede abrirse y espera a que lo toquen. */
-export const EGG_HATCHING_MESSAGE = '¡Algo se mueve dentro! Tócalo.'
+/** Aviso de que el huevo ya puede abrirse. */
+export const EGG_HATCHING_NOTICE = '¡Algo se mueve dentro!'
+
+/** Lo que tiene que hacer el jugador para abrirlo. */
+export const EGG_HATCHING_ACTION = 'Tócalo.'
+
+/** Frase completa cuando el huevo ya puede abrirse y espera a que lo toquen. */
+export const EGG_HATCHING_MESSAGE = `${EGG_HATCHING_NOTICE} ${EGG_HATCHING_ACTION}`
 
 /** Elige la frase de la pantalla del huevo según cómo esté en el instante `now`. */
 export function getEggMessage(egg: EggState, now: Timestamp): string {

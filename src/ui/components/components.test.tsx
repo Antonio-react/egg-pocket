@@ -308,7 +308,7 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     )
 
     expect(normal).toContain('Comer')
-    expect(normal).toContain('min-h-[4.75rem]')
+    expect(normal).toContain('min-h-19')
     expect(normal).toContain('inset_0_-5px_0_0_#d9d2ba')
     expect(normal).not.toContain('disabled=""')
 

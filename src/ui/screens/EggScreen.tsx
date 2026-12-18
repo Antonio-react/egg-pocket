@@ -7,7 +7,8 @@ import {
 } from '../../game/egg.ts'
 import {
   EGG_COLD_MESSAGE,
-  EGG_HATCHING_MESSAGE,
+  EGG_HATCHING_ACTION,
+  EGG_HATCHING_NOTICE,
   EGG_WARM_MESSAGE,
 } from '../../game/eggMessage.ts'
 import type { EggState, SpeciesId, Timestamp } from '../../game/types.ts'
@@ -61,13 +62,17 @@ export function EggScreen({
     onWarm()
   }
 
-  const message = hatched
-    ? EGG_HATCHING_MESSAGE
-    : !fireLit
-      ? EGG_COLD_MESSAGE
-      : warmHintShown
-        ? EGG_WARM_MESSAGE
-        : null
+  // El aviso a la izquierda y «Tócalo.» centrado en el hueco que queda a su derecha.
+  const message = hatched ? (
+    <span className="flex flex-wrap gap-x-4">
+      <span>{EGG_HATCHING_NOTICE}</span>
+      <span className="flex-1 text-center">{EGG_HATCHING_ACTION}</span>
+    </span>
+  ) : !fireLit ? (
+    EGG_COLD_MESSAGE
+  ) : warmHintShown ? (
+    EGG_WARM_MESSAGE
+  ) : null
 
   const eggImage = (
     <Egg species={species} warming={fireLit} readyToHatch={hatched} />

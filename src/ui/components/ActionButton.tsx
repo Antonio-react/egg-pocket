@@ -62,7 +62,7 @@ export function ActionButton({
         <PixelIcon
           name={icon}
           className={`h-6 w-6 shrink-0 ${
-            isDisabled ? 'opacity-50 grayscale-[45%]' : ''
+            isDisabled ? 'opacity-50 grayscale-45' : ''
           }`.trim()}
         />
       )}

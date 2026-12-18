@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { WARM_COOLDOWN_MS, createEgg, warmEgg } from './egg.ts'
 import {
   EGG_COLD_MESSAGE,
+  EGG_HATCHING_ACTION,
   EGG_HATCHING_MESSAGE,
+  EGG_HATCHING_NOTICE,
   EGG_WARM_MESSAGE,
   getEggMessage,
 } from './eggMessage.ts'
@@ -51,5 +53,13 @@ describe('frases del huevo', () => {
       'El fuego todavía está caliente. Espera a que se apague para encenderlo.',
     )
     expect(EGG_HATCHING_MESSAGE).toBe('¡Algo se mueve dentro! Tócalo.')
+  })
+
+  it('la frase de la eclosión se parte en aviso y acción, para separarlas en pantalla', () => {
+    expect(EGG_HATCHING_NOTICE).toBe('¡Algo se mueve dentro!')
+    expect(EGG_HATCHING_ACTION).toBe('Tócalo.')
+    expect(EGG_HATCHING_MESSAGE).toBe(
+      `${EGG_HATCHING_NOTICE} ${EGG_HATCHING_ACTION}`,
+    )
   })
 })
