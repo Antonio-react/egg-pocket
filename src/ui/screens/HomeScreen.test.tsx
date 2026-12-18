@@ -22,13 +22,13 @@ function newborn(now: number): Creature {
 function renderHome(
   creature: Creature,
   now: number,
-  initialPanelOpen = false,
+  justHatched = false,
 ): string {
   return renderToStaticMarkup(
     <HomeScreen
       creature={creature}
       now={now}
-      initialPanelOpen={initialPanelOpen}
+      justHatched={justHatched}
       onCareAction={() => {}}
     />,
   )
@@ -66,6 +66,18 @@ describe('HomeScreen', () => {
 
     expect(markup).toContain('data-pose="sleeping"')
     expect(markup).toContain('aria-label="Despertar a Squirtle"')
+  })
+
+  it('si acaba de nacer de noche, sigue despierta toda la sesión', () => {
+    const creature = newborn(NIGHT)
+    // Recién llegada a casa y dos horas después, sin cerrar el juego.
+    for (const now of [NIGHT, NIGHT + 2 * 60 * 60 * 1000]) {
+      const markup = renderHome(creature, now, true)
+
+      expect(markup).not.toContain('data-pose="sleeping"')
+      expect(markup).not.toContain('Despertar a Squirtle')
+      expect(markup).toContain('data-time-of-day="night"')
+    }
   })
 
   it('el paisaje sigue la hora real', () => {

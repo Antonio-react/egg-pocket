@@ -102,7 +102,7 @@ export function App({ repository }: AppProps) {
             <HomeScreen
               creature={creature}
               now={now}
-              initialPanelOpen={justHatched}
+              justHatched={justHatched}
               onCareAction={handleCareAction}
             />
           ) : null}

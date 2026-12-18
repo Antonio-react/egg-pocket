@@ -20,8 +20,11 @@ import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 export interface HomeScreenProps {
   creature: CreatureData
   now: Timestamp
-  /** Abierto justo después de la eclosión, para enseñar las barras; cerrado las demás veces. */
-  initialPanelOpen: boolean
+  /**
+   * Acaba de nacer en esta sesión: el cuadro sale abierto para enseñar las barras
+   * y la criatura no se duerme aunque sea de noche. Al volver a abrir el juego, normal.
+   */
+  justHatched: boolean
   onCareAction: (action: CareAction) => void
 }
 
@@ -32,7 +35,7 @@ export interface HomeScreenProps {
 export function HomeScreen({
   creature,
   now,
-  initialPanelOpen,
+  justHatched,
   onCareAction,
 }: HomeScreenProps) {
   // Solo de esta sesión: al volver a abrir el juego, de noche vuelve a estar dormida.
@@ -41,7 +44,8 @@ export function HomeScreen({
 
   const needs = getCurrentNeeds(creature.needs, now)
   const energy = creature.energy.current
-  const sleepTime = isSleepTime(now, energy)
+  // El día que nace es una excepción: no se duerme mientras sigas en el juego.
+  const sleepTime = !justHatched && isSleepTime(now, energy)
   const peeking = peekUntil !== null && now < peekUntil
   // Mientras abre un ojo sigue dormida, aunque luego se vaya a despertar.
   const sleeping = sleepTime && (isAsleep(now, energy, awakeUntil) || peeking)
@@ -91,7 +95,7 @@ export function HomeScreen({
               name={creature.nickname}
               level={creature.level}
               needs={needs}
-              defaultOpen={initialPanelOpen}
+              defaultOpen={justHatched}
             />
           </div>
           <div className="flex justify-center pb-[12%]">
