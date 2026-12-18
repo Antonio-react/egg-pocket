@@ -1,0 +1,122 @@
+import { useState } from 'react'
+import {
+  calculateMood,
+  getCurrentNeeds,
+  getPetCooldownRemainingMs,
+  hasEggshellBits,
+} from '../../game/needs.ts'
+import { isAsleep, isSleepTime, touchCreature } from '../../game/sleep.ts'
+import { getTimeOfDay } from '../../game/timeOfDay.ts'
+import type {
+  CareAction,
+  Creature as CreatureData,
+  Timestamp,
+} from '../../game/types.ts'
+import { HabitatBackground } from '../backgrounds/index.ts'
+import { CareActionBar, StatusPanel } from '../components/index.ts'
+import { Creature } from '../creatures/index.ts'
+import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
+
+export interface HomeScreenProps {
+  creature: CreatureData
+  now: Timestamp
+  /** Abierto justo después de la eclosión, para enseñar las barras; cerrado las demás veces. */
+  initialPanelOpen: boolean
+  onCareAction: (action: CareAction) => void
+}
+
+/**
+ * La casa: la criatura en su paisaje con la hora real, el cuadro de las barras y
+ * los botones de cuidar. De noche duerme; tocarla o cuidarla la despierta si puede.
+ */
+export function HomeScreen({
+  creature,
+  now,
+  initialPanelOpen,
+  onCareAction,
+}: HomeScreenProps) {
+  // Solo de esta sesión: al volver a abrir el juego, de noche vuelve a estar dormida.
+  const [awakeUntil, setAwakeUntil] = useState<Timestamp | null>(null)
+  const [peekUntil, setPeekUntil] = useState<Timestamp | null>(null)
+
+  const needs = getCurrentNeeds(creature.needs, now)
+  const energy = creature.energy.current
+  const sleepTime = isSleepTime(now, energy)
+  const peeking = peekUntil !== null && now < peekUntil
+  // Mientras abre un ojo sigue dormida, aunque luego se vaya a despertar.
+  const sleeping = sleepTime && (isAsleep(now, energy, awakeUntil) || peeking)
+  const timeOfDay = getTimeOfDay(now)
+  const mood = calculateMood(needs, {
+    isNight: sleepTime,
+    awakeAtNight: !sleeping,
+    peeking,
+  })
+
+  function touch() {
+    if (peeking) return
+    const result = touchCreature({ now, needs, energy, awakeUntil })
+    setPeekUntil(result.peekUntil)
+    setAwakeUntil(result.awakeUntil)
+  }
+
+  function handleCareAction(action: CareAction) {
+    touch()
+    onCareAction(action)
+  }
+
+  const creatureImage = (
+    <Creature
+      species={creature.speciesId}
+      stage={creature.stage}
+      mood={mood}
+      timeOfDay={timeOfDay}
+      eggshell={hasEggshellBits(creature.needs)}
+      className="h-40 w-40"
+    />
+  )
+
+  return (
+    <main
+      className={`mx-auto flex h-full w-full max-w-md flex-col ${SCREEN_BACKGROUND_CLASS}`}
+    >
+      <HabitatBackground
+        species={creature.speciesId}
+        timeOfDay={timeOfDay}
+        now={now}
+        className="min-h-0 flex-1"
+      >
+        <div className="flex h-full flex-col justify-between p-3">
+          <div>
+            <StatusPanel
+              name={creature.nickname}
+              level={creature.level}
+              needs={needs}
+              defaultOpen={initialPanelOpen}
+            />
+          </div>
+          <div className="flex justify-center pb-[12%]">
+            {sleeping ? (
+              <button
+                type="button"
+                onClick={touch}
+                aria-label={`Despertar a ${creature.nickname}`}
+                className="cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+              >
+                {creatureImage}
+              </button>
+            ) : (
+              creatureImage
+            )}
+          </div>
+        </div>
+      </HabitatBackground>
+      <div className="shrink-0 p-4">
+        <CareActionBar
+          needs={needs}
+          petCooldownMs={getPetCooldownRemainingMs(creature.needs, now)}
+          onAction={handleCareAction}
+        />
+      </div>
+    </main>
+  )
+}

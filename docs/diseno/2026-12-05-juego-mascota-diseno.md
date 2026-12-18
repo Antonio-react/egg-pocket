@@ -147,12 +147,12 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
 
 - **Dormida** (para que ningún descuido pase desapercibido de noche ni sin energía)
 
-| Qué le pasa                    | Qué se ve (pose)                            | Acentos                                                      |
-| ------------------------------ | ------------------------------------------- | ------------------------------------------------------------ |
-| Limpia                         | Dormida                                     | «zzz»                                                        |
-| Sucia                          | Dormida y sucia                             | «zzz»                                                        |
-| Hambrienta (saciedad < 25)     | El dibujo de dormida que toque              | «zzz» + bocadillo con manzana                                |
-| Se la toca (Fase 2, tarea 2.1) | Dormida con un ojo abierto (limpia o sucia) | Sin «zzz»; conserva la suciedad y la manzana si corresponden |
+| Qué le pasa                | Qué se ve (pose)                            | Acentos                                                      |
+| -------------------------- | ------------------------------------------- | ------------------------------------------------------------ |
+| Limpia                     | Dormida                                     | «zzz»                                                        |
+| Sucia                      | Dormida y sucia                             | «zzz»                                                        |
+| Hambrienta (saciedad < 25) | El dibujo de dormida que toque              | «zzz» + bocadillo con manzana                                |
+| Se la toca (desde la 1.8)  | Dormida con un ojo abierto (limpia o sucia) | Sin «zzz»; conserva la suciedad y la manzana si corresponden |
 
 > La tristeza y la suciedad no llevan acento porque ya se ven en el dibujo (llora o tiene manchas). Dormida no se ve triste: solo sucia o con hambre.
 
@@ -269,6 +269,15 @@ El profesor Oak guía al jugador hasta que tiene su huevo:
 2. **Elección:** se toca un huevo y se confirma con «¡Te elijo a ti!». Hasta confirmar, se puede tocar otro.
 3. **Explicación:** entrega el huevo, explica cuándo nace y cómo darle calor, y se despide.
 4. Se pasa a la pantalla del huevo.
+5. **Eclosión [Propuesta]:** al tocar el huevo listo se ve la animación (apartado 5.2).
+6. **Oak vuelve [Propuesta]:** con la criatura a su lado, dice frase a frase (se pasan tocando):
+   - «¡Enhorabuena, {nombre}! ¡Tu {criatura} ya ha salido del cascarón!»
+   - «A partir de hoy cuidarás de él. Sus barras te dirán lo que necesita.»
+   - «Si tiene hambre, dale de comer. Si está sucio, límpialo. Y dale mucho cariño.»
+   - «¡Espero que lo paséis muy bien juntos en vuestra nueva aventura!»
+7. **Casa [Propuesta]:** la criatura en su paisaje, con la hora real, el cuadro del nombre y las barras y los botones de cuidar. El cuadro sale **abierto** justo después de este paso, para que se vea cómo funciona, y **cerrado** las siguientes veces que se abre el juego (no se guarda nada nuevo). Al cuidarla, el cuadro se queda como esté; si estaba cerrado con el «!» rojo y la acción sube la necesidad por encima de 25, el aviso desaparece.
+
+Al terminar la animación sale la flecha en el cuadro de texto: se pasa a Oak cuando el jugador toca, por si quiere quedarse mirando a su criatura. La criatura se guarda como nacida en ese toque; si se cierra el juego antes, al volver el huevo sigue listo y se ve otra vez la eclosión. Si se cierra mientras habla Oak, al volver se va directo a la casa. **Restos de cáscara [Propuesta, dibujo provisional]:** la criatura nace con la higiene a 49 a propósito, para que lo primero que haga el jugador sea limpiarla; pero entre 25 y 49 la criatura se ve limpia (el dibujo de sucia sale por debajo de 25) y solo avisa la barra naranja. Para que se vea que hay algo que limpiar, al nacer quedan en el suelo nueve trozos de la cáscara de su huevo, con los colores de la parte de abajo del huevo por fuera y crema por dentro. Se quitan la primera vez que se la limpia y ya no vuelven. No se guarda nada nuevo: la higiene guardada solo cambia al limpiar (siempre a 100), así que mientras siga en 49 es que nunca se la ha limpiado. Cada cambio de pantalla fuera de las de Oak (de Oak al huevo, de la eclosión a Oak, de Oak a la casa y del saludo al juego) se hace con un fundido a negro: medio segundo para irse y 0,7 s para aparecer.
 
 El huevo empieza a contar al confirmar la elección, no al terminar la explicación. Si se cierra el juego a medias, al volver se sigue por lo último guardado: con nombre, por la elección; con huevo, directamente por el juego.
 
@@ -298,9 +307,14 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
 
 - **Luna:** situada arriba a la derecha, algo separada de la esquina; siempre fija. El panel de necesidades abierto ocupa todo el ancho y la tapa mientras está abierto: la luna no se mueve. En pantallas estrechas, cada barra del panel pasa a su propia línea, debajo del nombre, para que siempre se lea bien. Sigue la fase real calculada a partir de la fecha (ciclo sinódico de ~29,53 días, sin conexión y coherente entre jugadores). El dibujo procede del mapa de la cara visible de la Luna de la NASA (Lunar Reconnaissance Orbiter / NASA Scientific Visualization Studio), citado en el proyecto.
 - **Reflejo en el lago:** de noche, la luna se refleja en el agua del paisaje de Squirtle, justo debajo de ella y con un brillo suave en movimiento. Brilla más cuanto más iluminada está y no aparece con luna nueva.
-- **Dormir y despertar (interacción completa en Fase 2, tras la tarea 2.1):** la criatura duerme cuando es de noche o cuando se queda sin energía (`<= 0`). Al tocarla dormida:
-  - **Si le queda energía (`> 0`):** abre un ojo (`peeking`), te ve y se despierta; ya puede jugar. Despertarla **no modifica ninguna barra** (evita subir felicidad tocándola sin parar). Si pasan **5 minutos** sin tocar nada de noche `[Propuesta]`, vuelve a dormirse.
-  - **Si no le queda energía (`<= 0`):** abre un ojo (`peeking`), te saluda y se vuelve a dormir.
+- **Dormir y despertar (desde la tarea 1.8) [Propuesta]:** la criatura duerme cuando es de noche (según la hora del móvil) o cuando se queda sin energía (`<= 0`). Al tocarla dormida, o al pulsar uno de los botones de cuidar:
+  - **Se despierta si le queda energía (`> 0`) o si alguna necesidad está baja (`< 25`: hambre, suciedad o tristeza).** Primero abre un ojo (`peeking`) y después se despierta del todo. Así, aunque esté agotada, se puede atender lo que necesita.
+  - **Si no le queda energía y todas sus necesidades están bien:** abre un ojo unos 2 segundos, te ve y sigue durmiendo.
+  - Despertarla **no modifica ninguna barra** (evita subir felicidad tocándola sin parar).
+  - Una vez despierta, si pasan **5 minutos** sin tocar nada (ni a ella ni los botones), vuelve a dormirse. Cada toque reinicia esa cuenta.
+  - Que esté despierta no se guarda: si se cierra el juego de noche, al volver está dormida otra vez.
+  - Mientras no exista la tarea 2.1, nada gasta energía y empieza con 5, así que siempre se despierta al tocarla. La regla ya cuenta con la energía para cuando llegue.
+- **Botones de cuidar (desde la tarea 1.8):** «Comer», «Limpiar» y «Mimar» funcionan a cualquier hora, también con la criatura dormida (cuentan como tocarla). «Comer» y «Limpiar» salen desactivados cuando su necesidad está al 100 %, porque no servirían de nada; solo se apagan, sin texto debajo, para que el botón no cambie de tamaño y el paisaje no salte. Mientras «Mimar» espera, el corazón sube y encoge un poco para que quepan los minutos debajo sin que el botón crezca: la barra de botones mide siempre lo mismo. «Mimar» **no se desactiva nunca por estar al 100 %**: mimarla siempre viene bien. Con la felicidad al 100 no suma nada ni empieza la espera, así que se puede mimar todas las veces que se quiera (se pondrá contenta cuando lleguen las animaciones de la #68); por debajo de 100 suma +24 y espera sus 30 minutos.
 
 ## 6. Arquitectura
 

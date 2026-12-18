@@ -1,0 +1,113 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it } from 'vitest'
+import { createCreature, hatchCreature } from '../../game/creature.ts'
+import { HATCH_DURATION_MS } from '../../game/egg.ts'
+import type { Creature } from '../../game/types.ts'
+import { HomeScreen } from './HomeScreen.tsx'
+
+/** Hora local del 18 de diciembre de 2026. */
+function at(hour: number): number {
+  return new Date(2026, 11, 18, hour).getTime()
+}
+
+const DAY = at(12)
+const NIGHT = at(23)
+
+/** Squirtle recién nacido en `now`. */
+function newborn(now: number): Creature {
+  const chosen = createCreature('c1', 'squirtle', now - HATCH_DURATION_MS)
+  return hatchCreature(chosen, now)
+}
+
+function renderHome(
+  creature: Creature,
+  now: number,
+  initialPanelOpen = false,
+): string {
+  return renderToStaticMarkup(
+    <HomeScreen
+      creature={creature}
+      now={now}
+      initialPanelOpen={initialPanelOpen}
+      onCareAction={() => {}}
+    />,
+  )
+}
+
+describe('HomeScreen', () => {
+  it('enseña el nombre, el nivel y los botones de cuidar', () => {
+    const markup = renderHome(newborn(DAY), DAY)
+
+    expect(markup).toContain('Squirtle, nivel 1')
+    expect(markup).toContain('aria-label="Acciones de cuidado"')
+    expect(markup).toContain('Comer')
+    expect(markup).toContain('Limpiar')
+    expect(markup).toContain('Mimar')
+  })
+
+  it('el cuadro sale abierto justo después de la eclosión y cerrado si no', () => {
+    expect(renderHome(newborn(DAY), DAY, true)).toContain(
+      'aria-expanded="true"',
+    )
+    expect(renderHome(newborn(DAY), DAY, false)).toContain(
+      'aria-expanded="false"',
+    )
+  })
+
+  it('de día está despierta y no hace falta tocarla', () => {
+    const markup = renderHome(newborn(DAY), DAY)
+
+    expect(markup).toContain('data-pose="normal"')
+    expect(markup).not.toContain('Despertar a Squirtle')
+  })
+
+  it('de noche duerme y se puede tocar para despertarla', () => {
+    const markup = renderHome(newborn(NIGHT), NIGHT)
+
+    expect(markup).toContain('data-pose="sleeping"')
+    expect(markup).toContain('aria-label="Despertar a Squirtle"')
+  })
+
+  it('el paisaje sigue la hora real', () => {
+    expect(renderHome(newborn(NIGHT), NIGHT)).toContain(
+      'data-time-of-day="night"',
+    )
+    expect(renderHome(newborn(DAY), DAY)).toContain('data-time-of-day="day"')
+  })
+
+  it('«Mimar» espera 30 minutos después de un mimo', () => {
+    const creature = newborn(DAY)
+    const petted = {
+      ...creature,
+      needs: { ...creature.needs, happiness: 50, lastPettedAt: DAY },
+    }
+
+    expect(renderHome(petted, DAY + 60_000)).toContain(
+      'Mimar, disponible en 29 min',
+    )
+  })
+
+  it('comer y limpiar se desactivan al 100 %, pero mimar siempre se puede', () => {
+    const creature = newborn(DAY)
+    const full = {
+      ...creature,
+      needs: { ...creature.needs, satiety: 100, hygiene: 100, happiness: 100 },
+    }
+    const markup = renderHome(full, DAY)
+
+    expect(markup).toContain('Comer, al máximo')
+    expect(markup).toContain('Limpiar, al máximo')
+    expect(markup).not.toContain('Mimar, al máximo')
+  })
+
+  it('recién nacida tiene restos de cáscara en el suelo hasta que se la limpia', () => {
+    const creature = newborn(DAY)
+    const cleaned = {
+      ...creature,
+      needs: { ...creature.needs, hygiene: 100 },
+    }
+
+    expect(renderHome(creature, DAY)).toContain('data-accent="eggshell"')
+    expect(renderHome(cleaned, DAY)).not.toContain('data-accent="eggshell"')
+  })
+})

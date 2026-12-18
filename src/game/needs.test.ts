@@ -22,6 +22,7 @@ import {
   getCurrentNeeds,
   getLowNeeds,
   getPetCooldownRemainingMs,
+  hasEggshellBits,
   pet,
 } from './needs.ts'
 
@@ -678,6 +679,30 @@ describe('calculateMood y getCreaturePose', () => {
     expect(awakeWithPeekingFlag.sleeping).toBe(false)
     expect(awakeWithPeekingFlag.peeking).toBe(false)
     expect(getCreaturePose(awakeWithPeekingFlag)).toBe('happy')
+  })
+})
+
+describe('hasEggshellBits', () => {
+  const BORN = 1_000_000
+
+  it('recién nacida tiene restos de cáscara a su lado', () => {
+    expect(hasEggshellBits(createInitialNeeds(BORN))).toBe(true)
+  })
+
+  it('siguen ahí aunque pase el tiempo, coma o la mimen', () => {
+    const later = BORN + 10 * 60 * 60 * 1000
+    const state = pet(feed(createInitialNeeds(BORN), later), later)
+
+    expect(hasEggshellBits(state)).toBe(true)
+  })
+
+  it('al limpiarla por primera vez se quitan y ya no vuelven', () => {
+    const cleaned = clean(createInitialNeeds(BORN), BORN + 1000)
+    const muchLater = BORN + 30 * 60 * 60 * 1000
+
+    expect(hasEggshellBits(cleaned)).toBe(false)
+    expect(getCurrentNeeds(cleaned, muchLater).hygiene).toBeLessThan(49)
+    expect(hasEggshellBits(cleaned)).toBe(false)
   })
 })
 

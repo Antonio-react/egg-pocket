@@ -739,6 +739,34 @@
   animation: hatch-smile-in 6.3s linear forwards;
 }
 
+/* Cambio de pantalla: la vieja se funde a negro y la nueva aparece desde negro.
+   Solo cambia la opacidad, así que vale también con «reducir movimiento». */
+@keyframes screen-fade-out {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes screen-fade-in {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.animate-screen-fade-out {
+  animation: screen-fade-out 0.5s ease-in forwards;
+}
+
+.animate-screen-fade-in {
+  animation: screen-fade-in 0.7s ease-out forwards;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-hatch-egg,
   .animate-hatch-campfire-out {

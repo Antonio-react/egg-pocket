@@ -52,6 +52,9 @@ export function EggScreen({
   const [hatching, setHatching] = useState(false)
   // Momento de la eclosión, para cambiar el texto: «¡Está naciendo!» y «¡Ha nacido…!».
   const [hatchStage, setHatchStage] = useState<HatchStage | null>(null)
+  // Al acabar la animación sale la flecha; se pasa a Oak cuando el jugador toca,
+  // por si quiere quedarse un rato mirando a su criatura.
+  const [hatchDone, setHatchDone] = useState(false)
   const warmHintShown = warmHintTap > 0
 
   useEffect(() => {
@@ -105,7 +108,7 @@ export function EggScreen({
             <HatchAnimation
               species={species}
               onStageChange={setHatchStage}
-              onComplete={onHatch}
+              onComplete={() => setHatchDone(true)}
             />
           ) : hatched ? (
             <button
@@ -121,9 +124,24 @@ export function EggScreen({
           )}
         </div>
       </HabitatBackground>
-      <div className="flex shrink-0 flex-col gap-3 p-4">
-        {message !== null && (
-          <DialogueBox className={FITTED_DIALOGUE_CLASS}>{message}</DialogueBox>
+      {/* Con la flecha, el toque vale en toda la pantalla: por encima del paisaje. */}
+      <div
+        className={`flex shrink-0 flex-col gap-3 p-4 ${hatchDone ? 'relative z-20' : ''}`}
+      >
+        {hatchDone ? (
+          <DialogueBox
+            className={FITTED_DIALOGUE_CLASS}
+            tapAnywhere
+            onClick={onHatch}
+          >
+            {message}
+          </DialogueBox>
+        ) : (
+          message !== null && (
+            <DialogueBox className={FITTED_DIALOGUE_CLASS}>
+              {message}
+            </DialogueBox>
+          )
         )}
         {!hatched && (
           <>

@@ -313,13 +313,22 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(normal).not.toContain('disabled=""')
 
     expect(maxed).toContain('Limpiar')
-    expect(maxed).toContain('Al máximo')
+    // Al máximo solo se desactiva: sin segunda línea, para que no cambie de tamaño.
+    expect(maxed).not.toContain('Al máximo')
+    expect(maxed).toContain('aria-label="Limpiar, al máximo"')
     expect(maxed).toContain('disabled=""')
     expect(maxed).toContain('bg-[#cfcabb]')
 
     expect(cooling).toContain('Mimar')
     expect(cooling).toContain('28 min')
     expect(cooling).toContain('disabled=""')
+
+    // Con los minutos, el icono sube y encoge para que el botón no cambie de alto.
+    expect(cooling).toContain('h-5.5 w-5.5')
+    expect(cooling).toContain('pt-1 pb-1')
+    expect(normal).toContain('h-7 w-7')
+    expect(normal).toContain('pt-2.5 pb-3')
+    expect(maxed).toContain('h-7 w-7')
   })
 
   it('renderiza CareActionBar con las 3 acciones y desactiva automáticamente las que están a 100 o bloqueadas', () => {
@@ -341,11 +350,21 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(bar).toContain('role="group"')
     expect(bar).toContain('Comer')
     expect(bar).toContain('Limpiar')
-    expect(bar).toContain('Al máximo')
+    expect(bar).toContain('aria-label="Limpiar, al máximo"')
     expect(bar).toContain('Mimar')
     expect(bar).toContain('15 min')
     expect(bar.match(/disabled=""/g)).toHaveLength(2)
 
     expect(allDisabled.match(/disabled=""/g)).toHaveLength(3)
+
+    // Mimar no se desactiva al 100 %: siempre viene bien.
+    const fullHappiness = renderToStaticMarkup(
+      <CareActionBar
+        needs={{ satiety: 50, hygiene: 50, happiness: 100 }}
+        onAction={() => {}}
+      />,
+    )
+    expect(fullHappiness).not.toContain('al máximo')
+    expect(fullHappiness).not.toContain('disabled=""')
   })
 })

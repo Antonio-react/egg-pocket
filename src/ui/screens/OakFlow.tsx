@@ -6,6 +6,7 @@ import type { SaveData, SpeciesId, Timestamp } from '../../game/types.ts'
 import { ChooseEggScreen } from './ChooseEggScreen.tsx'
 import { EggIntroScreen } from './EggIntroScreen.tsx'
 import { GreetingScreen } from './GreetingScreen.tsx'
+import { ScreenFade } from './ScreenFade.tsx'
 import { WelcomeScreen } from './WelcomeScreen.tsx'
 
 export interface OakFlowProps {
@@ -43,34 +44,43 @@ export function OakFlow({ save, now, onSave, children }: OakFlowProps) {
     setScreen('game')
   }
 
-  if (screen === 'welcome') {
-    return <WelcomeScreen onComplete={handleName} />
+  function renderScreen(): ReactNode {
+    if (screen === 'welcome') {
+      return <WelcomeScreen onComplete={handleName} />
+    }
+
+    if (screen === 'chooseEgg') {
+      return <ChooseEggScreen playerName={playerName} onChoose={handleEgg} />
+    }
+
+    if (screen === 'eggIntro' && save.creature !== null) {
+      return (
+        <EggIntroScreen
+          playerName={playerName}
+          species={save.creature.speciesId}
+          onComplete={() => setScreen('game')}
+        />
+      )
+    }
+
+    if (screen === 'greeting' && save.creature !== null) {
+      return (
+        <GreetingScreen
+          playerName={playerName}
+          creature={save.creature}
+          now={now}
+          onContinue={handleGreeted}
+        />
+      )
+    }
+
+    return children
   }
 
-  if (screen === 'chooseEgg') {
-    return <ChooseEggScreen playerName={playerName} onChoose={handleEgg} />
-  }
-
-  if (screen === 'eggIntro' && save.creature !== null) {
-    return (
-      <EggIntroScreen
-        playerName={playerName}
-        species={save.creature.speciesId}
-        onComplete={() => setScreen('game')}
-      />
-    )
-  }
-
-  if (screen === 'greeting' && save.creature !== null) {
-    return (
-      <GreetingScreen
-        playerName={playerName}
-        creature={save.creature}
-        now={now}
-        onContinue={handleGreeted}
-      />
-    )
-  }
-
-  return children
+  // Entre las pantallas de Oak no hay fundido (es la misma escena); al irse Oak, sí.
+  return (
+    <ScreenFade screenKey={screen === 'game' ? 'game' : 'oak'}>
+      {renderScreen()}
+    </ScreenFade>
+  )
 }
