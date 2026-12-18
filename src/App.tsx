@@ -1,7 +1,9 @@
+import { warmEgg } from './game/egg.ts'
+import { useNow } from './hooks/useNow.ts'
 import { useSave } from './hooks/useSave.ts'
 import { UnsupportedVersionError } from './storage/SaveRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
-import { EggWaitScreen } from './ui/screens/EggWaitScreen.tsx'
+import { EggScreen } from './ui/screens/EggScreen.tsx'
 import { SCREEN_BACKGROUND_CLASS } from './ui/screens/metadata.ts'
 import { OakFlow } from './ui/screens/OakFlow.tsx'
 import { ScreenFrame } from './ui/screens/ScreenFrame.tsx'
@@ -13,6 +15,7 @@ export interface AppProps {
 /** Abre la partida guardada y enseña la pantalla que toca. */
 export function App({ repository }: AppProps) {
   const { opened, error, updateSave } = useSave(repository)
+  const { now, refresh } = useNow()
 
   if (error !== null) {
     return (
@@ -38,12 +41,27 @@ export function App({ repository }: AppProps) {
   }
 
   const { save, openedAt } = opened
+  const { creature } = save
+
+  function handleWarm() {
+    if (creature?.egg) {
+      const egg = warmEgg(creature.egg, refresh())
+      updateSave({ ...save, creature: { ...creature, egg } })
+    }
+  }
 
   return (
     <ScreenFrame>
       <OakFlow save={save} now={openedAt} onSave={updateSave}>
-        {save.creature !== null && (
-          <EggWaitScreen species={save.creature.speciesId} now={openedAt} />
+        {creature?.egg && (
+          <EggScreen
+            species={creature.speciesId}
+            egg={creature.egg}
+            now={now}
+            onWarm={handleWarm}
+            // La eclosión y la casa llegan en el paso siguiente de la 1.8.
+            onHatch={() => {}}
+          />
         )}
       </OakFlow>
     </ScreenFrame>

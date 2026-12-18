@@ -90,10 +90,12 @@ Nombres definitivos mientras solo juguemos los dos.
 - Al elegir una criatura se recibe su huevo.
 - Eclosiona **1 hora** después. A la hora exacta ya cuenta como eclosionado.
 - La acción **"Dar calor"** adelanta 5 minutos. Se puede usar una vez cada 10 minutos, contados desde el último uso.
+- **El premio llega al apagarse el fuego [Propuesta]:** los 5 minutos se restan cuando terminan los 10 minutos de fuego, no al pulsar. Mientras arde, la cuenta «Nacerá en X min» baja minuto a minuto y, al apagarse, salta 5 minutos. Si el huevo iba a nacer antes de que se apague el fuego (faltaban menos de 10 minutos), nace a su hora sin premio; si el premio lo deja antes de ese momento (faltaban entre 10 y 15), nace justo al apagarse.
 - Si se intenta antes de que pasen esos 10 minutos, no ocurre nada y el huevo queda igual.
 - Cuando pasan exactamente 10 minutos, ya se puede volver a usar.
 - Un huevo que ya ha eclosionado no se puede calentar.
-- **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y un texto lo explica ("El fuego todavía está caliente. Espera a que se apague para encenderlo"). Una vez eclosionado el huevo, el botón desaparece.
+- **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y muestra lo que falta. Si se toca, un texto lo explica durante 4 segundos ("El fuego todavía está caliente. Espera a que se apague para encenderlo") [Propuesta]. Una vez eclosionado el huevo, el botón desaparece.
+- **Pantalla del huevo [Propuesta]:** con el fuego apagado sale «El huevo está frío. ¡Dale calor para que nazca antes!». Debajo del cuadro se lee «Nacerá en X min» (en segundos el último minuto) y el botón muestra lo que falta para poder volver a dar calor. Cuando llega la hora, el huevo tiembla con destellos, el botón desaparece y sale «¡Algo se mueve dentro! Tócalo.»: la eclosión empieza al tocarlo, para que nadie se la pierda.
 - **Diseño y fogata:** cada especie tiene un huevo distinto en estilo anime (`bulbasaur`, `charmander`, `squirtle`). La escena del huevo transcurre **siempre de noche** sobre el paisaje de su especie para que luzca la fogata. Debajo del huevo aparece la fogata con el fuego encendido durante los 10 minutos de espera y apagada cuando ya se puede dar calor. Al dar calor, la llama nace de los troncos con una capa por detrás del huevo y otra por delante lamiendo su base; la fogata es más ancha que el huevo, que flota encima; el huevo se ve más apagado por arriba y más claro y cálido por abajo donde le da la luz del fuego.
 - Nada malo le pasa al huevo si no se le hace caso.
 

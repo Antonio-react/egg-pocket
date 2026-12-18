@@ -15,6 +15,8 @@ export interface ActionButtonProps {
   fullWidth?: boolean
   type?: 'button' | 'submit'
   onClick?: () => void
+  /** Si se da, el botón desactivado se puede tocar (por ejemplo, para explicar por qué no funciona). */
+  onDisabledClick?: () => void
   className?: string
 }
 
@@ -31,18 +33,22 @@ export function ActionButton({
   fullWidth = true,
   type = 'button',
   onClick,
+  onDisabledClick,
   className = '',
 }: ActionButtonProps) {
   const cooldownText = formatCooldown(cooldownMs)
   const isOnCooldown = cooldownText.length > 0
   const isDisabled = disabled || isOnCooldown
   const secondaryText = isOnCooldown ? cooldownText : hint
+  // Desactivado pero tocable: `aria-disabled` en lugar de `disabled`, que bloquearía el toque.
+  const tappableWhenDisabled = isDisabled && onDisabledClick !== undefined
 
   return (
     <button
       type={type}
-      disabled={isDisabled}
-      onClick={onClick}
+      disabled={isDisabled && !tappableWhenDisabled}
+      aria-disabled={tappableWhenDisabled ? true : undefined}
+      onClick={isDisabled ? onDisabledClick : onClick}
       aria-label={
         isOnCooldown ? `${label}, disponible en ${cooldownText}` : undefined
       }
@@ -55,7 +61,7 @@ export function ActionButton({
       {icon && (
         <PixelIcon
           name={icon}
-          className={`h-5 w-5 shrink-0 ${
+          className={`h-6 w-6 shrink-0 ${
             isDisabled ? 'opacity-50 grayscale-[45%]' : ''
           }`.trim()}
         />

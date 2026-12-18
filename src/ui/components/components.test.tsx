@@ -283,6 +283,21 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(cooling).toContain('aria-label="Dar calor, disponible en 8 min"')
   })
 
+  it('con onDisabledClick, el ActionButton desactivado se ve igual pero se puede tocar', () => {
+    const markup = renderToStaticMarkup(
+      <ActionButton
+        label="Dar calor"
+        cooldownMs={8 * 60_000}
+        onDisabledClick={() => {}}
+      />,
+    )
+
+    expect(markup).not.toContain('disabled=""')
+    expect(markup).toContain('aria-disabled="true"')
+    expect(markup).toContain('bg-[#cfcabb]')
+    expect(markup).toContain('aria-label="Dar calor, disponible en 8 min"')
+  })
+
   it('renderiza CareActionButton con estado normal, al máximo y en enfriamiento', () => {
     const normal = renderToStaticMarkup(<CareActionButton action="feed" />)
     const maxed = renderToStaticMarkup(
