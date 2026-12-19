@@ -1,8 +1,5 @@
 import type { TimeOfDay, Timestamp } from './types.ts'
 
-/** Tiempo sin tocar nada tras despertar de noche antes de volver a dormirse (5 min). */
-export const NIGHT_WAKE_TIMEOUT_MS = 5 * 60 * 1000
-
 interface SeasonSchedule {
   readonly months: readonly number[]
   readonly dayStartHour: number

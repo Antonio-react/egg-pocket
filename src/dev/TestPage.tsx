@@ -5,10 +5,14 @@ import { advanceTime, clearPetCooldown } from './timeTravel.ts'
 
 const HOUR_MS = 60 * 60 * 1000
 
-/** Tamaños de móvil para probar: el ancho mínimo, el de referencia y el más alto. */
+/**
+ * Tamaños de móvil para probar: el ancho mínimo, el de referencia, un Android
+ * corriente y el iPhone con y sin barra.
+ */
 const PHONES = [
   { id: 'small', label: '320 × 568', width: 320, height: 568 },
   { id: 'base', label: '375 × 667', width: 375, height: 667 },
+  { id: 'android', label: '393 × 740 (Android)', width: 393, height: 740 },
   { id: 'safari', label: '440 × 763 (Safari)', width: 440, height: 763 },
   { id: 'tall', label: '440 × 894 (sin barra)', width: 440, height: 894 },
 ] as const
@@ -150,9 +154,9 @@ export function TestPage({ repository }: TestPageProps) {
       />
 
       <p className="max-w-xl text-center text-xs">
-        De noche (desde las 18:00 o 19:00 en invierno) la criatura duerme: se ve
-        con la hora real del móvil. Estos botones cambian la partida guardada en
-        este navegador.
+        De noche (desde las 19:00 en invierno, las 21:00 en primavera y otoño y
+        las 22:00 en verano) la criatura duerme: se ve con la hora real del
+        móvil. Estos botones cambian la partida guardada en este navegador.
       </p>
     </main>
   )
