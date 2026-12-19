@@ -127,7 +127,11 @@ export function EggScreen({
         className={`flex flex-col gap-3 ${hatched ? 'invisible' : ''}`}
       >
         <p className="font-pixel-body text-center text-[22px] leading-none text-[#c9cbe0] tabular-nums">
-          Nacerá en {formatClock(getTimeUntilHatchMs(egg, now))}
+          Nacerá en{' '}
+          {/* Con el fuego encendido la cuenta va a 1,5×: los números cambian de color. */}
+          <span className={fireLit ? 'animate-egg-clock-warm' : undefined}>
+            {formatClock(getTimeUntilHatchMs(egg, now))}
+          </span>
         </p>
         <ActionButton
           label="Dar calor"

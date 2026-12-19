@@ -740,6 +740,29 @@
   animation: hatch-eggshell 6.3s step-end forwards;
 }
 
+/* Cuenta del huevo con el fuego encendido: pasa despacio de amarillo a naranja rojizo. */
+@keyframes egg-clock-warm {
+  0%,
+  100% {
+    color: #ffd23f;
+  }
+  50% {
+    color: #ff4d12;
+  }
+}
+
+.animate-egg-clock-warm {
+  animation: egg-clock-warm 2.4s ease-in-out infinite;
+}
+
+/* Con «reducir movimiento», quieta en naranja. */
+@media (prefers-reduced-motion: reduce) {
+  .animate-egg-clock-warm {
+    animation: none;
+    color: #ff9a1f;
+  }
+}
+
 .animate-hatch-spark {
   opacity: 0;
   animation: hatch-spark var(--spark-duration) ease-out var(--spark-delay)

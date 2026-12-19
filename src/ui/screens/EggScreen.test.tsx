@@ -78,7 +78,8 @@ describe('EggScreen', () => {
   it('dice cuánto falta para que nazca como un cronómetro, redondeando hacia arriba', () => {
     const egg = createEgg(NOW)
 
-    expect(renderEgg(egg)).toContain('Nacerá en 60:00')
+    // Los números van en su propia caja, para poder latir con el fuego.
+    expect(renderEgg(egg)).toMatch(/Nacerá en <span[^>]*>60:00<\/span>/)
     expect(renderEgg(egg, egg.hatchAt - 61_000)).toContain('01:01')
     expect(renderEgg(egg, egg.hatchAt - 30_000)).toContain('00:30')
   })
@@ -87,6 +88,14 @@ describe('EggScreen', () => {
     const egg = warmEgg(createEgg(NOW), NOW)
 
     expect(renderEgg(egg, NOW + 60_000)).toContain('58:30')
+  })
+
+  it('con el fuego encendido, los números de la cuenta laten en naranja', () => {
+    const lit = renderEgg(warmEgg(createEgg(NOW), NOW), NOW + 60_000)
+    const cold = renderEgg(createEgg(NOW))
+
+    expect(lit).toMatch(/class="[^"]*animate-egg-clock-warm[^"]*">58:30</)
+    expect(cold).not.toContain('animate-egg-clock-warm')
   })
 
   it('cuando llega la hora, quita el botón y deja tocar el huevo', () => {
