@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { getHatchIntroMessages } from '../../game/hatchIntro.ts'
 import { HatchIntroScreen } from './HatchIntroScreen.tsx'
 
 function renderIntro(): string {
@@ -28,5 +29,13 @@ describe('HatchIntroScreen', () => {
     )
     expect(markup).toContain('<button')
     expect(markup).toContain('Toca para seguir')
+  })
+
+  it('guarda desde el principio el hueco de la frase más larga, para que Oak no salte', () => {
+    const markup = renderIntro()
+
+    for (const message of getHatchIntroMessages('Antonio', 'squirtle')) {
+      expect(markup).toContain(message)
+    }
   })
 })

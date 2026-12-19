@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { getHatchIntroMessages } from '../../game/hatchIntro.ts'
 import { INITIAL_NEEDS, calculateMood } from '../../game/needs.ts'
 import type { SpeciesId } from '../../game/types.ts'
-import { DialogueBox } from '../components/index.ts'
+import { DialogueBox, DialogueSlot } from '../components/index.ts'
 import { Creature } from '../creatures/index.ts'
 import { OAK_PANEL_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 import { OakScene } from './OakScene.tsx'
@@ -49,9 +49,12 @@ export function HatchIntroScreen({
         </div>
       </OakScene>
       <div className={OAK_PANEL_CLASS}>
-        <DialogueBox tapAnywhere onClick={handleNext}>
-          {messages[step]}
-        </DialogueBox>
+        {/* El hueco mide lo que la frase más larga: Oak no se mueve al pasar de frase. */}
+        <DialogueSlot reserve={messages}>
+          <DialogueBox className="min-h-0!" tapAnywhere onClick={handleNext}>
+            {messages[step]}
+          </DialogueBox>
+        </DialogueSlot>
         <p className="font-pixel-body grid min-h-8 grow place-items-center text-[24px] text-[#c9cbe0]">
           Toca para seguir
         </p>
