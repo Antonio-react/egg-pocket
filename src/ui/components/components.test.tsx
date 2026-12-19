@@ -197,6 +197,26 @@ describe('StatusPanel', () => {
     expect(staticClosed).not.toContain('animate-ui-cursor-blink')
   })
 
+  it('abierto, la flecha de cerrar también parpadea, salvo sin animación', () => {
+    const needs = { satiety: 80, hygiene: 90, happiness: 75 }
+    const animatedOpen = renderToStaticMarkup(
+      <StatusPanel name="Squirtle" level={1} needs={needs} open />,
+    )
+    const staticOpen = renderToStaticMarkup(
+      <StatusPanel
+        name="Squirtle"
+        level={1}
+        needs={needs}
+        open
+        animated={false}
+      />,
+    )
+
+    expect(animatedOpen).toContain('points="7,0 14,8 0,8"')
+    expect(animatedOpen).toContain('animate-ui-cursor-blink')
+    expect(staticOpen).not.toContain('animate-ui-cursor-blink')
+  })
+
   it('renderiza abierto a todo lo ancho e incluye los valores en aria-label para lectores de pantalla', () => {
     const expanded = renderToStaticMarkup(
       <StatusPanel
