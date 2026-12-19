@@ -8,6 +8,3 @@ export const SCREEN_BACKGROUND_CLASS = 'bg-[#2b2b2e]'
  */
 export const OAK_PANEL_CLASS =
   'flex min-h-[12.5rem] shrink-0 flex-col gap-4 p-4 max-[374px]:min-h-[14.25rem]'
-
-/** Cuadro de texto con el mismo alto fijo, para que el botón de debajo no se mueva. */
-export const OAK_DIALOGUE_CLASS = 'min-h-[7.25rem]! max-[374px]:min-h-[9rem]!'

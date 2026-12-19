@@ -33,7 +33,8 @@ export function CareActionBar({
           <CareActionButton
             key={action}
             action={action}
-            atMax={needs[needKey] >= MAX_NEED}
+            // Mimar siempre se puede: solo espera sus 30 minutos.
+            atMax={action !== 'pet' && needs[needKey] >= MAX_NEED}
             cooldownMs={action === 'pet' ? petCooldownMs : 0}
             disabled={disabled}
             onClick={() => onAction(action)}

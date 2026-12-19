@@ -9,6 +9,7 @@ import type {
 } from '../../game/types.ts'
 import { getCreatureAsset } from './assets.ts'
 import { CharmanderSprite } from './CharmanderSprite.tsx'
+import { EggshellBits } from './EggshellBits.tsx'
 import { POSE_ANIMATION_CLASS, getMoodLabelEs } from './metadata.ts'
 import { MoodAccents } from './MoodAccents.tsx'
 
@@ -19,6 +20,8 @@ export interface CreatureProps {
   timeOfDay?: TimeOfDay
   className?: string
   animated?: boolean
+  /** Recién nacida y sin limpiar todavía: los trozos de su cáscara siguen en el suelo. */
+  eggshell?: boolean
 }
 
 function isCurledSleepingPose(pose: CreaturePose): boolean {
@@ -94,6 +97,7 @@ export function Creature({
   timeOfDay = 'day',
   className = 'w-40 h-40',
   animated = true,
+  eggshell = false,
 }: CreatureProps) {
   const stageName = getSpeciesStage(species, stage).name
   const pose = getCreaturePose(mood)
@@ -111,6 +115,7 @@ export function Creature({
       {species === 'charmander' && isNight && (
         <FlameGroundLight pose={pose} animated={animated} />
       )}
+      {eggshell && <EggshellBits species={species} />}
       <div className={`relative h-full w-full ${bodyAnimation}`.trim()}>
         {species === 'charmander' ? (
           <CharmanderSprite

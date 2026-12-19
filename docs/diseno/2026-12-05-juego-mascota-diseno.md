@@ -90,11 +90,14 @@ Nombres definitivos mientras solo juguemos los dos.
 - Al elegir una criatura se recibe su huevo.
 - Eclosiona **1 hora** después. A la hora exacta ya cuenta como eclosionado.
 - La acción **"Dar calor"** adelanta 5 minutos. Se puede usar una vez cada 10 minutos, contados desde el último uso.
+- **El premio se gana mientras arde el fuego [Propuesta]:** al pulsar, la cuenta no salta. Durante los 10 minutos de fuego baja 1,5 veces más deprisa, así que al apagarse ha restado 15 minutos (los 10 que han pasado y los 5 de premio). Después vuelve a la velocidad normal. Si el huevo nace antes de que se apague el fuego, el premio también cuenta a esa velocidad: con 12 minutos por delante nace a los 8, y con 6, a los 4.
 - Si se intenta antes de que pasen esos 10 minutos, no ocurre nada y el huevo queda igual.
 - Cuando pasan exactamente 10 minutos, ya se puede volver a usar.
 - Un huevo que ya ha eclosionado no se puede calentar.
-- **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y un texto lo explica ("El fuego todavía está caliente. Espera a que se apague para encenderlo"). Una vez eclosionado el huevo, el botón desaparece.
+- **Interfaz:** mientras no se pueda dar calor, el botón aparece desactivado y muestra lo que falta. Si se toca, un texto lo explica durante 4 segundos ("El fuego sigue caliente. Espera a que se apague para encenderlo") [Propuesta]. Una vez eclosionado el huevo, el botón desaparece.
+- **Pantalla del huevo [Propuesta]:** con el fuego apagado sale «El huevo está frío. ¡Dale calor para que nazca antes!». Debajo del cuadro se lee «Nacerá en 60:00», un cronómetro con minutos y segundos, y el botón muestra lo que falta para poder volver a dar calor. Cuando llega la hora, el huevo tiembla con destellos, el botón y la cuenta desaparecen y abajo del todo sale «¡Algo se mueve dentro! Tócalo.»: la eclosión empieza al tocarlo, para que nadie se la pierda. El huevo y el paisaje no se mueven nunca: el cuadro de texto, la cuenta y el botón guardan su hueco aunque no se vean, y ese hueco se rellena con más suelo.
 - **Diseño y fogata:** cada especie tiene un huevo distinto en estilo anime (`bulbasaur`, `charmander`, `squirtle`). La escena del huevo transcurre **siempre de noche** sobre el paisaje de su especie para que luzca la fogata. Debajo del huevo aparece la fogata con el fuego encendido durante los 10 minutos de espera y apagada cuando ya se puede dar calor. Al dar calor, la llama nace de los troncos con una capa por detrás del huevo y otra por delante lamiendo su base; la fogata es más ancha que el huevo, que flota encima; el huevo se ve más apagado por arriba y más claro y cálido por abajo donde le da la luz del fuego.
+- **Eclosión [Propuesta]:** al llegar la hora el fuego se apaga, aunque le quedaran minutos, para que la criatura no se queme al nacer. Al tocar el huevo empieza la animación (unos 6 segundos, con CSS y los dibujos que ya hay, como la serie): el huevo brilla cada vez más, tiembla y se raja, sin rayos de luz, mientras la fogata se desvanece poco a poco; un destello lo vuelve blanco; esa luz toma la silueta de la criatura a la altura del huevo y cae al suelo; recupera sus colores, sonríe y da un saltito. El texto dice «¡El huevo está eclosionando!» desde que se toca el huevo y «¡Squirtle ha salido del cascarón!» (con el nombre de cada criatura) cuando toca el suelo. Con «reducir movimiento», el huevo solo se funde en la criatura en 1 segundo. La criatura nace al terminar la animación: si se cierra el juego a medias, al volver sigue el huevo esperando.
 - Nada malo le pasa al huevo si no se le hace caso.
 
 ### 5.3 Necesidades (tiempo real)
@@ -144,12 +147,12 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
 
 - **Dormida** (para que ningún descuido pase desapercibido de noche ni sin energía)
 
-| Qué le pasa                    | Qué se ve (pose)                            | Acentos                                                      |
-| ------------------------------ | ------------------------------------------- | ------------------------------------------------------------ |
-| Limpia                         | Dormida                                     | «zzz»                                                        |
-| Sucia                          | Dormida y sucia                             | «zzz»                                                        |
-| Hambrienta (saciedad < 25)     | El dibujo de dormida que toque              | «zzz» + bocadillo con manzana                                |
-| Se la toca (Fase 2, tarea 2.1) | Dormida con un ojo abierto (limpia o sucia) | Sin «zzz»; conserva la suciedad y la manzana si corresponden |
+| Qué le pasa                | Qué se ve (pose)                            | Acentos                                                      |
+| -------------------------- | ------------------------------------------- | ------------------------------------------------------------ |
+| Limpia                     | Dormida                                     | «zzz»                                                        |
+| Sucia                      | Dormida y sucia                             | «zzz»                                                        |
+| Hambrienta (saciedad < 25) | El dibujo de dormida que toque              | «zzz» + bocadillo con manzana                                |
+| Se la toca (desde la 1.8)  | Dormida con un ojo abierto (limpia o sucia) | Sin «zzz»; conserva la suciedad y la manzana si corresponden |
 
 > La tristeza y la suciedad no llevan acento porque ya se ven en el dibujo (llora o tiene manchas). Dormida no se ve triste: solo sucia o con hambre.
 
@@ -266,6 +269,16 @@ El profesor Oak guía al jugador hasta que tiene su huevo:
 2. **Elección:** se toca un huevo y se confirma con «¡Te elijo a ti!». Hasta confirmar, se puede tocar otro.
 3. **Explicación:** entrega el huevo, explica cuándo nace y cómo darle calor, y se despide.
 4. Se pasa a la pantalla del huevo.
+5. **Eclosión [Propuesta]:** al tocar el huevo listo se ve la animación (apartado 5.2).
+6. **Oak vuelve [Propuesta]:** con la criatura a su lado, dice frase a frase (se pasan tocando):
+   - «¡Enhorabuena, {nombre}! ¡Tu {criatura} ya ha salido del cascarón!»
+   - «A partir de hoy cuidarás de él. Sus barras te dirán lo que necesita.»
+   - «Si tiene hambre, dale de comer. Si está sucio, límpialo. Y dale mucho cariño.»
+   - «¡Espero que lo paséis muy bien juntos en vuestra nueva aventura!»
+   - «Pasaré de vez en cuando a ver cómo estáis. ¡Hasta pronto, {nombre}!»
+7. **Casa [Propuesta]:** la criatura en su paisaje, con la hora real, el cuadro del nombre y las barras y los botones de cuidar. El cuadro sale **abierto** justo después de este paso, para que se vea cómo funciona, y **cerrado** las siguientes veces que se abre el juego (no se guarda nada nuevo). Al cuidarla, el cuadro se queda como esté; si estaba cerrado con el «!» rojo y la acción sube la necesidad por encima de 25, el aviso desaparece.
+
+Al terminar la animación sale la flecha en el cuadro de texto: se pasa a Oak cuando el jugador toca, por si quiere quedarse mirando a su criatura. La criatura se guarda como nacida en ese toque; si se cierra el juego antes, al volver el huevo sigue listo y se ve otra vez la eclosión. Si se cierra mientras habla Oak, al volver se va directo a la casa. **Restos de cáscara [Propuesta, dibujo provisional]:** la criatura nace con la higiene a 49 a propósito, para que lo primero que haga el jugador sea limpiarla; pero entre 25 y 49 la criatura se ve limpia (el dibujo de sucia sale por debajo de 25) y solo avisa la barra naranja. Para que se vea que hay algo que limpiar, al nacer quedan en el suelo nueve trozos de la cáscara de su huevo, con los colores de la parte de abajo del huevo por fuera y crema por dentro. Se quitan la primera vez que se la limpia y ya no vuelven. No se guarda nada nuevo: la higiene guardada solo cambia al limpiar (siempre a 100), así que mientras siga en 49 es que nunca se la ha limpiado. Cada cambio de pantalla fuera de las de Oak (de Oak al huevo, de la eclosión a Oak, de Oak a la casa y del saludo al juego) se hace con un fundido a negro: medio segundo para irse y 0,7 s para aparecer. Los textos no empiezan a escribirse hasta que la pantalla nueva se ve entera.
 
 El huevo empieza a contar al confirmar la elección, no al terminar la explicación. Si se cierra el juego a medias, al volver se sigue por lo último guardado: con nombre, por la elección; con huevo, directamente por el juego.
 
@@ -295,9 +308,15 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
 
 - **Luna:** situada arriba a la derecha, algo separada de la esquina; siempre fija. El panel de necesidades abierto ocupa todo el ancho y la tapa mientras está abierto: la luna no se mueve. En pantallas estrechas, cada barra del panel pasa a su propia línea, debajo del nombre, para que siempre se lea bien. Sigue la fase real calculada a partir de la fecha (ciclo sinódico de ~29,53 días, sin conexión y coherente entre jugadores). El dibujo procede del mapa de la cara visible de la Luna de la NASA (Lunar Reconnaissance Orbiter / NASA Scientific Visualization Studio), citado en el proyecto.
 - **Reflejo en el lago:** de noche, la luna se refleja en el agua del paisaje de Squirtle, justo debajo de ella y con un brillo suave en movimiento. Brilla más cuanto más iluminada está y no aparece con luna nueva.
-- **Dormir y despertar (interacción completa en Fase 2, tras la tarea 2.1):** la criatura duerme cuando es de noche o cuando se queda sin energía (`<= 0`). Al tocarla dormida:
-  - **Si le queda energía (`> 0`):** abre un ojo (`peeking`), te ve y se despierta; ya puede jugar. Despertarla **no modifica ninguna barra** (evita subir felicidad tocándola sin parar). Si pasan **5 minutos** sin tocar nada de noche `[Propuesta]`, vuelve a dormirse.
-  - **Si no le queda energía (`<= 0`):** abre un ojo (`peeking`), te saluda y se vuelve a dormir.
+- **Dormir y despertar (desde la tarea 1.8) [Propuesta]:** la criatura duerme cuando es de noche (según la hora del móvil) o cuando se queda sin energía (`<= 0`). Al tocarla dormida, o al pulsar uno de los botones de cuidar:
+  - **Se despierta si le queda energía (`> 0`) o si alguna necesidad está baja (`< 25`: hambre, suciedad o tristeza).** Primero abre un ojo (`peeking`) y después se despierta del todo. Así, aunque esté agotada, se puede atender lo que necesita.
+  - **Si no le queda energía y todas sus necesidades están bien:** abre un ojo unos 2 segundos, te ve y sigue durmiendo.
+  - Despertarla **no modifica ninguna barra** (evita subir felicidad tocándola sin parar).
+  - Una vez despierta, si pasan **5 minutos** sin tocar nada (ni a ella ni los botones), vuelve a dormirse. Cada toque reinicia esa cuenta.
+  - Que esté despierta no se guarda: si se cierra el juego de noche, al volver está dormida otra vez.
+  - **Excepción: el día que nace.** Después de la eclosión no se duerme mientras el jugador siga en el juego, aunque sea de noche. Si naciera de noche y se durmiera nada más llegar a casa, el jugador no podría jugar con ella hasta el día siguiente. Al volver a abrir el juego, ya sigue las reglas normales. No se guarda nada nuevo.
+  - Mientras no exista la tarea 2.1, nada gasta energía y empieza con 5, así que siempre se despierta al tocarla. La regla ya cuenta con la energía para cuando llegue.
+- **Botones de cuidar (desde la tarea 1.8):** «Comer», «Limpiar» y «Mimar» funcionan a cualquier hora, también con la criatura dormida (cuentan como tocarla). «Comer» y «Limpiar» salen desactivados cuando su necesidad está al 100 %, porque no servirían de nada; solo se apagan, sin texto debajo, para que el botón no cambie de tamaño y el paisaje no salte. Mientras «Mimar» espera, el corazón sube y encoge un poco para que quepan los minutos debajo sin que el botón crezca: la barra de botones mide siempre lo mismo. «Mimar» **no se desactiva nunca por estar al 100 %**: mimarla siempre viene bien. Con la felicidad al 100 no suma nada ni empieza la espera, así que se puede mimar todas las veces que se quiera (se pondrá contenta cuando lleguen las animaciones de la #68); por debajo de 100 suma +24 y espera sus 30 minutos.
 
 ## 6. Arquitectura
 

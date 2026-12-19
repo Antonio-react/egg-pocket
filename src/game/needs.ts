@@ -317,6 +317,16 @@ export function getCreaturePose(mood: Mood): CreaturePose {
   return mood.base
 }
 
+/**
+ * Indica si junto a la criatura siguen los restos de su cáscara: desde que nace
+ * hasta que se la limpia por primera vez. La higiene guardada solo cambia al
+ * limpiar, y limpiar siempre la deja en 100, así que mientras siga siendo la del
+ * nacimiento es que nunca se la ha limpiado (el desgaste se calcula al leer).
+ */
+export function hasEggshellBits(state: NeedsState): boolean {
+  return state.hygiene === INITIAL_NEEDS.hygiene
+}
+
 /** Devuelve las necesidades que están bajas, en orden: saciedad, higiene y felicidad. */
 export function getLowNeeds(needs: Needs): (keyof Needs)[] {
   const low: (keyof Needs)[] = []

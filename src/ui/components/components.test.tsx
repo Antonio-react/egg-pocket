@@ -6,6 +6,8 @@ import {
   CareActionButton,
   clampNeedValue,
   DialogueBox,
+  DialogueSlot,
+  formatClock,
   formatCooldown,
   getNeedStatus,
   hasCriticalNeed,
@@ -63,6 +65,17 @@ describe('helpers y metadatos de componentes', () => {
     expect(formatCooldown(60_000)).toBe('1 min')
     expect(formatCooldown(61_000)).toBe('2 min')
     expect(formatCooldown(1_800_000)).toBe('30 min')
+  })
+
+  it('formatClock escribe el tiempo como un cronómetro, con minutos y segundos', () => {
+    expect(formatClock(3_600_000)).toBe('60:00')
+    expect(formatClock(3_150_000)).toBe('52:30')
+    expect(formatClock(61_000)).toBe('01:01')
+    // Los segundos se redondean hacia arriba: 00:00 solo cuando ya no falta nada.
+    expect(formatClock(1)).toBe('00:01')
+    expect(formatClock(0)).toBe('00:00')
+    expect(formatClock(-100)).toBe('00:00')
+    expect(formatClock(Number.NaN)).toBe('00:00')
   })
 })
 
@@ -184,6 +197,26 @@ describe('StatusPanel', () => {
     expect(staticClosed).not.toContain('animate-ui-cursor-blink')
   })
 
+  it('abierto, la flecha de cerrar también parpadea, salvo sin animación', () => {
+    const needs = { satiety: 80, hygiene: 90, happiness: 75 }
+    const animatedOpen = renderToStaticMarkup(
+      <StatusPanel name="Squirtle" level={1} needs={needs} open />,
+    )
+    const staticOpen = renderToStaticMarkup(
+      <StatusPanel
+        name="Squirtle"
+        level={1}
+        needs={needs}
+        open
+        animated={false}
+      />,
+    )
+
+    expect(animatedOpen).toContain('points="7,0 14,8 0,8"')
+    expect(animatedOpen).toContain('animate-ui-cursor-blink')
+    expect(staticOpen).not.toContain('animate-ui-cursor-blink')
+  })
+
   it('renderiza abierto a todo lo ancho e incluye los valores en aria-label para lectores de pantalla', () => {
     const expanded = renderToStaticMarkup(
       <StatusPanel
@@ -254,6 +287,36 @@ describe('DialogueBox', () => {
   })
 })
 
+describe('DialogueSlot', () => {
+  it('guarda el alto de la frase más larga con copias invisibles, y enseña su cuadro encima', () => {
+    const markup = renderToStaticMarkup(
+      <DialogueSlot reserve={['Frase corta.', 'Una frase bastante más larga.']}>
+        <DialogueBox>Frase corta.</DialogueBox>
+      </DialogueSlot>,
+    )
+
+    // Las copias no se ven ni las lee el lector de pantalla.
+    expect(markup.split('aria-hidden="true" class="invisible').length - 1).toBe(
+      2,
+    )
+    expect(markup).toContain('Una frase bastante más larga.')
+    // Todo en la misma celda: el hueco mide lo que la más alta.
+    expect(markup.split('col-start-1 row-start-1').length - 1).toBe(3)
+    // Por defecto el cuadro se pega arriba.
+    expect(markup).toContain('justify-start')
+  })
+
+  it('con align="bottom" el cuadro se apoya abajo y el hueco queda encima', () => {
+    const markup = renderToStaticMarkup(
+      <DialogueSlot reserve={['Frase.']} align="bottom">
+        <DialogueBox>Frase.</DialogueBox>
+      </DialogueSlot>,
+    )
+
+    expect(markup).toContain('justify-end')
+  })
+})
+
 describe('ActionButton, CareActionButton y CareActionBar', () => {
   it('renderiza ActionButton con tecla retro al pulsar y estilo deshabilitado con borde oscuro', () => {
     const enabled = renderToStaticMarkup(
@@ -269,7 +332,12 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(enabled).toContain('Dar calor')
     expect(enabled).toContain('font-pixel-body')
     expect(enabled).toContain('inset_0_-5px_0_0_#d9d2ba')
-    expect(enabled).toContain('active:shadow-[inset_0_5px_0_0_#d9d2ba]')
+    // Al pulsarlo se encoge un poco, como si se hundiera (salvo con «reducir movimiento»).
+    expect(enabled).toContain('active:scale-92')
+    expect(enabled).toContain('motion-reduce:active:scale-100')
+    // Se hunde deprisa y vuelve más despacio, para que se vea aunque el toque sea corto.
+    expect(enabled).toContain('active:duration-75')
+    expect(enabled).toContain('duration-200')
     expect(enabled).toContain('min-h-12')
     expect(enabled).not.toContain('disabled=""')
 
@@ -279,8 +347,24 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(disabled).toContain('text-[#5a5b66]')
 
     expect(cooling).toContain('disabled=""')
-    expect(cooling).toContain('8 min')
+    // En pantalla, como un cronómetro; el lector de pantalla lo dice en minutos.
+    expect(cooling).toContain('· 08:00')
     expect(cooling).toContain('aria-label="Dar calor, disponible en 8 min"')
+  })
+
+  it('con onDisabledClick, el ActionButton desactivado se ve igual pero se puede tocar', () => {
+    const markup = renderToStaticMarkup(
+      <ActionButton
+        label="Dar calor"
+        cooldownMs={8 * 60_000}
+        onDisabledClick={() => {}}
+      />,
+    )
+
+    expect(markup).not.toContain('disabled=""')
+    expect(markup).toContain('aria-disabled="true"')
+    expect(markup).toContain('bg-[#cfcabb]')
+    expect(markup).toContain('aria-label="Dar calor, disponible en 8 min"')
   })
 
   it('renderiza CareActionButton con estado normal, al máximo y en enfriamiento', () => {
@@ -293,18 +377,27 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     )
 
     expect(normal).toContain('Comer')
-    expect(normal).toContain('min-h-[4.75rem]')
+    expect(normal).toContain('min-h-19')
     expect(normal).toContain('inset_0_-5px_0_0_#d9d2ba')
     expect(normal).not.toContain('disabled=""')
 
     expect(maxed).toContain('Limpiar')
-    expect(maxed).toContain('Al máximo')
+    // Al máximo solo se desactiva: sin segunda línea, para que no cambie de tamaño.
+    expect(maxed).not.toContain('Al máximo')
+    expect(maxed).toContain('aria-label="Limpiar, al máximo"')
     expect(maxed).toContain('disabled=""')
     expect(maxed).toContain('bg-[#cfcabb]')
 
     expect(cooling).toContain('Mimar')
     expect(cooling).toContain('28 min')
     expect(cooling).toContain('disabled=""')
+
+    // Con los minutos, el icono sube y encoge para que el botón no cambie de alto.
+    expect(cooling).toContain('h-5.5 w-5.5')
+    expect(cooling).toContain('pt-1 pb-1')
+    expect(normal).toContain('h-7 w-7')
+    expect(normal).toContain('pt-2.5 pb-3')
+    expect(maxed).toContain('h-7 w-7')
   })
 
   it('renderiza CareActionBar con las 3 acciones y desactiva automáticamente las que están a 100 o bloqueadas', () => {
@@ -326,11 +419,21 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(bar).toContain('role="group"')
     expect(bar).toContain('Comer')
     expect(bar).toContain('Limpiar')
-    expect(bar).toContain('Al máximo')
+    expect(bar).toContain('aria-label="Limpiar, al máximo"')
     expect(bar).toContain('Mimar')
     expect(bar).toContain('15 min')
     expect(bar.match(/disabled=""/g)).toHaveLength(2)
 
     expect(allDisabled.match(/disabled=""/g)).toHaveLength(3)
+
+    // Mimar no se desactiva al 100 %: siempre viene bien.
+    const fullHappiness = renderToStaticMarkup(
+      <CareActionBar
+        needs={{ satiety: 50, hygiene: 50, happiness: 100 }}
+        onAction={() => {}}
+      />,
+    )
+    expect(fullHappiness).not.toContain('al máximo')
+    expect(fullHappiness).not.toContain('disabled=""')
   })
 })

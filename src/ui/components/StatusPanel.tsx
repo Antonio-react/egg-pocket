@@ -105,7 +105,9 @@ export function StatusPanel({
             <svg
               viewBox="0 0 14 8"
               aria-hidden="true"
-              className="h-2 w-[14px] shrink-0 text-[#23263b]"
+              className={`h-2 w-[14px] shrink-0 text-[#23263b] ${
+                animated ? 'animate-ui-cursor-blink' : ''
+              }`.trim()}
             >
               <polygon points="7,0 14,8 0,8" fill="currentColor" />
             </svg>

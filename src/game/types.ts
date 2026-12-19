@@ -140,7 +140,10 @@ export interface Species {
 
 /** Estado del huevo antes de eclosionar. */
 export interface EggState {
-  /** Marca de tiempo (ms) en la que el huevo puede eclosionar. */
+  /**
+   * Marca de tiempo (ms) de eclosión con todos los premios de «Dar calor» ya restados.
+   * El del último calor se gana poco a poco mientras arde el fuego: la cuenta real la da `getTimeUntilHatchMs`.
+   */
   hatchAt: Timestamp
   /** Marca de tiempo (ms) del último uso de «Dar calor» (cada 10 min), o `null` si nunca se usó. */
   lastWarmedAt: Timestamp | null

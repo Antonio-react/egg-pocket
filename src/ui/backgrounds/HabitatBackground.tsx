@@ -7,6 +7,7 @@ import type {
   Timestamp,
 } from '../../game/types.ts'
 import {
+  GROUND_COLORS,
   SKY_COLORS,
   getBackgroundAsset,
   getLavaOverlayAsset,
@@ -22,6 +23,18 @@ export interface HabitatBackgroundProps {
   animated?: boolean
   className?: string
   children?: ReactNode
+  /**
+   * Lo que va debajo del dibujo (cuadros de texto, botones), sobre más suelo. Así su
+   * alto no mueve el paisaje: el dibujo se apoya encima y el hueco se rellena de suelo.
+   */
+  ground?: ReactNode
+}
+
+/** El final del tinte de cada momento, para que el suelo añadido empalme con el dibujo. */
+const GROUND_TINT_COLOR: Readonly<Record<TimeOfDay, string | null>> = {
+  day: null,
+  afternoon: 'rgba(120,70,115,0.22)',
+  night: 'rgba(14,17,42,0.62)',
 }
 
 const IMAGE_FILTER_CLASS: Readonly<Record<TimeOfDay, string>> = {
@@ -80,6 +93,7 @@ export function HabitatBackground({
   animated = true,
   className = '',
   children,
+  ground,
 }: HabitatBackgroundProps) {
   const backgroundAsset = getBackgroundAsset(species)
   const lavaAsset = getLavaOverlayAsset(species)
@@ -97,11 +111,13 @@ export function HabitatBackground({
         ? 'brightness-110 saturate-115'
         : 'opacity-95'
 
-  return (
+  const scene = (
     <div
-      data-species={species}
-      data-time-of-day={timeOfDay}
-      className={`relative overflow-hidden ${className}`.trim()}
+      data-species={ground === undefined ? species : undefined}
+      data-time-of-day={ground === undefined ? timeOfDay : undefined}
+      className={`relative overflow-hidden ${
+        ground === undefined ? className : 'min-h-0 flex-1'
+      }`.trim()}
     >
       <div
         aria-hidden="true"
@@ -171,6 +187,36 @@ export function HabitatBackground({
       )}
 
       <div className="relative z-10 h-full w-full">{children}</div>
+    </div>
+  )
+
+  if (ground === undefined) return scene
+
+  const groundTint = GROUND_TINT_COLOR[timeOfDay]
+
+  return (
+    <div
+      data-species={species}
+      data-time-of-day={timeOfDay}
+      className={`flex flex-col ${className}`.trim()}
+    >
+      {scene}
+      <div className="relative shrink-0">
+        {/* El mismo filtro y el mismo tinte que el dibujo, para que no se note la unión. */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${IMAGE_FILTER_CLASS[timeOfDay]}`.trim()}
+          style={{ backgroundColor: GROUND_COLORS[species] }}
+        />
+        {groundTint !== null && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{ backgroundColor: groundTint }}
+          />
+        )}
+        <div className="relative z-10">{ground}</div>
+      </div>
     </div>
   )
 }
