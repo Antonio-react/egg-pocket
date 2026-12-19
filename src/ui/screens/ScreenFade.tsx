@@ -1,4 +1,5 @@
-import { type ReactNode, useEffect, useState } from 'react'
+import { type ReactNode, useContext, useEffect, useRef, useState } from 'react'
+import { TypewriterPauseContext } from '../../hooks/useTypewriter.ts'
 
 /** Lo que tarda la pantalla que se va en fundirse a negro. */
 export const SCREEN_FADE_OUT_MS = 500
@@ -15,23 +16,28 @@ export interface ScreenFadeProps {
 /**
  * Cambia de pantalla con un fundido a negro en lugar de saltar de golpe. Mientras
  * la pantalla vieja se oscurece sigue a la vista tal como estaba; el velo tapa los
- * toques para que no se pulse nada a medio cambio.
+ * toques para que no se pulse nada a medio cambio. Los textos no empiezan a
+ * escribirse hasta que la pantalla nueva se ve entera.
  */
 export function ScreenFade({ screenKey, children }: ScreenFadeProps) {
-  // La pantalla a la vista y lo último que se pintó de ella, para seguir
-  // enseñándolo mientras se oscurece aunque ya toque otra.
-  const [shown, setShown] = useState({ key: screenKey, screen: children })
+  // La pantalla que está a la vista: cambia al terminar de oscurecerse.
+  const [shownKey, setShownKey] = useState(screenKey)
   const [fadingIn, setFadingIn] = useState(false)
-  const leaving = screenKey !== shown.key
+  const leaving = screenKey !== shownKey
+  // Lo último que se pintó de esa pantalla, para seguir enseñándolo mientras se
+  // oscurece aunque ya toque otra. Va en un ref y no en el estado: guardarlo en el
+  // estado obligaba a pintar dos veces cada segundo, con cada tic del reloj.
+  const lastScreen = useRef(children)
+  const parentPaused = useContext(TypewriterPauseContext)
 
-  if (!leaving && children !== shown.screen) {
-    setShown({ key: screenKey, screen: children })
-  }
+  useEffect(() => {
+    if (!leaving) lastScreen.current = children
+  })
 
   useEffect(() => {
     if (!leaving) return
     const id = setTimeout(() => {
-      setShown((current) => ({ ...current, key: screenKey }))
+      setShownKey(screenKey)
       setFadingIn(true)
     }, SCREEN_FADE_OUT_MS)
     return () => clearTimeout(id)
@@ -44,8 +50,10 @@ export function ScreenFade({ screenKey, children }: ScreenFadeProps) {
   }, [fadingIn])
 
   return (
-    <>
-      {leaving ? shown.screen : children}
+    <TypewriterPauseContext value={parentPaused || leaving || fadingIn}>
+      {/* A propósito: mientras se oscurece se enseña lo último que se pintó, sin actualizarlo. */}
+      {/* oxlint-disable-next-line react/refs */}
+      {leaving ? lastScreen.current : children}
       {(leaving || fadingIn) && (
         <div
           key={leaving ? 'out' : 'in'}
@@ -55,6 +63,6 @@ export function ScreenFade({ screenKey, children }: ScreenFadeProps) {
           }`}
         />
       )}
-    </>
+    </TypewriterPauseContext>
   )
 }
