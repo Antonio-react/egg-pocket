@@ -26,6 +26,12 @@ export interface HomeScreenProps {
    */
   justHatched: boolean
   onCareAction: (action: CareAction) => void
+  /**
+   * Pone la hora al día y la devuelve. `now` se refresca cada segundo y puede ir
+   * casi un segundo atrasada: al tocarla se usa la hora de verdad, para que el
+   * ojo abierto dure sus 2 segundos enteros.
+   */
+  refreshNow?: () => Timestamp
 }
 
 /**
@@ -37,6 +43,7 @@ export function HomeScreen({
   now,
   justHatched,
   onCareAction,
+  refreshNow = Date.now,
 }: HomeScreenProps) {
   // Solo de esta sesión: al volver a abrir el juego, de noche vuelve a estar dormida.
   const [awakeUntil, setAwakeUntil] = useState<Timestamp | null>(null)
@@ -58,7 +65,13 @@ export function HomeScreen({
 
   function touch() {
     if (peeking) return
-    const result = touchCreature({ now, needs, energy, awakeUntil })
+    const touchedAt = refreshNow()
+    const result = touchCreature({
+      now: touchedAt,
+      needs: getCurrentNeeds(creature.needs, touchedAt),
+      energy,
+      awakeUntil,
+    })
     setPeekUntil(result.peekUntil)
     setAwakeUntil(result.awakeUntil)
   }
@@ -99,11 +112,13 @@ export function HomeScreen({
             />
           </div>
           <div className="flex justify-center pb-[12%]">
-            {sleeping ? (
+            {/* A la hora de dormir se puede tocar siempre: dormida la despierta,
+                despierta le reinicia los 5 minutos antes de volver a dormirse. */}
+            {sleepTime ? (
               <button
                 type="button"
                 onClick={touch}
-                aria-label={`Despertar a ${creature.nickname}`}
+                aria-label={`${sleeping ? 'Despertar' : 'Tocar'} a ${creature.nickname}`}
                 className="cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
               >
                 {creatureImage}

@@ -104,6 +104,7 @@ export function App({ repository }: AppProps) {
               now={now}
               justHatched={justHatched}
               onCareAction={handleCareAction}
+              refreshNow={refresh}
             />
           ) : null}
         </ScreenFade>
