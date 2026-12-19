@@ -6,8 +6,7 @@ import {
 } from '../../game/egg.ts'
 import {
   EGG_COLD_MESSAGE,
-  EGG_HATCHING_ACTION,
-  EGG_HATCHING_NOTICE,
+  EGG_HATCHING_MESSAGE,
   EGG_HATCHING_PROGRESS_MESSAGE,
   EGG_WARM_MESSAGE,
   getBornMessage,
@@ -15,8 +14,8 @@ import {
 import { getSpecies } from '../../game/data/species.ts'
 import type { EggState, SpeciesId, Timestamp } from '../../game/types.ts'
 import { HabitatBackground } from '../backgrounds/index.ts'
-import { ActionButton, DialogueBox } from '../components/index.ts'
-import { formatCooldown } from '../components/metadata.ts'
+import { ActionButton, DialogueBox, DialogueSlot } from '../components/index.ts'
+import { formatClock } from '../components/metadata.ts'
 import { Egg, HatchAnimation, type HatchStage } from '../creatures/index.ts'
 import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
@@ -72,25 +71,75 @@ export function EggScreen({
     onWarm()
   }
 
-  // El aviso a la izquierda y «Tócalo.» centrado en el hueco que queda a su derecha.
   const message =
-    hatchStage === 'born' ? (
-      getBornMessage(getSpecies(species).name)
-    ) : hatchStage === 'hatching' ? (
-      EGG_HATCHING_PROGRESS_MESSAGE
-    ) : hatched ? (
-      <span className="flex flex-wrap gap-x-4">
-        <span>{EGG_HATCHING_NOTICE}</span>
-        <span className="flex-1 text-center">{EGG_HATCHING_ACTION}</span>
-      </span>
-    ) : !fireLit ? (
-      EGG_COLD_MESSAGE
-    ) : warmHintShown ? (
-      EGG_WARM_MESSAGE
-    ) : null
+    hatchStage === 'born'
+      ? getBornMessage(getSpecies(species).name)
+      : hatchStage === 'hatching'
+        ? EGG_HATCHING_PROGRESS_MESSAGE
+        : hatched
+          ? EGG_HATCHING_MESSAGE
+          : !fireLit
+            ? EGG_COLD_MESSAGE
+            : warmHintShown
+              ? EGG_WARM_MESSAGE
+              : null
 
   const eggImage = (
     <Egg species={species} warming={fireLit} readyToHatch={hatched} />
+  )
+
+  // Todas las frases que pueden salir: la más larga marca el alto del hueco del cuadro,
+  // así el paisaje no salta al aparecer, cambiar o quitarse la frase.
+  const allMessages = [
+    EGG_COLD_MESSAGE,
+    EGG_WARM_MESSAGE,
+    EGG_HATCHING_MESSAGE,
+    EGG_HATCHING_PROGRESS_MESSAGE,
+    getBornMessage(getSpecies(species).name),
+  ]
+
+  const dialogue = hatchDone ? (
+    <DialogueBox
+      className={FITTED_DIALOGUE_CLASS}
+      tapAnywhere
+      onClick={onHatch}
+    >
+      {message}
+    </DialogueBox>
+  ) : (
+    message !== null && (
+      <DialogueBox className={FITTED_DIALOGUE_CLASS}>{message}</DialogueBox>
+    )
+  )
+
+  // Con la flecha, el toque vale en toda la pantalla: por encima del paisaje.
+  const bottom = (
+    <div
+      className={`relative flex flex-col gap-3 p-4 ${hatchDone ? 'z-20' : ''}`}
+    >
+      {/* Sobre el suelo, el cuadro se apoya junto a la cuenta: el hueco que sobra es más suelo. */}
+      <DialogueSlot reserve={allMessages} align="bottom">
+        {!hatched && dialogue}
+      </DialogueSlot>
+      {/* Al eclosionar se esconden, pero guardan su sitio para que el huevo no se mueva. */}
+      <div
+        aria-hidden={hatched || undefined}
+        className={`flex flex-col gap-3 ${hatched ? 'invisible' : ''}`}
+      >
+        <p className="font-pixel-body text-center text-[22px] leading-none text-[#c9cbe0] tabular-nums">
+          Nacerá en {formatClock(getTimeUntilHatchMs(egg, now))}
+        </p>
+        <ActionButton
+          label="Dar calor"
+          icon="flame"
+          cooldownMs={getWarmCooldownRemainingMs(egg, now)}
+          onClick={handleWarm}
+          onDisabledClick={() => setWarmHintTap((tap) => tap + 1)}
+        />
+      </div>
+      {/* Con el huevo listo ya no queda nada debajo: el cuadro baja al fondo. */}
+      {hatched && <div className="absolute inset-x-4 bottom-4">{dialogue}</div>}
+    </div>
   )
 
   return (
@@ -102,6 +151,7 @@ export function EggScreen({
         timeOfDay="night"
         now={now}
         className="min-h-0 flex-1"
+        ground={bottom}
       >
         <div className="flex h-full items-end justify-center pb-[12%]">
           {hatching ? (
@@ -124,40 +174,6 @@ export function EggScreen({
           )}
         </div>
       </HabitatBackground>
-      {/* Con la flecha, el toque vale en toda la pantalla: por encima del paisaje. */}
-      <div
-        className={`flex shrink-0 flex-col gap-3 p-4 ${hatchDone ? 'relative z-20' : ''}`}
-      >
-        {hatchDone ? (
-          <DialogueBox
-            className={FITTED_DIALOGUE_CLASS}
-            tapAnywhere
-            onClick={onHatch}
-          >
-            {message}
-          </DialogueBox>
-        ) : (
-          message !== null && (
-            <DialogueBox className={FITTED_DIALOGUE_CLASS}>
-              {message}
-            </DialogueBox>
-          )
-        )}
-        {!hatched && (
-          <>
-            <p className="font-pixel-body text-center text-[22px] leading-none text-[#c9cbe0] tabular-nums">
-              Nacerá en {formatCooldown(getTimeUntilHatchMs(egg, now))}
-            </p>
-            <ActionButton
-              label="Dar calor"
-              icon="flame"
-              cooldownMs={getWarmCooldownRemainingMs(egg, now)}
-              onClick={handleWarm}
-              onDisabledClick={() => setWarmHintTap((tap) => tap + 1)}
-            />
-          </>
-        )}
-      </div>
     </main>
   )
 }

@@ -5,9 +5,11 @@ export {
   type CareActionButtonProps,
 } from './CareActionButton.tsx'
 export { DialogueBox, type DialogueBoxProps } from './DialogueBox.tsx'
+export { DialogueSlot, type DialogueSlotProps } from './DialogueSlot.tsx'
 export {
   CARE_ACTION_META,
   clampNeedValue,
+  formatClock,
   formatCooldown,
   getNeedStatus,
   hasCriticalNeed,

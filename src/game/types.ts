@@ -142,7 +142,7 @@ export interface Species {
 export interface EggState {
   /**
    * Marca de tiempo (ms) de eclosión con todos los premios de «Dar calor» ya restados.
-   * El del último calor no vale hasta que se apaga el fuego: la hora real la da `getHatchAt`.
+   * El del último calor se gana poco a poco mientras arde el fuego: la cuenta real la da `getTimeUntilHatchMs`.
    */
   hatchAt: Timestamp
   /** Marca de tiempo (ms) del último uso de «Dar calor» (cada 10 min), o `null` si nunca se usó. */

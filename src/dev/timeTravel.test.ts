@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createCreature, hatchCreature } from '../game/creature.ts'
-import { getHatchAt, isHatched } from '../game/egg.ts'
+import { isHatched } from '../game/egg.ts'
 import {
   getCurrentNeeds,
   getPetCooldownRemainingMs,
@@ -44,7 +44,8 @@ describe('advanceTime', () => {
 
     // Con el fuego ya apagado, el premio cuenta: nace justo a la hora guardada.
     expect(egg?.lastWarmedAt).toBe(NOW - HOUR)
-    expect(egg && getHatchAt(egg)).toBe(NOW)
+    expect(egg && isHatched(egg, NOW - 1)).toBe(false)
+    expect(egg && isHatched(egg, NOW)).toBe(true)
   })
 
   it('con la criatura nacida, las necesidades bajan como si hubieran pasado esas horas', () => {

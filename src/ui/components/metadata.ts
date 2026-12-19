@@ -102,6 +102,20 @@ export function hasCriticalNeed(needs: Needs): boolean {
 }
 
 /**
+ * Escribe el tiempo como un cronómetro, `mm:ss`. Los segundos se redondean hacia
+ * arriba, para que `00:00` solo salga cuando ya no falta nada.
+ */
+export function formatClock(remainingMs: number): string {
+  const totalSeconds =
+    Number.isFinite(remainingMs) && remainingMs > 0
+      ? Math.ceil(remainingMs / 1000)
+      : 0
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
+}
+
+/**
  * Formatea el tiempo restante de enfriamiento de forma compacta en español
  * (`45 s` si queda menos de 1 minuto, `28 min` en el resto, o `''` si ya está listo).
  */

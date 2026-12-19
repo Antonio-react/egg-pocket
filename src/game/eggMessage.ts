@@ -7,16 +7,10 @@ export const EGG_COLD_MESSAGE =
 
 /** Frase mientras el fuego sigue encendido y todavía no se puede dar calor. */
 export const EGG_WARM_MESSAGE =
-  'El fuego todavía está caliente. Espera a que se apague para encenderlo.'
+  'El fuego sigue caliente. Espera a que se apague para encenderlo.'
 
-/** Aviso de que el huevo ya puede abrirse. */
-export const EGG_HATCHING_NOTICE = '¡Algo se mueve dentro!'
-
-/** Lo que tiene que hacer el jugador para abrirlo. */
-export const EGG_HATCHING_ACTION = 'Tócalo.'
-
-/** Frase completa cuando el huevo ya puede abrirse y espera a que lo toquen. */
-export const EGG_HATCHING_MESSAGE = `${EGG_HATCHING_NOTICE} ${EGG_HATCHING_ACTION}`
+/** Frase cuando el huevo ya puede abrirse y espera a que lo toquen. */
+export const EGG_HATCHING_MESSAGE = '¡Algo se mueve dentro! Tócalo.'
 
 /** Frase mientras dura la eclosión, desde que se toca el huevo. */
 export const EGG_HATCHING_PROGRESS_MESSAGE = '¡El huevo está eclosionando!'
