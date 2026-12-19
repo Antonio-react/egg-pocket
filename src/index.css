@@ -626,6 +626,18 @@
   }
 }
 
+/* Restos de cáscara: aparecen de golpe con el destello en blanco (2,8 s), cuando ya no se ve el huevo. */
+@keyframes hatch-eggshell {
+  0%,
+  44.3% {
+    visibility: hidden;
+  }
+  44.4%,
+  100% {
+    visibility: visible;
+  }
+}
+
 /* Chispa que sale del centro hacia (--spark-x, --spark-y); cada una con su retraso y duración. */
 @keyframes hatch-spark {
   0% {
@@ -724,6 +736,10 @@
   animation: hatch-creature-white 6.3s linear forwards;
 }
 
+.animate-hatch-eggshell {
+  animation: hatch-eggshell 6.3s step-end forwards;
+}
+
 .animate-hatch-spark {
   opacity: 0;
   animation: hatch-spark var(--spark-duration) ease-out var(--spark-delay)
@@ -773,7 +789,8 @@
     animation: hatch-fade-out 1s linear forwards;
   }
 
-  .animate-hatch-creature {
+  .animate-hatch-creature,
+  .animate-hatch-eggshell {
     animation: hatch-fade-in 1s linear forwards;
   }
 

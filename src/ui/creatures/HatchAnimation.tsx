@@ -3,6 +3,7 @@ import { INITIAL_NEEDS, calculateMood } from '../../game/needs.ts'
 import type { SpeciesId } from '../../game/types.ts'
 import { CAMPFIRE_ASSETS, getEggAsset } from './assets.ts'
 import { Creature } from './Creature.tsx'
+import { EggshellBits } from './EggshellBits.tsx'
 
 /** Lo que dura la eclosión: brillo y grietas, destello, la luz toma su forma, colores y saltito. */
 export const HATCH_ANIMATION_MS = 6300
@@ -207,6 +208,13 @@ export function HatchAnimation({
             />
           ))}
         </svg>
+      </div>
+
+      {/* Restos de cáscara: salen en el destello, cuando desaparece el huevo, y se
+          quedan en el suelo. Con la misma caja que la criatura, para que estén en
+          el mismo sitio que luego en la casa. */}
+      <div className="animate-hatch-eggshell pointer-events-none absolute bottom-0 left-1/2 z-20 -ml-20 h-40 w-40">
+        <EggshellBits species={species} />
       </div>
 
       {/* La criatura, de pie donde estaba la fogata: primero blanca y luego con sus colores */}

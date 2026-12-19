@@ -13,6 +13,13 @@ describe('HatchAnimation', () => {
     expect(HATCH_ANIMATION_MS).toBe(6300)
   })
 
+  it('deja en el suelo los restos de cáscara, que aparecen con el destello', () => {
+    const markup = renderHatch()
+
+    expect(markup).toContain('data-accent="eggshell"')
+    expect(markup).toContain('animate-hatch-eggshell')
+  })
+
   it('tiene el huevo que tiembla y se raja, el halo y el destello', () => {
     const markup = renderHatch()
 
