@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTypewriter } from '../../hooks/useTypewriter.ts'
-import { RETRO_FRAME_CLASS } from './metadata.ts'
+import { getDialogueBoxClass } from './metadata.ts'
 
 export interface DialogueBoxProps {
   children: ReactNode
@@ -32,10 +32,7 @@ export function DialogueBox({
   const hasIndicator = showIndicator ?? Boolean(onClick)
   const shouldAnimate = animatedIndicator ?? Boolean(onClick)
 
-  const baseClass =
-    `font-pixel-body relative min-h-[5rem] w-full px-4 py-3 text-[24px] leading-[1.15] ${
-      hasIndicator ? 'pr-9' : ''
-    } ${RETRO_FRAME_CLASS} ${className}`.trim()
+  const baseClass = getDialogueBoxClass(hasIndicator, className)
 
   // El texto entero ocupa su sitio desde el principio, para que la caja no crezca al escribir.
   const content =

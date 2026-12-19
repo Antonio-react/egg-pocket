@@ -53,6 +53,20 @@ export const RETRO_FRAME_CLASS =
   'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_0_0_3px_#fbf7e9,inset_0_0_0_6px_#d9d2ba]'
 
 /**
+ * Clases del cuadro de diálogo: letra, relleno y marco. Las usan `DialogueBox` y
+ * las copias invisibles de `DialogueSlot`, para que las dos midan lo mismo.
+ * Con flecha deja sitio a la derecha (`pr-9`).
+ */
+export function getDialogueBoxClass(
+  hasIndicator: boolean,
+  className = '',
+): string {
+  return `font-pixel-body relative min-h-[5rem] w-full px-4 py-3 text-[24px] leading-[1.15] ${
+    hasIndicator ? 'pr-9' : ''
+  } ${RETRO_FRAME_CLASS} ${className}`.trim()
+}
+
+/**
  * Estilos de botón retro habilitado con franja beige inferior tipo tecla. Al
  * pulsarlo se encoge un poco, como si se hundiera; con «reducir movimiento», no.
  * Se hunde deprisa (75 ms) y vuelve más despacio (200 ms): así se ve aunque el

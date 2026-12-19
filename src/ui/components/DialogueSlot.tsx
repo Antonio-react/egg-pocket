@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { DialogueBox } from './DialogueBox.tsx'
+import { getDialogueBoxClass } from './metadata.ts'
 
 export interface DialogueSlotProps {
   /** Todas las frases que pueden salir en este hueco. */
@@ -32,10 +32,10 @@ export function DialogueSlot({
           aria-hidden="true"
           className="invisible col-start-1 row-start-1"
         >
-          {/* Con flecha, que deja menos sitio al texto: así se reserva el caso más alto. */}
-          <DialogueBox className="min-h-0!" showIndicator>
-            {text}
-          </DialogueBox>
+          {/* Texto quieto con las clases del cuadro: mide lo mismo sin máquina de
+              escribir ni avisos para el lector de pantalla. Con el sitio de la
+              flecha, que deja menos para el texto: así se reserva el caso más alto. */}
+          <div className={getDialogueBoxClass(true, 'min-h-0!')}>{text}</div>
         </div>
       ))}
       <div

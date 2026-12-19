@@ -60,19 +60,19 @@ describe('EggScreen', () => {
     expect(markup).toContain('aria-disabled="true"')
     expect(markup).toContain('Dar calor, disponible en 9 min')
     // La explicación solo sale al tocar el botón desactivado: aquí solo está
-    // la copia invisible que guarda el hueco (cada cuadro la escribe 2 veces:
-    // una para el lector de pantalla y otra en pantalla).
-    expect(countOf(markup, EGG_WARM_MESSAGE)).toBe(2)
+    // la copia invisible que guarda el hueco.
+    expect(countOf(markup, EGG_WARM_MESSAGE)).toBe(1)
   })
 
   it('guarda el hueco del cuadro con todas las frases, invisibles, para que el paisaje no salte', () => {
     const markup = renderEgg(createEgg(NOW))
 
     expect(markup).toContain('aria-hidden="true" class="invisible')
-    // Cada cuadro escribe su frase 2 veces; la del frío sale además a la vista.
-    expect(countOf(markup, EGG_WARM_MESSAGE)).toBe(2)
-    expect(countOf(markup, EGG_HATCHING_MESSAGE)).toBe(2)
-    expect(countOf(markup, EGG_COLD_MESSAGE)).toBe(4)
+    // Cada copia escribe su frase 1 vez. La del frío sale además a la vista, en
+    // un cuadro que la escribe 2 (una para el lector de pantalla y otra en pantalla).
+    expect(countOf(markup, EGG_WARM_MESSAGE)).toBe(1)
+    expect(countOf(markup, EGG_HATCHING_MESSAGE)).toBe(1)
+    expect(countOf(markup, EGG_COLD_MESSAGE)).toBe(3)
   })
 
   it('dice cuánto falta para que nazca como un cronómetro, redondeando hacia arriba', () => {

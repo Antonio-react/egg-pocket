@@ -315,6 +315,20 @@ describe('DialogueSlot', () => {
 
     expect(markup).toContain('justify-end')
   })
+
+  it('las copias son texto quieto: sin máquina de escribir ni avisos repetidos para el lector de pantalla', () => {
+    const markup = renderToStaticMarkup(
+      <DialogueSlot reserve={['Una frase.', 'Otra frase distinta.']} />,
+    )
+
+    expect(markup).not.toContain('role="status"')
+    expect(markup).not.toContain('sr-only')
+    // Una sola vez cada frase: no hay copia para el lector ni hueco de letras por escribir.
+    expect(markup.split('Otra frase distinta.').length - 1).toBe(1)
+    // Con el mismo marco y letra que el cuadro, para que mida lo mismo.
+    expect(markup).toContain('font-pixel-body')
+    expect(markup).toContain('pr-9')
+  })
 })
 
 describe('ActionButton, CareActionButton y CareActionBar', () => {
