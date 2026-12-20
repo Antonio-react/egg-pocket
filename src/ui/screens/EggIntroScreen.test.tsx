@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { getEggIntroMessages } from '../../game/eggIntro.ts'
 import { EggIntroScreen } from './EggIntroScreen.tsx'
 
 function renderIntro(): string {
@@ -31,5 +32,13 @@ describe('EggIntroScreen', () => {
 
     expect(markup).toContain('<button')
     expect(markup).toContain('Toca para seguir')
+  })
+
+  it('guarda desde el principio el hueco de la frase más larga, para que Oak no salte', () => {
+    const markup = renderIntro()
+
+    for (const message of getEggIntroMessages('Antonio', 'charmander')) {
+      expect(markup).toContain(message)
+    }
   })
 })

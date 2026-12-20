@@ -1,9 +1,10 @@
 import { useState } from 'react'
+import { SPECIES_LIST } from '../../game/data/species.ts'
 import { getEggChoiceMessage } from '../../game/eggChoice.ts'
 import type { SpeciesId } from '../../game/types.ts'
-import { ActionButton, DialogueBox } from '../components/index.ts'
+import { ActionButton, DialogueBox, DialogueSlot } from '../components/index.ts'
 import { EggPicker } from './EggPicker.tsx'
-import { OAK_DIALOGUE_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
+import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 import { OakScene } from './OakScene.tsx'
 
 export interface ChooseEggScreenProps {
@@ -17,6 +18,9 @@ export function ChooseEggScreen({
   onChoose,
 }: ChooseEggScreenProps) {
   const [selected, setSelected] = useState<SpeciesId | null>(null)
+  const allMessages = [null, ...SPECIES_LIST.map((species) => species.id)].map(
+    (id) => getEggChoiceMessage(playerName, id),
+  )
 
   function handleConfirm() {
     if (selected !== null) {
@@ -35,9 +39,12 @@ export function ChooseEggScreen({
         </div>
       </div>
       <div className="flex flex-col gap-4 p-4">
-        <DialogueBox className={OAK_DIALOGUE_CLASS} tapAnywhere>
-          {getEggChoiceMessage(playerName, selected)}
-        </DialogueBox>
+        {/* El hueco mide lo que la frase más larga: el botón no se mueve al elegir. */}
+        <DialogueSlot reserve={allMessages}>
+          <DialogueBox className="min-h-0!" tapAnywhere>
+            {getEggChoiceMessage(playerName, selected)}
+          </DialogueBox>
+        </DialogueSlot>
         <ActionButton
           label={selected === null ? 'Toca un huevo' : '¡Te elijo a ti!'}
           disabled={selected === null}

@@ -20,6 +20,13 @@ export const SKY_COLORS: Readonly<Record<SpeciesId, string>> = {
   squirtle: '#70baeb',
 }
 
+/** Color de la última fila de cada paisaje: prolonga el suelo por debajo del dibujo. */
+export const GROUND_COLORS: Readonly<Record<SpeciesId, string>> = {
+  bulbasaur: '#c7da68',
+  charmander: '#5f4f6c',
+  squirtle: '#84ba4a',
+}
+
 /** La misma luna dos veces: con toda la cara iluminada y en sombra (luz cenicienta). */
 export const MOON_ASSETS = { lit: moon, shadow: moonShadow } as const
 

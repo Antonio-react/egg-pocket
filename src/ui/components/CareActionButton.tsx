@@ -19,6 +19,7 @@ export interface CareActionButtonProps {
 /**
  * Botón vertical retro de una acción de cuidado (`Comer`, `Limpiar` o `Mimar`).
  * Se desactiva y atenúa si está en enfriamiento o si la necesidad ya está al 100 %.
+ * Al 100 % no añade texto debajo, para que el botón no cambie de tamaño.
  */
 export function CareActionButton({
   action,
@@ -45,24 +46,23 @@ export function CareActionButton({
       disabled={isDisabled}
       onClick={onClick}
       aria-label={accessibleLabel}
-      className={`font-pixel-body flex min-h-[4.75rem] min-w-11 flex-col items-center justify-center gap-1 px-2 pt-2.5 pb-3 transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+      className={`font-pixel-body flex min-h-19 min-w-11 flex-col items-center justify-center px-2 ${
+        // Con los minutos debajo, huecos más apretados para que el botón no crezca.
+        isOnCooldown ? 'gap-0.5 pt-1 pb-1' : 'gap-1 pt-2.5 pb-3'
+      } transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
         isDisabled ? RETRO_BUTTON_DISABLED_CLASS : RETRO_BUTTON_ENABLED_CLASS
       } ${className}`.trim()}
     >
       <PixelIcon
         name={meta.icon}
-        className={`h-7 w-7 shrink-0 ${
-          isDisabled ? 'opacity-50 grayscale-[45%]' : ''
+        className={`${isOnCooldown ? 'h-5.5 w-5.5' : 'h-7 w-7'} shrink-0 ${
+          isDisabled ? 'opacity-50 grayscale-45' : ''
         }`.trim()}
       />
       <span className="text-[24px] leading-none">{meta.label}</span>
       {isOnCooldown ? (
         <span className="text-[18px] leading-none text-[#5a5b66] tabular-nums">
           {cooldownText}
-        </span>
-      ) : atMax ? (
-        <span className="text-[18px] leading-none text-[#5a5b66]">
-          Al máximo
         </span>
       ) : null}
     </button>

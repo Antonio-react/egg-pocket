@@ -711,7 +711,7 @@ export function Gallery() {
               <>
                 {warmCooldownMs > 0 && (
                   <DialogueBox>
-                    El fuego todavía está caliente. Espera a que se apague para
+                    El fuego sigue caliente. Espera a que se apague para
                     encenderlo.
                   </DialogueBox>
                 )}

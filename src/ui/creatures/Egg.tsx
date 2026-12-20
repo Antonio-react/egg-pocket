@@ -109,14 +109,14 @@ export function Egg({
 
   return (
     <div
-      className={`relative inline-flex h-44 w-[134px] select-none items-end justify-center ${className}`.trim()}
+      className={`relative inline-flex h-44 w-33.5 select-none items-end justify-center ${className}`.trim()}
     >
       {warming && (
         <>
           {/* Resplandor cálido detrás de la fogata y el huevo */}
           <div
             aria-hidden="true"
-            className={`pointer-events-none absolute -bottom-10 left-1/2 z-0 h-[190px] w-[260px] -translate-x-1/2 ${
+            className={`pointer-events-none absolute -bottom-10 left-1/2 z-0 h-47.5 w-65 -translate-x-1/2 ${
               animated ? 'animate-fire-glow' : 'opacity-80'
             }`.trim()}
             style={{
@@ -132,7 +132,7 @@ export function Egg({
             data-layer="back-flame"
             draggable={false}
             decoding="async"
-            className={`pointer-events-none absolute bottom-[39px] left-1/2 z-10 h-24 w-[134px] -translate-x-1/2 object-contain ${
+            className={`pointer-events-none absolute bottom-9.75 left-1/2 z-10 h-24 w-33.5 -translate-x-1/2 object-contain ${
               animated ? 'animate-fire-flicker' : ''
             }`.trim()}
           />
@@ -178,7 +178,7 @@ export function Egg({
             data-layer="front-flame"
             draggable={false}
             decoding="async"
-            className={`pointer-events-none absolute bottom-7 left-1/2 z-30 h-[84px] w-[118px] -translate-x-1/2 object-contain ${
+            className={`pointer-events-none absolute bottom-7 left-1/2 z-30 h-21 w-29.5 -translate-x-1/2 object-contain ${
               animated ? 'animate-fire-flicker [animation-delay:-0.4s]' : ''
             }`.trim()}
           />
@@ -188,13 +188,13 @@ export function Egg({
             alt="Fogata encendida"
             draggable={false}
             decoding="async"
-            className="pointer-events-none absolute bottom-0 left-1/2 z-40 size-[134px] -translate-x-1/2 object-contain"
+            className="pointer-events-none absolute bottom-0 left-1/2 z-40 size-33.5 -translate-x-1/2 object-contain"
           />
           {animated && (
             <svg
               viewBox="0 0 128 80"
               aria-hidden="true"
-              className="animate-ember-rise pointer-events-none absolute bottom-[45px] left-1/2 z-50 h-20 w-24 -translate-x-1/2"
+              className="animate-ember-rise pointer-events-none absolute bottom-11.25 left-1/2 z-50 h-20 w-24 -translate-x-1/2"
             >
               <circle cx="48" cy="14" r="2.2" fill="#ffd95a" />
               <circle cx="80" cy="18" r="2" fill="#ff9436" />
@@ -208,7 +208,7 @@ export function Egg({
           alt="Fogata apagada"
           draggable={false}
           decoding="async"
-          className="pointer-events-none absolute bottom-0 left-1/2 z-10 size-[134px] -translate-x-1/2 object-contain"
+          className="pointer-events-none absolute bottom-0 left-1/2 z-10 size-33.5 -translate-x-1/2 object-contain"
         />
       )}
     </div>

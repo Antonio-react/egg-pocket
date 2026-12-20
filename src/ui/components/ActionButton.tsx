@@ -1,4 +1,5 @@
 import {
+  formatClock,
   formatCooldown,
   type PixelIconName,
   RETRO_BUTTON_DISABLED_CLASS,
@@ -15,6 +16,8 @@ export interface ActionButtonProps {
   fullWidth?: boolean
   type?: 'button' | 'submit'
   onClick?: () => void
+  /** Si se da, el botón desactivado se puede tocar (por ejemplo, para explicar por qué no funciona). */
+  onDisabledClick?: () => void
   className?: string
 }
 
@@ -31,22 +34,27 @@ export function ActionButton({
   fullWidth = true,
   type = 'button',
   onClick,
+  onDisabledClick,
   className = '',
 }: ActionButtonProps) {
   const cooldownText = formatCooldown(cooldownMs)
   const isOnCooldown = cooldownText.length > 0
   const isDisabled = disabled || isOnCooldown
-  const secondaryText = isOnCooldown ? cooldownText : hint
+  // En pantalla, como un cronómetro; el lector de pantalla lo dice en minutos.
+  const secondaryText = isOnCooldown ? formatClock(cooldownMs) : hint
+  // Desactivado pero tocable: `aria-disabled` en lugar de `disabled`, que bloquearía el toque.
+  const tappableWhenDisabled = isDisabled && onDisabledClick !== undefined
 
   return (
     <button
       type={type}
-      disabled={isDisabled}
-      onClick={onClick}
+      disabled={isDisabled && !tappableWhenDisabled}
+      aria-disabled={tappableWhenDisabled ? true : undefined}
+      onClick={isDisabled ? onDisabledClick : onClick}
       aria-label={
         isOnCooldown ? `${label}, disponible en ${cooldownText}` : undefined
       }
-      className={`font-pixel-body inline-flex min-h-12 min-w-11 items-center justify-center gap-2 px-4 pt-2.5 pb-3 text-[24px] leading-none transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
+      className={`font-pixel-body inline-flex min-h-12 min-w-11 items-center justify-center gap-2 px-4 pt-2.5 pb-3 text-[24px] leading-none max-[374px]:min-h-11 max-[374px]:pt-1.5 max-[374px]:pb-2 max-[374px]:text-[22px] transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${
         fullWidth ? 'w-full' : ''
       } ${
         isDisabled ? RETRO_BUTTON_DISABLED_CLASS : RETRO_BUTTON_ENABLED_CLASS
@@ -55,8 +63,8 @@ export function ActionButton({
       {icon && (
         <PixelIcon
           name={icon}
-          className={`h-5 w-5 shrink-0 ${
-            isDisabled ? 'opacity-50 grayscale-[45%]' : ''
+          className={`h-6 w-6 shrink-0 ${
+            isDisabled ? 'opacity-50 grayscale-45' : ''
           }`.trim()}
         />
       )}

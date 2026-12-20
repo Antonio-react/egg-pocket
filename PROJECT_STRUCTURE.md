@@ -28,42 +28,46 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## `src/` — entrada de la aplicación
 
-| Ruta          | Estado | Para qué                                                                                                                                                                                                |
-| ------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `main.tsx`    | ✅     | Arranca React y monta `<App />`, o la galería si la dirección lleva `?galeria`                                                                                                                          |
-| `App.tsx`     | ✅     | Componente raíz: abre la partida guardada y enseña la pantalla que toca                                                                                                                                 |
-| `Gallery.tsx` | ✅     | Galería provisional de sprites y componentes (`/?galeria`)                                                                                                                                              |
-| `index.css`   | ✅     | Estilos globales e importación de Tailwind                                                                                                                                                              |
-| `assets/`     | ✅     | Imágenes estáticas (`backgrounds/`: paisajes diurnos, lava y luna en WebP; `creatures/`: sprites WebP estilo anime; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL) |
+| Ruta          | Estado | Para qué                                                                                                                                                                                                               |
+| ------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `main.tsx`    | ✅     | Arranca React y monta `<App />`, o la galería (`?galeria`) o la página de pruebas (`?pruebas`)                                                                                                                         |
+| `App.tsx`     | ✅     | Componente raíz: abre la partida guardada y enseña la pantalla que toca                                                                                                                                                |
+| `Gallery.tsx` | ✅     | Galería provisional de sprites y componentes (`/?galeria`)                                                                                                                                                             |
+| `dev/`        | ✅     | Página de pruebas (`/?pruebas`, `TestPage.tsx`): el juego en un móvil con botones para empezar de cero, adelantar el tiempo (`timeTravel.ts`) y quitar la espera de Mimar. Cambia la partida guardada en ese navegador |
+| `index.css`   | ✅     | Estilos globales e importación de Tailwind                                                                                                                                                                             |
+| `assets/`     | ✅     | Imágenes estáticas (`backgrounds/`: paisajes diurnos, lava y luna en WebP; `creatures/`: sprites WebP estilo anime; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL)                |
 
 ## `src/game/` — lógica del juego (TypeScript puro)
 
 Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
-| Ruta              | Estado    | Para qué                                                              |
-| ----------------- | --------- | --------------------------------------------------------------------- |
-| `types.ts`        | ✅        | Tipos compartidos: `Creature`, `Needs`, `Species`, `Stage`, `Mood`... |
-| `data/species.ts` | ✅        | Las 3 especies: estadísticas base, fases, línea evolutiva             |
-| `data/moves.ts`   | 🕐 Fase 2 | Movimientos: tipo, potencia, precisión, efecto                        |
-| `egg.ts`          | ✅        | Eclosión del huevo y acción "Dar calor"                               |
-| `needs.ts`        | ✅        | Desgaste de necesidades, acciones de cuidado, ánimo compuesto         |
-| `timeOfDay.ts`    | ✅        | Momento del día (día, tarde, noche) según época del año y hora local  |
-| `moon.ts`         | ✅        | Cálculo de la fase real de la luna (ciclo sinódico de ~29,53 días)    |
-| `visit.ts`        | ✅        | Regla de las 3 horas: si Oak saluda al volver                         |
-| `playerName.ts`   | ✅        | Limpia y valida el nombre del jugador                                 |
-| `greeting.ts`     | ✅        | Frases de Oak al volver, según la criatura o el huevo                 |
-| `startScreen.ts`  | ✅        | Con qué pantalla se abre el juego y cuándo se apunta la visita        |
-| `eggChoice.ts`    | ✅        | Frases de Oak al elegir huevo                                         |
-| `eggIntro.ts`     | ✅        | Frases de Oak al entregar el huevo                                    |
-| `creature.ts`     | ✅        | Crea la criatura dentro de su huevo y la saca al eclosionar           |
-| `energy.ts`       | 🕐 Fase 2 | Energía y su recarga                                                  |
-| `xp.ts`           | 🕐 Fase 2 | Experiencia, niveles, multiplicador de bienestar                      |
-| `training.ts`     | 🕐 Fase 2 | Puntos de entrenamiento (en cuartos) y tope blando                    |
-| `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                       |
-| `evolution.ts`    | 🕐 Fase 2 | Evolución y aprendizaje de movimientos                                |
-| `rng.ts`          | 🕐 Fase 3 | Generador aleatorio con semilla                                       |
-| `battle/`         | 🕐 Fase 3 | Motor de combate determinista                                         |
-| `*.test.ts`       | ✅        | Tests junto a cada archivo                                            |
+| Ruta              | Estado    | Para qué                                                                  |
+| ----------------- | --------- | ------------------------------------------------------------------------- |
+| `types.ts`        | ✅        | Tipos compartidos: `Creature`, `Needs`, `Species`, `Stage`, `Mood`...     |
+| `data/species.ts` | ✅        | Las 3 especies: estadísticas base, fases, línea evolutiva                 |
+| `data/moves.ts`   | 🕐 Fase 2 | Movimientos: tipo, potencia, precisión, efecto                            |
+| `egg.ts`          | ✅        | Eclosión del huevo y acción "Dar calor"                                   |
+| `needs.ts`        | ✅        | Desgaste de necesidades, acciones de cuidado, ánimo compuesto             |
+| `timeOfDay.ts`    | ✅        | Momento del día (día, tarde, noche) según época del año y hora local      |
+| `moon.ts`         | ✅        | Cálculo de la fase real de la luna (ciclo sinódico de ~29,53 días)        |
+| `visit.ts`        | ✅        | Regla de las 3 horas: si Oak saluda al volver                             |
+| `playerName.ts`   | ✅        | Limpia y valida el nombre del jugador                                     |
+| `greeting.ts`     | ✅        | Frases de Oak al volver, según la criatura o el huevo                     |
+| `startScreen.ts`  | ✅        | Con qué pantalla se abre el juego y cuándo se apunta la visita            |
+| `eggChoice.ts`    | ✅        | Frases de Oak al elegir huevo                                             |
+| `eggIntro.ts`     | ✅        | Frases de Oak al entregar el huevo                                        |
+| `eggMessage.ts`   | ✅        | Frase de la pantalla del huevo: frío, fuego caliente o a punto de abrirse |
+| `hatchIntro.ts`   | ✅        | Frases de Oak tras la eclosión, explicando cómo cuidarla                  |
+| `sleep.ts`        | ✅        | Cuándo duerme y qué pasa al tocarla dormida                               |
+| `creature.ts`     | ✅        | Crea la criatura dentro de su huevo y la saca al eclosionar               |
+| `energy.ts`       | 🕐 Fase 2 | Energía y su recarga                                                      |
+| `xp.ts`           | 🕐 Fase 2 | Experiencia, niveles, multiplicador de bienestar                          |
+| `training.ts`     | 🕐 Fase 2 | Puntos de entrenamiento (en cuartos) y tope blando                        |
+| `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                           |
+| `evolution.ts`    | 🕐 Fase 2 | Evolución y aprendizaje de movimientos                                    |
+| `rng.ts`          | 🕐 Fase 3 | Generador aleatorio con semilla                                           |
+| `battle/`         | 🕐 Fase 3 | Motor de combate determinista                                             |
+| `*.test.ts`       | ✅        | Tests junto a cada archivo                                                |
 
 ## `src/storage/` — guardado
 
@@ -75,18 +79,19 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/ui/` — interfaz
 
-| Ruta           | Estado | Para qué                                                                                                                                                                                                                                                                                                                                                                               |
-| -------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `backgrounds/` | ✅     | Fondos por hábitat (`HabitatBackground`, `assets.ts`) fases lunares (`Moon`) y reflejo en el lago (`MoonReflection`)                                                                                                                                                                                                                                                                   |
-| `creatures/`   | ✅     | Criaturas, huevos y fogata en estilo anime: `Creature`, `CharmanderSprite`, `Egg`, `Campfire`, `MoodAccents`, `HungryBubble`, `assets.ts`, `metadata.ts`                                                                                                                                                                                                                               |
-| `screens/`     | ✅     | Pantallas. `OakFlow` encadena las de Oak: `WelcomeScreen`, `ChooseEggScreen`, `EggIntroScreen` y `GreetingScreen`, con sus piezas `OakScene`, `PlayerNameForm` y `EggPicker`. `ScreenFrame` las ajusta al teclado del móvil. `metadata.ts` guarda el alto reservado para el texto de Oak. `EggWaitScreen` es provisional hasta la tarea 1.8. Faltan: huevo, casa, minijuegos y combate |
-| `components/`  | ✅     | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts`                                                                                                                                                                                                                                   |
+| Ruta           | Estado | Para qué                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| -------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `backgrounds/` | ✅     | Fondos por hábitat (`HabitatBackground`, `assets.ts`) fases lunares (`Moon`) y reflejo en el lago (`MoonReflection`)                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `creatures/`   | ✅     | Criaturas, huevos y fogata en estilo anime: `Creature`, `CharmanderSprite`, `Egg`, `HatchAnimation` (eclosión), `EggshellBits` (trozos de cáscara al nacer), `Campfire`, `MoodAccents`, `HungryBubble`, `assets.ts`, `metadata.ts`                                                                                                                                                                                                                                                                                                                           |
+| `screens/`     | ✅     | Pantallas. `OakFlow` encadena las de Oak: `WelcomeScreen`, `ChooseEggScreen`, `EggIntroScreen` y `GreetingScreen`, con sus piezas `OakScene`, `PlayerNameForm` y `EggPicker`. `ScreenFrame` las ajusta al teclado del móvil. `metadata.ts` guarda el alto reservado para el texto de Oak. `EggScreen`: el huevo con la fogata y «Dar calor». `HatchIntroScreen`: Oak vuelve con la criatura recién nacida. `HomeScreen`: la casa, con las barras y los botones de cuidar. `ScreenFade`: fundido a negro al cambiar de pantalla. Faltan: minijuegos y combate |
+| `components/`  | ✅     | Piezas retro reutilizables: `NeedBar`, `StatusPanel`, `DialogueBox`, `DialogueSlot` (hueco con el alto de la frase más larga), `ActionButton`, `CareActionButton`, `CareActionBar`, `PixelIcon`, `metadata.ts`                                                                                                                                                                                                                                                                                                                                               |
 
 ## `src/hooks/`
 
 | Ruta                | Estado    | Para qué                                                     |
 | ------------------- | --------- | ------------------------------------------------------------ |
 | `useSave.ts`        | ✅        | Carga la partida al abrir el juego y la guarda cuando cambia |
+| `useNow.ts`         | ✅        | Hora actual que se refresca cada segundo para redibujar      |
 | `useTypewriter.ts`  | ✅        | Escribe un texto letra a letra                               |
 | `useVisibleArea.ts` | ✅        | Zona de la pantalla que no tapa el teclado del móvil         |
 | `useGame.ts`        | 🕐 Fase 1 | Conecta `src/game/` y `src/storage/` con React               |

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  NIGHT_WAKE_TIMEOUT_MS,
   TIME_OF_DAY_SCHEDULE,
   getTimeOfDay,
   getTimeOfDayFromParts,
@@ -12,10 +11,6 @@ function localTimestamp(month: number, hour: number, minute = 0): number {
 }
 
 describe('timeOfDay', () => {
-  it('mantiene el tiempo de espera nocturno de 5 minutos', () => {
-    expect(NIGHT_WAKE_TIMEOUT_MS).toBe(5 * 60 * 1000)
-  })
-
   it('cubre los 12 meses en la tabla estacional de horarios', () => {
     const months = Object.values(TIME_OF_DAY_SCHEDULE).flatMap(
       (season) => season.months,

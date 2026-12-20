@@ -321,3 +321,25 @@ describe('Creature, Egg, Campfire y MoodAccents (sprites anime)', () => {
     expect(unlit).toContain('data-testid="egg-night-lighting"')
   })
 })
+
+describe('Restos de cáscara', () => {
+  it('sin restos no se dibuja ninguno', () => {
+    const markup = renderToStaticMarkup(
+      <Creature species="squirtle" mood={makeMood()} />,
+    )
+
+    expect(markup).not.toContain('data-accent="eggshell"')
+  })
+
+  it('con restos salen en el suelo, de pie y dormida, en las tres especies', () => {
+    for (const species of SPECIES) {
+      for (const sleeping of [false, true]) {
+        const markup = renderToStaticMarkup(
+          <Creature species={species} mood={makeMood({ sleeping })} eggshell />,
+        )
+
+        expect(markup).toContain('data-accent="eggshell"')
+      }
+    }
+  })
+})

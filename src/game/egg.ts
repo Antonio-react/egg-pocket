@@ -17,9 +17,51 @@ export function createEgg(now: Timestamp): EggState {
   }
 }
 
-/** Indica si el huevo ya ha eclosionado en el instante `now`. */
+/**
+ * Parte del premio del último calor que todavía no se ha ganado en el instante `now`.
+ * El premio se gana poco a poco mientras arde el fuego: a la mitad del fuego, la mitad.
+ * Así la cuenta baja 1,5 veces más deprisa (en 10 minutos de fuego quita 15).
+ */
+function getPendingRewardMs(egg: EggState, now: Timestamp): number {
+  if (egg.lastWarmedAt === null) return 0
+
+  const burnedMs = Math.min(
+    Math.max(now - egg.lastWarmedAt, 0),
+    WARM_COOLDOWN_MS,
+  )
+  // Se redondea hacia abajo para no usar decimales: la cuenta nunca sube.
+  const earnedMs = Math.floor((WARM_REDUCTION_MS * burnedMs) / WARM_COOLDOWN_MS)
+  return WARM_REDUCTION_MS - earnedMs
+}
+
+/**
+ * Milisegundos que faltan para que eclosione. `hatchAt` ya lleva descontados todos
+ * los premios; se le suma lo que falta por ganar del último. Puede ser negativo.
+ */
+function getRemainingMs(egg: EggState, now: Timestamp): number {
+  return egg.hatchAt + getPendingRewardMs(egg, now) - now
+}
+
+/** Indica si el huevo ya ha eclosionado en el instante `now`: cuando la cuenta llega a 0. */
 export function isHatched(egg: EggState, now: Timestamp): boolean {
-  return now >= egg.hatchAt
+  return getRemainingMs(egg, now) <= 0
+}
+
+/**
+ * Milisegundos que faltan para que eclosione, tal como se enseñan: mientras arde el
+ * fuego bajan 1,5 veces más deprisa. 0 si ya ha eclosionado, nunca negativo.
+ */
+export function getTimeUntilHatchMs(egg: EggState, now: Timestamp): number {
+  return Math.max(0, getRemainingMs(egg, now))
+}
+
+/** Devuelve los milisegundos que faltan para poder volver a dar calor (0 si ya se puede). */
+export function getWarmCooldownRemainingMs(
+  egg: EggState,
+  now: Timestamp,
+): number {
+  if (egg.lastWarmedAt === null) return 0
+  return Math.max(0, egg.lastWarmedAt + WARM_COOLDOWN_MS - now)
 }
 
 /** Indica si se puede dar calor al huevo en el instante `now`. */

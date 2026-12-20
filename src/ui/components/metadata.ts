@@ -52,9 +52,28 @@ export const NEED_BAR_FILL_CLASS: Readonly<Record<NeedStatus, string>> = {
 export const RETRO_FRAME_CLASS =
   'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_0_0_3px_#fbf7e9,inset_0_0_0_6px_#d9d2ba]'
 
-/** Estilos de botón retro habilitado con franja beige inferior tipo tecla. */
+/**
+ * Clases del cuadro de diálogo: letra, relleno y marco. Las usan `DialogueBox` y
+ * las copias invisibles de `DialogueSlot`, para que las dos midan lo mismo.
+ * Con flecha deja sitio a la derecha (`pr-9`).
+ */
+export function getDialogueBoxClass(
+  hasIndicator: boolean,
+  className = '',
+): string {
+  return `font-pixel-body relative min-h-[5rem] w-full px-4 py-3 text-[24px] leading-[1.15] ${
+    hasIndicator ? 'pr-9' : ''
+  } ${RETRO_FRAME_CLASS} ${className}`.trim()
+}
+
+/**
+ * Estilos de botón retro habilitado con franja beige inferior tipo tecla. Al
+ * pulsarlo se encoge un poco, como si se hundiera; con «reducir movimiento», no.
+ * Se hunde deprisa (75 ms) y vuelve más despacio (200 ms): así se ve aunque el
+ * toque sea muy corto.
+ */
 export const RETRO_BUTTON_ENABLED_CLASS =
-  'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_-5px_0_0_#d9d2ba] hover:bg-[#f6f1df] active:shadow-[inset_0_5px_0_0_#d9d2ba] cursor-pointer'
+  'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_-5px_0_0_#d9d2ba] hover:bg-[#f6f1df] active:scale-92 motion-reduce:active:scale-100 duration-200 ease-out active:duration-75 cursor-pointer'
 
 /** Estilos de botón retro deshabilitado (enfriamiento, al máximo o bloqueado). */
 export const RETRO_BUTTON_DISABLED_CLASS =
@@ -94,6 +113,20 @@ export function hasCriticalNeed(needs: Needs): boolean {
   return NEED_ORDER.some(
     (key) => clampNeedValue(needs[key]) < LOW_NEED_THRESHOLD,
   )
+}
+
+/**
+ * Escribe el tiempo como un cronómetro, `mm:ss`. Los segundos se redondean hacia
+ * arriba, para que `00:00` solo salga cuando ya no falta nada.
+ */
+export function formatClock(remainingMs: number): string {
+  const totalSeconds =
+    Number.isFinite(remainingMs) && remainingMs > 0
+      ? Math.ceil(remainingMs / 1000)
+      : 0
+  const minutes = Math.floor(totalSeconds / 60)
+  const seconds = totalSeconds % 60
+  return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
 /**
