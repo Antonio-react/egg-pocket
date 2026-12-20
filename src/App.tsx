@@ -50,7 +50,8 @@ export function App({ repository }: AppProps) {
   const { creature } = save
 
   function handleHatch() {
-    dispatch({ type: 'hatch' })
+    // Las marcas solo se activan si el huevo ha eclosionado de verdad.
+    if (!dispatch({ type: 'hatch' })) return
     setHatchIntroShown(true)
     setJustHatched(true)
   }

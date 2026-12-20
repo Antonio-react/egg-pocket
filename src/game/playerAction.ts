@@ -1,6 +1,7 @@
 import { createCreature, hatchCreature } from './creature.ts'
 import { warmEgg } from './egg.ts'
 import { applyCareAction } from './needs.ts'
+import { isValidPlayerName, normalizePlayerName } from './playerName.ts'
 import type {
   CareAction,
   Creature,
@@ -30,8 +31,11 @@ export function applyPlayerAction(
   now: Timestamp,
 ): SaveData {
   switch (action.type) {
-    case 'setName':
-      return { ...save, playerName: action.name }
+    case 'setName': {
+      const name = normalizePlayerName(action.name)
+      if (!isValidPlayerName(name) || name === save.playerName) return save
+      return { ...save, playerName: name }
+    }
     case 'chooseEgg':
       if (save.creature !== null) return save
       return {
@@ -40,6 +44,7 @@ export function applyPlayerAction(
         creature: createCreature(action.creatureId, action.species, now),
       }
     case 'greet':
+      if (save.creature === null || save.lastVisitAt === now) return save
       return { ...save, lastVisitAt: now }
     case 'warm':
       return updateCreature(save, (creature) => {

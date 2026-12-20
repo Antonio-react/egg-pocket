@@ -6,7 +6,8 @@ import { applyPlayerAction } from './playerAction.ts'
 import type { SaveData } from './types.ts'
 
 const NOW = 1_700_000_000_000
-const HOUR_MS = 60 * 60 * 1000
+const MINUTE_MS = 60 * 1000
+const HOUR_MS = 60 * MINUTE_MS
 const DAY_MS = 24 * HOUR_MS
 
 const EMPTY_SAVE: SaveData = {
@@ -39,6 +40,30 @@ describe('applyPlayerAction', () => {
     )
 
     expect(result).toEqual({ ...EMPTY_SAVE, playerName: 'Antonio' })
+  })
+
+  it('guarda el nombre limpio, sin espacios de más', () => {
+    const result = applyPlayerAction(
+      EMPTY_SAVE,
+      { type: 'setName', name: '  Ana   María ' },
+      NOW,
+    )
+
+    expect(result.playerName).toBe('Ana María')
+  })
+
+  it('no guarda un nombre que no es válido ni el mismo nombre otra vez', () => {
+    const save = { ...EMPTY_SAVE, playerName: 'Antonio' }
+
+    expect(applyPlayerAction(save, { type: 'setName', name: 'Al' }, NOW)).toBe(
+      save,
+    )
+    expect(
+      applyPlayerAction(save, { type: 'setName', name: 'R2D2' }, NOW),
+    ).toBe(save)
+    expect(
+      applyPlayerAction(save, { type: 'setName', name: ' Antonio ' }, NOW),
+    ).toBe(save)
   })
 
   it('al elegir huevo crea la criatura y apunta la visita', () => {
@@ -74,10 +99,13 @@ describe('applyPlayerAction', () => {
   })
 
   it('da calor al huevo con la lógica del huevo', () => {
-    const at = NOW + HOUR_MS
+    // Antes de que nazca: el huevo eclosiona a la hora de crearse.
+    const at = NOW + 10 * MINUTE_MS
 
     const result = applyPlayerAction(EGG_SAVE, { type: 'warm' }, at)
 
+    expect(result).not.toBe(EGG_SAVE)
+    expect(result.creature?.egg?.lastWarmedAt).toBe(at)
     expect(result.creature?.egg).toEqual(warmEgg(EGG_SAVE.creature!.egg!, at))
   })
 
@@ -124,5 +152,31 @@ describe('applyPlayerAction', () => {
     expect(applyPlayerAction(HATCHED_SAVE, { type: 'warm' }, HATCHED_AT)).toBe(
       HATCHED_SAVE,
     )
+    // Con el fuego todavía encendido no se puede volver a dar calor.
+    const warmed = applyPlayerAction(EGG_SAVE, { type: 'warm' }, NOW)
+    expect(applyPlayerAction(warmed, { type: 'warm' }, NOW + MINUTE_MS)).toBe(
+      warmed,
+    )
+    // Recién mimada, hay que esperar para volver a mimarla.
+    const petted = applyPlayerAction(
+      HATCHED_SAVE,
+      { type: 'care', action: 'pet' },
+      HATCHED_AT + HOUR_MS,
+    )
+    expect(petted).not.toBe(HATCHED_SAVE)
+    expect(
+      applyPlayerAction(
+        petted,
+        { type: 'care', action: 'pet' },
+        HATCHED_AT + HOUR_MS + 1,
+      ),
+    ).toBe(petted)
+  })
+
+  it('el saludo no hace nada sin criatura ni si la visita ya está apuntada', () => {
+    expect(applyPlayerAction(EMPTY_SAVE, { type: 'greet' }, NOW)).toBe(
+      EMPTY_SAVE,
+    )
+    expect(applyPlayerAction(EGG_SAVE, { type: 'greet' }, NOW)).toBe(EGG_SAVE)
   })
 })
