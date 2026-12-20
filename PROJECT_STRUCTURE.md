@@ -54,6 +54,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `playerName.ts`   | ✅        | Limpia y valida el nombre del jugador                                     |
 | `greeting.ts`     | ✅        | Frases de Oak al volver, según la criatura o el huevo                     |
 | `startScreen.ts`  | ✅        | Con qué pantalla se abre el juego y cuándo se apunta la visita            |
+| `playerAction.ts` | ✅        | Acciones del jugador (nombre, huevo, saludo, calor, eclosión, cuidados)   |
 | `eggChoice.ts`    | ✅        | Frases de Oak al elegir huevo                                             |
 | `eggIntro.ts`     | ✅        | Frases de Oak al entregar el huevo                                        |
 | `eggMessage.ts`   | ✅        | Frase de la pantalla del huevo: frío, fuego caliente o a punto de abrirse |
@@ -88,13 +89,13 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 ## `src/hooks/`
 
-| Ruta                | Estado    | Para qué                                                     |
-| ------------------- | --------- | ------------------------------------------------------------ |
-| `useSave.ts`        | ✅        | Carga la partida al abrir el juego y la guarda cuando cambia |
-| `useNow.ts`         | ✅        | Hora actual que se refresca cada segundo para redibujar      |
-| `useTypewriter.ts`  | ✅        | Escribe un texto letra a letra                               |
-| `useVisibleArea.ts` | ✅        | Zona de la pantalla que no tapa el teclado del móvil         |
-| `useGame.ts`        | 🕐 Fase 1 | Conecta `src/game/` y `src/storage/` con React               |
+| Ruta                | Estado | Para qué                                                     |
+| ------------------- | ------ | ------------------------------------------------------------ |
+| `useSave.ts`        | ✅     | Carga la partida al abrir el juego y la guarda cuando cambia |
+| `useNow.ts`         | ✅     | Hora actual que se refresca cada segundo para redibujar      |
+| `useTypewriter.ts`  | ✅     | Escribe un texto letra a letra                               |
+| `useVisibleArea.ts` | ✅     | Zona de la pantalla que no tapa el teclado del móvil         |
+| `useGame.ts`        | ✅     | Aplica las acciones del jugador con `src/game/` y las guarda |
 
 ## `supabase/` — backend
 

@@ -4,6 +4,7 @@ import type { SaveRepository } from '../storage/SaveRepository.ts'
 import { advanceTime, clearPetCooldown } from './timeTravel.ts'
 
 const HOUR_MS = 60 * 60 * 1000
+const TEN_MINUTES_MS = 10 * 60 * 1000
 
 /**
  * Tamaños de móvil para probar: el ancho mínimo, el de referencia, un Android
@@ -75,6 +76,18 @@ export function TestPage({ repository }: TestPageProps) {
         </button>
         <button type="button" className={BUTTON_CLASS} onClick={reopen}>
           Cerrar y volver a abrir
+        </button>
+        <button
+          type="button"
+          className={BUTTON_CLASS}
+          onClick={() =>
+            change(
+              'Han pasado 10 minutos: si había fuego, ya se ha apagado.',
+              (save) => advanceTime(save, TEN_MINUTES_MS),
+            )
+          }
+        >
+          Adelantar 10 minutos
         </button>
         <button
           type="button"

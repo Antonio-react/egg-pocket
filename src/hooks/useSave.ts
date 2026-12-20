@@ -9,7 +9,7 @@ interface OpenedSave {
   openedAt: Timestamp
 }
 
-/** Carga la partida al abrir el juego y la guarda cada vez que cambia. */
+/** Carga la partida al abrir el juego y guarda lo que le pasa `useGame`. */
 export function useSave(repository: SaveRepository) {
   const [opened, setOpened] = useState<OpenedSave | null>(null)
   const [error, setError] = useState<unknown>(null)

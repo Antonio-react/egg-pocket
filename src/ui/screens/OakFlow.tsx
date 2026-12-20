@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react'
-import { createCreature } from '../../game/creature.ts'
+import type { PlayerAction } from '../../game/playerAction.ts'
 import { getStartScreen } from '../../game/startScreen.ts'
 import type { StartScreen } from '../../game/startScreen.ts'
 import type { SaveData, SpeciesId, Timestamp } from '../../game/types.ts'
@@ -12,35 +12,31 @@ import { WelcomeScreen } from './WelcomeScreen.tsx'
 export interface OakFlowProps {
   save: SaveData
   now: Timestamp
-  onSave: (save: SaveData) => void
+  /** Lo que el jugador decide con Oak; `useGame` lo aplica y lo guarda. */
+  onAction: (action: PlayerAction) => void
   /** El juego, que se enseña cuando Oak termina. */
   children: ReactNode
 }
 
-/** Encadena las pantallas de Oak y guarda lo que el jugador decide en ellas. */
-export function OakFlow({ save, now, onSave, children }: OakFlowProps) {
+/** Encadena las pantallas de Oak y avisa de lo que el jugador decide en ellas. */
+export function OakFlow({ save, now, onAction, children }: OakFlowProps) {
   const [screen, setScreen] = useState<StartScreen | 'eggIntro'>(() =>
     getStartScreen(save, now),
   )
   const playerName = save.playerName ?? ''
 
   function handleName(name: string) {
-    onSave({ ...save, playerName: name })
+    onAction({ type: 'setName', name })
     setScreen('chooseEgg')
   }
 
   function handleEgg(species: SpeciesId) {
-    const chosenAt = Date.now()
-    onSave({
-      ...save,
-      creature: createCreature(crypto.randomUUID(), species, chosenAt),
-      lastVisitAt: chosenAt,
-    })
+    onAction({ type: 'chooseEgg', species, creatureId: crypto.randomUUID() })
     setScreen('eggIntro')
   }
 
   function handleGreeted() {
-    onSave({ ...save, lastVisitAt: Date.now() })
+    onAction({ type: 'greet' })
     setScreen('game')
   }
 

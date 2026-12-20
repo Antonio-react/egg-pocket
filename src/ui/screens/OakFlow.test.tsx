@@ -18,7 +18,7 @@ const NEW_GAME: SaveData = {
 
 function render(changes: Partial<SaveData> = {}, now = NOW): string {
   return renderToStaticMarkup(
-    <OakFlow save={{ ...NEW_GAME, ...changes }} now={now} onSave={() => {}}>
+    <OakFlow save={{ ...NEW_GAME, ...changes }} now={now} onAction={() => {}}>
       <p>El juego</p>
     </OakFlow>,
   )
