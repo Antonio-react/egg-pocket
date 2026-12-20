@@ -755,11 +755,52 @@
   animation: egg-clock-warm 2.4s ease-in-out infinite;
 }
 
-/* Con «reducir movimiento», quieta en naranja. */
+/* Últimos 15 minutos con el fuego encendido: de naranja a rojizo, sin pasar por el amarillo. */
+@keyframes egg-clock-hot {
+  0%,
+  100% {
+    color: #ff9a1f;
+  }
+  50% {
+    color: #ff4d12;
+  }
+}
+
+.animate-egg-clock-hot {
+  animation: egg-clock-hot 2.4s ease-in-out infinite;
+}
+
+/* Últimos 5 minutos: los números laten. La velocidad y el tamaño los pone cada minuto. */
+@keyframes egg-clock-beat {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(var(--beat-scale));
+  }
+}
+
+.animate-egg-clock-beat {
+  display: inline-block;
+  transform-origin: 50% 60%;
+  animation: egg-clock-beat var(--beat-duration) ease-in-out infinite;
+}
+
+/* Con «reducir movimiento», solo color: sin cambios ni latido. */
 @media (prefers-reduced-motion: reduce) {
   .animate-egg-clock-warm {
     animation: none;
     color: #ff9a1f;
+  }
+
+  .animate-egg-clock-hot {
+    animation: none;
+    color: #ff4d12;
+  }
+
+  .animate-egg-clock-beat {
+    animation: none;
   }
 }
 

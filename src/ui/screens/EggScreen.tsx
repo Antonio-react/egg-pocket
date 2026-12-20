@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import {
+  getHatchCountdownStage,
   getTimeUntilHatchMs,
   getWarmCooldownRemainingMs,
   isHatched,
 } from '../../game/egg.ts'
+import type { HatchCountdownStage } from '../../game/egg.ts'
 import {
   EGG_COLD_MESSAGE,
   EGG_HATCHING_MESSAGE,
@@ -128,8 +130,13 @@ export function EggScreen({
       >
         <p className="font-pixel-body text-center text-[22px] leading-none text-[#c9cbe0] tabular-nums">
           Nacerá en{' '}
-          {/* Con el fuego encendido la cuenta va a 1,5×: los números cambian de color. */}
-          <span className={fireLit ? 'animate-egg-clock-warm' : undefined}>
+          {/* El color dice si hay fuego (la cuenta va a 1,5×); el latido, que falta poco. */}
+          <span
+            className={
+              getClockClass(getHatchCountdownStage(egg, now), fireLit) ||
+              undefined
+            }
+          >
             {formatClock(getTimeUntilHatchMs(egg, now))}
           </span>
         </p>
@@ -180,4 +187,31 @@ export function EggScreen({
       </HabitatBackground>
     </main>
   )
+}
+
+/**
+ * Latido de los últimos 5 minutos, de 5 a 1: cada minuto late más deprisa, y en el
+ * último crece más para que se note que está a punto. Clases enteras para Tailwind.
+ */
+const BEAT_CLASSES: Record<number, string> = {
+  5: '[--beat-duration:1.6s] [--beat-scale:1.08]',
+  4: '[--beat-duration:1.4s] [--beat-scale:1.08]',
+  3: '[--beat-duration:1.2s] [--beat-scale:1.08]',
+  2: '[--beat-duration:1s] [--beat-scale:1.08]',
+  1: '[--beat-duration:0.8s] [--beat-scale:1.16]',
+}
+
+/**
+ * Clases de los números de la cuenta. Cuanto menos falta, más «se calienta» el color
+ * (gris, naranja, rojizo); el fuego hace que cambie de color.
+ */
+function getClockClass(stage: HatchCountdownStage, fireLit: boolean): string {
+  switch (stage.phase) {
+    case 'normal':
+      return fireLit ? 'animate-egg-clock-warm' : ''
+    case 'soon':
+      return fireLit ? 'animate-egg-clock-hot' : 'text-[#ff9a1f]'
+    case 'imminent':
+      return `animate-egg-clock-beat ${fireLit ? 'text-[#ff4d12]' : 'text-[#ff9a1f]'} ${BEAT_CLASSES[stage.minutesLeft]}`
+  }
 }

@@ -9,10 +9,14 @@ import {
   WARM_COOLDOWN_MS,
   getTimeUntilHatchMs,
   getWarmCooldownRemainingMs,
+  getHatchCountdownStage,
+  HATCH_SOON_MS,
+  HATCH_IMMINENT_MS,
 } from './egg.ts'
 
 const NOW = 1_000_000
 const MINUTE = 60 * 1000
+const DAY = 24 * 60 * MINUTE
 
 describe('createEgg', () => {
   it('crea un huevo que eclosiona 1 hora después y sin calor previo', () => {
@@ -229,6 +233,170 @@ describe('getTimeUntilHatchMs', () => {
 
     expect(getTimeUntilHatchMs(egg, egg.hatchAt)).toBe(0)
     expect(getTimeUntilHatchMs(egg, egg.hatchAt + 1000)).toBe(0)
+  })
+})
+
+describe('getHatchCountdownStage', () => {
+  /** Instante en que a un huevo recién creado le falta `left` para nacer. */
+  const at = (left: number) => NOW + HATCH_DURATION_MS - left
+
+  it('con más de 15 minutos por delante, la cuenta es normal', () => {
+    const egg = createEgg(NOW)
+
+    expect(getHatchCountdownStage(egg, NOW)).toEqual({ phase: 'normal' })
+    expect(getHatchCountdownStage(egg, at(15 * MINUTE + 1))).toEqual({
+      phase: 'normal',
+    })
+  })
+
+  it('en los últimos 15 minutos avisa de que falta poco', () => {
+    const egg = createEgg(NOW)
+
+    expect(getHatchCountdownStage(egg, at(15 * MINUTE))).toEqual({
+      phase: 'soon',
+    })
+    expect(getHatchCountdownStage(egg, at(5 * MINUTE + 1))).toEqual({
+      phase: 'soon',
+    })
+  })
+
+  it('en los últimos 5 minutos dice en qué minuto está, de 5 a 1', () => {
+    const egg = createEgg(NOW)
+
+    expect(getHatchCountdownStage(egg, at(5 * MINUTE))).toEqual({
+      phase: 'imminent',
+      minutesLeft: 5,
+    })
+    expect(getHatchCountdownStage(egg, at(4 * MINUTE + 1))).toEqual({
+      phase: 'imminent',
+      minutesLeft: 5,
+    })
+    expect(getHatchCountdownStage(egg, at(4 * MINUTE))).toEqual({
+      phase: 'imminent',
+      minutesLeft: 4,
+    })
+    expect(getHatchCountdownStage(egg, at(1))).toEqual({
+      phase: 'imminent',
+      minutesLeft: 1,
+    })
+  })
+
+  it('usa la cuenta que se ve: con el fuego encendido llega antes a los tramos', () => {
+    // Con 16 minutos por delante se enciende el fuego: en 40 s reales baja 1 minuto.
+    // Sin fuego faltarían 15:20, todavía normal; con fuego faltan 15:00.
+    const warmedAt = at(16 * MINUTE)
+    const egg = warmEgg(createEgg(NOW), warmedAt)
+
+    expect(getHatchCountdownStage(egg, warmedAt + 40 * 1000)).toEqual({
+      phase: 'soon',
+    })
+  })
+
+  it('cuando ya ha nacido, la cuenta vuelve a ser normal', () => {
+    const egg = createEgg(NOW)
+
+    expect(getHatchCountdownStage(egg, egg.hatchAt)).toEqual({
+      phase: 'normal',
+    })
+  })
+
+  it('cambia de minuto justo al pasar cada minuto entero', () => {
+    const egg = createEgg(NOW)
+
+    for (const minutes of [5, 4, 3, 2, 1]) {
+      expect(getHatchCountdownStage(egg, at(minutes * MINUTE))).toEqual({
+        phase: 'imminent',
+        minutesLeft: minutes,
+      })
+    }
+    for (const minutes of [4, 3, 2, 1]) {
+      expect(getHatchCountdownStage(egg, at(minutes * MINUTE + 1))).toEqual({
+        phase: 'imminent',
+        minutesLeft: minutes + 1,
+      })
+    }
+  })
+
+  it('con 1 milisegundo por delante sigue en el último minuto, y al nacer es normal', () => {
+    const egg = createEgg(NOW)
+
+    expect(getHatchCountdownStage(egg, egg.hatchAt - 1)).toEqual({
+      phase: 'imminent',
+      minutesLeft: 1,
+    })
+    expect(getHatchCountdownStage(egg, egg.hatchAt)).toEqual({
+      phase: 'normal',
+    })
+    expect(getHatchCountdownStage(egg, egg.hatchAt + DAY)).toEqual({
+      phase: 'normal',
+    })
+  })
+
+  it('con el fuego encendido, el minuto también sale de la cuenta que se ve', () => {
+    // Con 6 minutos se enciende el fuego: en 1 minuto real faltan 4:30.
+    const warmedAt = at(6 * MINUTE)
+    const egg = warmEgg(createEgg(NOW), warmedAt)
+
+    expect(getHatchCountdownStage(egg, warmedAt + MINUTE)).toEqual({
+      phase: 'imminent',
+      minutesLeft: 5,
+    })
+    // A los 2 minutos reales faltan 3:00.
+    expect(getHatchCountdownStage(egg, warmedAt + 2 * MINUTE)).toEqual({
+      phase: 'imminent',
+      minutesLeft: 3,
+    })
+  })
+
+  it('el tramo nunca vuelve atrás, con fuego y sin fuego', () => {
+    const order = { normal: 0, soon: 1, imminent: 2 }
+    const cold = createEgg(NOW)
+    // Fuego encendido con 20 minutos por delante: se apaga a mitad de la cuenta.
+    const warm = warmEgg(createEgg(NOW), at(20 * MINUTE))
+
+    for (const egg of [cold, warm]) {
+      let previous = getHatchCountdownStage(egg, at(20 * MINUTE))
+      for (let t = at(20 * MINUTE); t < egg.hatchAt; t += 997) {
+        const current = getHatchCountdownStage(egg, t)
+        expect(order[current.phase]).toBeGreaterThanOrEqual(
+          order[previous.phase],
+        )
+        if (current.phase === 'imminent' && previous.phase === 'imminent') {
+          expect(current.minutesLeft).toBeLessThanOrEqual(previous.minutesLeft)
+        }
+        previous = current
+      }
+    }
+  })
+
+  it('coincide con la cuenta que se ve en cualquier momento', () => {
+    const egg = warmEgg(createEgg(NOW), at(14 * MINUTE))
+
+    for (let t = NOW; t <= egg.hatchAt + MINUTE; t += 7919) {
+      const left = getTimeUntilHatchMs(egg, t)
+      const stage = getHatchCountdownStage(egg, t)
+      if (left <= 0 || left > 15 * MINUTE) expect(stage.phase).toBe('normal')
+      else if (left > 5 * MINUTE) expect(stage.phase).toBe('soon')
+      else
+        expect(stage).toEqual({
+          phase: 'imminent',
+          minutesLeft: Math.ceil(left / MINUTE),
+        })
+    }
+  })
+
+  it('no cambia el huevo', () => {
+    const egg = warmEgg(createEgg(NOW), at(3 * MINUTE))
+    const copy = { ...egg }
+
+    getHatchCountdownStage(egg, at(2 * MINUTE))
+
+    expect(egg).toEqual(copy)
+  })
+
+  it('los tramos son de 15 y 5 minutos, como en el documento de diseño', () => {
+    expect(HATCH_SOON_MS).toBe(15 * MINUTE)
+    expect(HATCH_IMMINENT_MS).toBe(5 * MINUTE)
   })
 })
 

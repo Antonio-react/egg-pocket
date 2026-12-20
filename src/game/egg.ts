@@ -9,6 +9,21 @@ export const WARM_REDUCTION_MS = 5 * 60 * 1000
 /** Tiempo mínimo entre dos usos de «Dar calor», en milisegundos. */
 export const WARM_COOLDOWN_MS = 10 * 60 * 1000
 
+/** Desde aquí la cuenta avisa de que falta poco para nacer, en milisegundos. */
+export const HATCH_SOON_MS = 15 * 60 * 1000
+
+/** En los últimos minutos la cuenta late, cada vez más deprisa, en milisegundos. */
+export const HATCH_IMMINENT_MS = 5 * 60 * 1000
+
+/**
+ * En qué tramo está la cuenta: normal, últimos 15 minutos (`soon`) o últimos 5
+ * (`imminent`, con el minuto en el que está, de 5 a 1).
+ */
+export type HatchCountdownStage =
+  | { phase: 'normal' }
+  | { phase: 'soon' }
+  | { phase: 'imminent'; minutesLeft: number }
+
 /** Crea un huevo nuevo que eclosiona `HATCH_DURATION_MS` después de `now`. */
 export function createEgg(now: Timestamp): EggState {
   return {
@@ -82,4 +97,18 @@ export function warmEgg(egg: EggState, now: Timestamp): EggState {
     hatchAt: egg.hatchAt - WARM_REDUCTION_MS,
     lastWarmedAt: now,
   }
+}
+
+/**
+ * Tramo de la cuenta en el instante `now`. Usa la cuenta que se ve, así que con el
+ * fuego encendido se llega antes a cada tramo.
+ */
+export function getHatchCountdownStage(
+  egg: EggState,
+  now: Timestamp,
+): HatchCountdownStage {
+  const leftMs = getTimeUntilHatchMs(egg, now)
+  if (leftMs <= 0 || leftMs > HATCH_SOON_MS) return { phase: 'normal' }
+  if (leftMs > HATCH_IMMINENT_MS) return { phase: 'soon' }
+  return { phase: 'imminent', minutesLeft: Math.ceil(leftMs / 60_000) }
 }
