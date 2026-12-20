@@ -391,7 +391,7 @@ Cada bebé cuenta con **9 sprites** según su pose (`happy`, `normal`, `sad`, `d
 **Quién hace qué:**
 
 - `SaveRepository` (tarea 1.5) solo sabe **cargar** y **guardar**. No decide cuándo.
-- `useGame` (tarea 1.9) decide **cuándo**: después de cada acción llama a la lógica de `src/game/` y luego a `save()`. Mientras no exista, `useSave` carga la partida al abrir y guarda lo que se decide con Oak.
+- `useGame` (tarea 1.9) decide **cuándo**: las pantallas le avisan de cada acción del jugador; él la aplica con `applyPlayerAction` (`src/game/playerAction.ts`) a la hora de ese momento y, si cambia algo, llama a `save()`. `useSave` solo carga la partida al abrir y guarda lo que le pasa `useGame`.
 
 **Qué se guarda:** la versión, el nombre del jugador (`playerName`), la hora de la última visita (`lastVisitAt`) y la criatura. El nombre y la última visita valen `null` hasta que se conocen. La última visita se apunta al elegir huevo, al entrar directo al juego y al cerrar el saludo de Oak.
 
