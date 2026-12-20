@@ -7,6 +7,8 @@ import {
   EGG_WARM_MESSAGE,
 } from '../../game/eggMessage.ts'
 import type { EggState } from '../../game/types.ts'
+// El CSS como texto, para comprobar las animaciones.
+import css from '../../index.css?raw'
 import { EggScreen } from './EggScreen.tsx'
 
 const NOW = 1_700_000_000_000
@@ -96,6 +98,181 @@ describe('EggScreen', () => {
 
     expect(lit).toMatch(/class="[^"]*animate-egg-clock-warm[^"]*">58:30</)
     expect(cold).not.toContain('animate-egg-clock-warm')
+  })
+
+  describe('últimos minutos', () => {
+    const MINUTE = 60_000
+    /** Instante en que al huevo creado en NOW le falta `left` para nacer. */
+    const at = (left: number) => NOW + 60 * MINUTE - left
+    /** Las clases del número de la cuenta. */
+    const clockClass = (markup: string) =>
+      markup.match(/Nacerá en <span class="([^"]*)">/)?.[1] ?? ''
+
+    it('en los últimos 15 minutos, sin fuego, los números se quedan en naranja', () => {
+      const cls = clockClass(renderEgg(createEgg(NOW), at(12 * MINUTE)))
+
+      expect(cls).toContain('text-[#ff9a1f]')
+      expect(cls).not.toContain('animate-')
+    })
+
+    it('en los últimos 15 minutos, con fuego, pasan de naranja a rojizo', () => {
+      const egg = warmEgg(createEgg(NOW), at(12 * MINUTE))
+
+      const cls = clockClass(renderEgg(egg, at(12 * MINUTE) + MINUTE))
+
+      expect(cls).toContain('animate-egg-clock-hot')
+      expect(cls).not.toContain('animate-egg-clock-warm')
+    })
+
+    it('en los últimos 5 minutos, sin fuego, laten en naranja, suave y despacio', () => {
+      const cls = clockClass(renderEgg(createEgg(NOW), at(4.5 * MINUTE)))
+
+      expect(cls).toContain('text-[#ff9a1f]')
+      expect(cls).toContain('animate-egg-clock-beat')
+      expect(cls).toContain('[--beat-duration:1.6s]')
+      expect(cls).toContain('[--beat-scale:1.08]')
+    })
+
+    it('con fuego, en los últimos 5 minutos laten en rojizo fijo', () => {
+      const egg = warmEgg(createEgg(NOW), at(5 * MINUTE))
+
+      const cls = clockClass(renderEgg(egg, at(5 * MINUTE) + 20_000))
+
+      expect(cls).toContain('text-[#ff4d12]')
+      expect(cls).toContain('animate-egg-clock-beat')
+      expect(cls).not.toContain('animate-egg-clock-hot')
+    })
+
+    it('el latido se acelera cada minuto y en el último crece un 16 %', () => {
+      const beat = (left: number) =>
+        clockClass(renderEgg(createEgg(NOW), at(left)))
+
+      expect(beat(3.5 * MINUTE)).toContain('[--beat-duration:1.4s]')
+      expect(beat(2.5 * MINUTE)).toContain('[--beat-duration:1.2s]')
+      expect(beat(1.5 * MINUTE)).toContain('[--beat-duration:1s]')
+      expect(beat(1.5 * MINUTE)).toContain('[--beat-scale:1.08]')
+      expect(beat(30_000)).toContain('[--beat-duration:0.8s]')
+      expect(beat(30_000)).toContain('[--beat-scale:1.16]')
+    })
+
+    it('con más de 15 minutos y sin fuego, los números siguen grises, sin color ni latido', () => {
+      const markup = renderEgg(createEgg(NOW), at(20 * MINUTE))
+
+      expect(markup).toMatch(/Nacerá en <span>20:00<\/span>/)
+    })
+
+    it('con más de 15 minutos y fuego, solo el cambio de amarillo a rojizo de siempre', () => {
+      const egg = warmEgg(createEgg(NOW), at(30 * MINUTE))
+
+      const cls = clockClass(renderEgg(egg, at(30 * MINUTE) + MINUTE))
+
+      expect(cls).toBe('animate-egg-clock-warm')
+    })
+
+    it('justo con 15:00 ya se pone naranja', () => {
+      const markup = renderEgg(createEgg(NOW), at(15 * MINUTE))
+
+      expect(markup).toMatch(
+        /Nacerá en <span class="text-\[#ff9a1f\]">15:00<\/span>/,
+      )
+    })
+
+    it('en los últimos 15 minutos con fuego no pasa por el amarillo ni late', () => {
+      const egg = warmEgg(createEgg(NOW), at(12 * MINUTE))
+
+      const cls = clockClass(renderEgg(egg, at(12 * MINUTE) + MINUTE))
+
+      expect(cls).toBe('animate-egg-clock-hot')
+    })
+
+    it('en los últimos 5 minutos solo late: no cambia de color', () => {
+      const cold = clockClass(renderEgg(createEgg(NOW), at(3 * MINUTE)))
+      const egg = warmEgg(createEgg(NOW), at(5 * MINUTE))
+      const lit = clockClass(renderEgg(egg, at(5 * MINUTE) + 20_000))
+
+      for (const cls of [cold, lit]) {
+        expect(cls).not.toContain('animate-egg-clock-warm')
+        expect(cls).not.toContain('animate-egg-clock-hot')
+      }
+    })
+
+    it('cada minuto lleva una sola velocidad y un solo tamaño', () => {
+      for (const left of [4.5, 3.5, 2.5, 1.5, 0.5]) {
+        const cls = clockClass(renderEgg(createEgg(NOW), at(left * MINUTE)))
+
+        expect(cls.match(/--beat-duration/g)).toHaveLength(1)
+        expect(cls.match(/--beat-scale/g)).toHaveLength(1)
+      }
+    })
+
+    it('el latido es igual con fuego y sin fuego: solo cambia el color', () => {
+      const cold = clockClass(renderEgg(createEgg(NOW), at(30_000)))
+      // Fuego encendido con 1 minuto: a los 20 s reales faltan 30 s.
+      const egg = warmEgg(createEgg(NOW), at(MINUTE))
+      const lit = clockClass(renderEgg(egg, at(MINUTE) + 20_000))
+
+      expect(lit.replace('text-[#ff4d12]', 'text-[#ff9a1f]')).toBe(cold)
+    })
+
+    it('el número sigue mostrando el tiempo que falta mientras late', () => {
+      const markup = renderEgg(createEgg(NOW), at(4.5 * MINUTE))
+
+      expect(markup).toMatch(/animate-egg-clock-beat[^"]*">04:30<\/span>/)
+    })
+
+    it('al nacer, la cuenta escondida ya no late', () => {
+      const egg = createEgg(NOW)
+
+      const markup = renderEgg(egg, egg.hatchAt)
+
+      expect(markup).not.toContain('animate-egg-clock-beat')
+      expect(markup).not.toContain('animate-egg-clock-hot')
+    })
+  })
+
+  describe('animaciones de la cuenta en el CSS', () => {
+    /** El bloque de una regla o de unos fotogramas, hasta su llave de cierre. */
+    const block = (start: string) => {
+      const from = css.indexOf(start)
+      expect(from).toBeGreaterThanOrEqual(0)
+      let depth = 0
+      for (let i = css.indexOf('{', from); i < css.length; i++) {
+        if (css[i] === '{') depth++
+        if (css[i] === '}' && --depth === 0) return css.slice(from, i + 1)
+      }
+      return ''
+    }
+
+    it('con fuego en los últimos 15 minutos va de naranja a rojizo, sin amarillo', () => {
+      const frames = block('@keyframes egg-clock-hot')
+
+      expect(frames).toContain('#ff9a1f')
+      expect(frames).toContain('#ff4d12')
+      expect(frames).not.toContain('#ffd23f')
+    })
+
+    it('el latido usa la velocidad y el tamaño que pone cada minuto', () => {
+      expect(block('@keyframes egg-clock-beat')).toContain(
+        'scale(var(--beat-scale))',
+      )
+      expect(block('.animate-egg-clock-beat {')).toContain(
+        'var(--beat-duration)',
+      )
+    })
+
+    it('con «reducir movimiento» no cambia de color ni late', () => {
+      const reduced = css
+        .split('@media (prefers-reduced-motion: reduce)')
+        .slice(1)
+        .join('')
+
+      for (const name of ['warm', 'hot', 'beat']) {
+        const rule = reduced.slice(
+          reduced.indexOf(`.animate-egg-clock-${name} {`),
+        )
+        expect(rule.slice(0, rule.indexOf('}'))).toContain('animation: none')
+      }
+    })
   })
 
   it('cuando llega la hora, quita el botón y deja tocar el huevo', () => {
