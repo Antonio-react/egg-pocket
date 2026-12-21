@@ -214,6 +214,7 @@ export function Gallery() {
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>('happy')
   const [creatureNightPreview, setCreatureNightPreview] = useState(false)
+  const [creatureEggshellPreview, setCreatureEggshellPreview] = useState(false)
   const [warming, setWarming] = useState(true)
   const [readyToHatch, setReadyToHatch] = useState(false)
   const [animated, setAnimated] = useState(true)
@@ -493,17 +494,30 @@ export function Gallery() {
           >
             Criaturas y estados combinados (11 poses × 3)
           </h2>
-          <button
-            type="button"
-            onClick={() => setCreatureNightPreview((current) => !current)}
-            className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold ${
-              creatureNightPreview
-                ? 'bg-indigo-600 text-white'
-                : 'border border-slate-200 bg-white text-slate-700'
-            }`}
-          >
-            {creatureNightPreview ? 'Luz: Noche' : 'Luz: Día'}
-          </button>
+          <div className="flex gap-1.5">
+            <button
+              type="button"
+              onClick={() => setCreatureEggshellPreview((current) => !current)}
+              className={`min-h-11 rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
+                creatureEggshellPreview
+                  ? 'bg-amber-500 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              {creatureEggshellPreview ? 'Cáscara: Sí' : 'Cáscara: No'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setCreatureNightPreview((current) => !current)}
+              className={`min-h-11 rounded-xl px-3 py-1.5 text-xs font-semibold ${
+                creatureNightPreview
+                  ? 'bg-indigo-600 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              {creatureNightPreview ? 'Luz: Noche' : 'Luz: Día'}
+            </button>
+          </div>
         </div>
 
         <div
@@ -546,6 +560,7 @@ export function Gallery() {
                 mood={selectedMood}
                 timeOfDay={creatureNightPreview ? 'night' : 'day'}
                 animated={animated}
+                eggshell={creatureEggshellPreview}
                 className="h-28 w-28"
               />
               <span className="mt-1 text-xs font-semibold">{species.name}</span>

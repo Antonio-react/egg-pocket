@@ -393,7 +393,7 @@ export function CleanInteraction({
           className="pointer-events-none absolute inset-0"
           style={{ opacity: eggshellFade }}
         >
-          <EggshellBits species={species} />
+          <EggshellBits species={species} timeOfDay={timeOfDay} />
         </div>
       ) : null}
 
