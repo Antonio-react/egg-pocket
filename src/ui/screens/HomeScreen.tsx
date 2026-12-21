@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import {
   calculateMood,
   getCurrentNeeds,
@@ -13,9 +13,20 @@ import type {
   Timestamp,
 } from '../../game/types.ts'
 import { HabitatBackground } from '../backgrounds/index.ts'
-import { CareActionBar, StatusPanel } from '../components/index.ts'
-import { Creature } from '../creatures/index.ts'
+import {
+  CareActionBar,
+  CarePromptBar,
+  StatusPanel,
+} from '../components/index.ts'
+import {
+  CleanInteraction,
+  Creature,
+  PetInteraction,
+  preloadCareAssets,
+} from '../creatures/index.ts'
 import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
+
+type ActiveCare = 'clean' | 'pet' | null
 
 export interface HomeScreenProps {
   creature: CreatureData
@@ -48,6 +59,14 @@ export function HomeScreen({
   // Solo de esta sesión: al volver a abrir el juego, de noche vuelve a estar dormida.
   const [awakeUntil, setAwakeUntil] = useState<Timestamp | null>(null)
   const [peekUntil, setPeekUntil] = useState<Timestamp | null>(null)
+  const [activeCare, setActiveCare] = useState<ActiveCare>(null)
+  const [careMessage, setCareMessage] = useState('')
+  const [careDone, setCareDone] = useState(false)
+  const careStepRef = useRef<(() => void) | null>(null)
+
+  useEffect(() => {
+    preloadCareAssets()
+  }, [])
 
   const needs = getCurrentNeeds(creature.needs, now)
   const energy = creature.energy.current
@@ -62,6 +81,7 @@ export function HomeScreen({
     awakeAtNight: !sleeping,
     peeking,
   })
+  const eggshell = hasEggshellBits(creature.needs)
 
   function touch() {
     if (peeking) return
@@ -77,9 +97,93 @@ export function HomeScreen({
   }
 
   function handleCareAction(action: CareAction) {
-    touch()
-    onCareAction(action)
+    if (activeCare !== null) return
+
+    if (action === 'feed') {
+      touch()
+      onCareAction(action)
+      return
+    }
+
+    const touchedAt = refreshNow()
+    const result = touchCreature({
+      now: touchedAt,
+      needs: getCurrentNeeds(creature.needs, touchedAt),
+      energy,
+      awakeUntil,
+    })
+    const cannotWake =
+      sleepTime &&
+      isAsleep(touchedAt, energy, awakeUntil) &&
+      result.awakeUntil === null
+
+    if (cannotWake) {
+      setPeekUntil(result.peekUntil)
+      return
+    }
+
+    // Al empezar Limpiar o Mimar se despierta al instante para que no interfiera
+    // la espera del ojo entreabierto con la interacción del dedo.
+    setPeekUntil(null)
+    setAwakeUntil(result.awakeUntil)
+    setCareDone(false)
+    setCareMessage(
+      action === 'clean'
+        ? 'Frota con el dedo hasta que quede limpio.'
+        : 'Acaríciale la cabeza con el dedo.',
+    )
+    setActiveCare(action)
   }
+
+  function handleCareComplete() {
+    if (sleepTime) {
+      const doneAt = refreshNow()
+      const result = touchCreature({
+        now: doneAt,
+        needs: getCurrentNeeds(creature.needs, doneAt),
+        energy,
+        awakeUntil,
+      })
+      setAwakeUntil(result.awakeUntil)
+    }
+    setActiveCare(null)
+    setCareDone(false)
+  }
+
+  const careActionNode =
+    activeCare === 'clean' ? (
+      <CleanInteraction
+        species={creature.speciesId}
+        stage={creature.stage}
+        mood={mood}
+        timeOfDay={timeOfDay}
+        eggshell={eggshell}
+        className="h-40 w-40"
+        stepRef={careStepRef}
+        onMessageChange={setCareMessage}
+        onApply={() => {
+          setCareDone(true)
+          onCareAction('clean')
+        }}
+        onComplete={handleCareComplete}
+      />
+    ) : activeCare === 'pet' ? (
+      <PetInteraction
+        species={creature.speciesId}
+        stage={creature.stage}
+        mood={mood}
+        timeOfDay={timeOfDay}
+        eggshell={eggshell}
+        className="h-40 w-40"
+        stepRef={careStepRef}
+        onMessageChange={setCareMessage}
+        onApply={() => {
+          setCareDone(true)
+          onCareAction('pet')
+        }}
+        onComplete={handleCareComplete}
+      />
+    ) : null
 
   const creatureImage = (
     <Creature
@@ -87,7 +191,7 @@ export function HomeScreen({
       stage={creature.stage}
       mood={mood}
       timeOfDay={timeOfDay}
-      eggshell={hasEggshellBits(creature.needs)}
+      eggshell={eggshell}
       className="h-40 w-40"
     />
   )
@@ -112,9 +216,11 @@ export function HomeScreen({
             />
           </div>
           <div className="flex justify-center pb-[12%]">
-            {/* A la hora de dormir se puede tocar siempre: dormida la despierta,
-                despierta le reinicia los 5 minutos antes de volver a dormirse. */}
-            {sleepTime ? (
+            {careActionNode ? (
+              careActionNode
+            ) : sleepTime ? (
+              /* A la hora de dormir se puede tocar siempre: dormida la despierta,
+                 despierta le reinicia los 5 minutos antes de volver a dormirse. */
               <button
                 type="button"
                 onClick={touch}
@@ -129,12 +235,30 @@ export function HomeScreen({
           </div>
         </div>
       </HabitatBackground>
-      <div className="shrink-0 p-4">
-        <CareActionBar
-          needs={needs}
-          petCooldownMs={getPetCooldownRemainingMs(creature.needs, now)}
-          onAction={handleCareAction}
-        />
+      <div className="grid shrink-0 p-4">
+        <div
+          className={`col-start-1 row-start-1 ${
+            activeCare !== null ? 'invisible pointer-events-none' : ''
+          }`.trim()}
+          aria-hidden={activeCare !== null || undefined}
+        >
+          <CareActionBar
+            needs={needs}
+            petCooldownMs={getPetCooldownRemainingMs(creature.needs, now)}
+            disabled={activeCare !== null}
+            onAction={handleCareAction}
+          />
+        </div>
+        {activeCare !== null ? (
+          <div className="col-start-1 row-start-1 h-full">
+            <CarePromptBar
+              message={careMessage}
+              actionLabel={activeCare === 'clean' ? 'Frotar' : 'Acariciar'}
+              actionDisabled={careDone}
+              onAction={() => careStepRef.current?.()}
+            />
+          </div>
+        ) : null}
       </div>
     </main>
   )

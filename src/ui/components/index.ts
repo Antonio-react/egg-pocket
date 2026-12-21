@@ -4,6 +4,7 @@ export {
   CareActionButton,
   type CareActionButtonProps,
 } from './CareActionButton.tsx'
+export { CarePromptBar, type CarePromptBarProps } from './CarePromptBar.tsx'
 export { DialogueBox, type DialogueBoxProps } from './DialogueBox.tsx'
 export { DialogueSlot, type DialogueSlotProps } from './DialogueSlot.tsx'
 export {

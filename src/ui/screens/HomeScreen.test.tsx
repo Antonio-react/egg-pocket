@@ -122,4 +122,24 @@ describe('HomeScreen', () => {
     expect(renderHome(creature, DAY)).toContain('data-accent="eggshell"')
     expect(renderHome(cleaned, DAY)).not.toContain('data-accent="eggshell"')
   })
+
+  it('muestra la cara de hambre sin lágrimas al bajar solo la saciedad (limpia y sucia)', () => {
+    const creature = newborn(DAY)
+    const hungryClean = {
+      ...creature,
+      needs: { ...creature.needs, satiety: 15, hygiene: 80, happiness: 80 },
+    }
+    const hungryDirty = {
+      ...creature,
+      needs: { ...creature.needs, satiety: 15, hygiene: 15, happiness: 80 },
+    }
+    const sadBoth = {
+      ...creature,
+      needs: { ...creature.needs, satiety: 15, hygiene: 15, happiness: 15 },
+    }
+
+    expect(renderHome(hungryClean, DAY)).toContain('data-pose="hungry"')
+    expect(renderHome(hungryDirty, DAY)).toContain('data-pose="hungry-dirty"')
+    expect(renderHome(sadBoth, DAY)).toContain('data-pose="sad-dirty"')
+  })
 })

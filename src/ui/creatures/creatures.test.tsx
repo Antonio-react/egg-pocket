@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import type { CreaturePose, Mood, SpeciesId } from '../../game/types.ts'
 import {
+  SPONGE_ASSET,
   CAMPFIRE_ASSETS,
   getCreatureAsset,
   getEggAsset,
@@ -9,9 +10,12 @@ import {
 } from './assets.ts'
 import {
   Campfire,
+  CleanInteraction,
   Creature,
   Egg,
   MoodAccents,
+  PetInteraction,
+  preloadCareAssets,
   preloadSpeciesAssets,
 } from './index.ts'
 import { CharmanderSprite } from './CharmanderSprite.tsx'
@@ -22,8 +26,10 @@ const POSES: readonly CreaturePose[] = [
   'happy',
   'normal',
   'sad',
+  'hungry',
   'dirty',
   'sad-dirty',
+  'hungry-dirty',
   'sleeping',
   'sleeping-dirty',
   'peeking',
@@ -49,7 +55,7 @@ afterEach(() => {
 })
 
 describe('assets anime en WebP', () => {
-  it('resuelve sprites WebP válidos y únicos para las 3 especies × 9 poses', () => {
+  it('resuelve sprites WebP válidos y únicos para las 3 especies × 11 poses', () => {
     for (const species of SPECIES) {
       for (const pose of POSES) {
         const asset = getCreatureAsset(species, 1, pose)
@@ -57,6 +63,7 @@ describe('assets anime en WebP', () => {
       }
       expect(getSpeciesMoodAssets(species, 1).length).toBe(POSES.length)
     }
+    expect(SPONGE_ASSET).toContain('.webp')
   })
 
   it('usa la fase 1 como respaldo visual cuando se solicitan fases 2 o 3', () => {
@@ -79,7 +86,7 @@ describe('assets anime en WebP', () => {
     expect(CAMPFIRE_ASSETS.litBase).not.toBe(CAMPFIRE_ASSETS.flame)
   })
 
-  it('precarga cada URL de una especie una sola vez mediante preloadSpeciesAssets', () => {
+  it('precarga cada URL de una especie una sola vez mediante preloadSpeciesAssets y la esponja con preloadCareAssets', () => {
     const loadedSrcs: string[] = []
     class MockImage {
       set src(value: string) {
@@ -93,6 +100,10 @@ describe('assets anime en WebP', () => {
 
     expect(loadedSrcs).toHaveLength(POSES.length)
     expect(new Set(loadedSrcs).size).toBe(POSES.length)
+
+    preloadCareAssets()
+    preloadCareAssets()
+    expect(loadedSrcs).toHaveLength(POSES.length + 1)
   })
 })
 
@@ -116,7 +127,7 @@ describe('Creature, Egg, Campfire y MoodAccents (sprites anime)', () => {
       <Creature
         species="charmander"
         stage={3}
-        mood={makeMood({ base: 'sad', dirty: true, hungry: true })}
+        mood={makeMood({ base: 'sad', dirty: true, unhappy: true })}
       />,
     )
 
@@ -125,6 +136,26 @@ describe('Creature, Egg, Campfire y MoodAccents (sprites anime)', () => {
     expect(ivysaur).toContain('alt="Ivysaur tranquilo"')
     expect(charizard).toContain('alt="Charizard triste y sucio"')
     expect(charizard).toContain('data-pose="sad-dirty"')
+
+    const bulbaHungry = renderToStaticMarkup(
+      <Creature
+        species="bulbasaur"
+        stage={1}
+        mood={makeMood({ base: 'sad', hungry: true })}
+      />,
+    )
+    const squirtleHungryDirty = renderToStaticMarkup(
+      <Creature
+        species="squirtle"
+        stage={1}
+        mood={makeMood({ base: 'sad', hungry: true, dirty: true })}
+      />,
+    )
+    expect(bulbaHungry).toContain('data-pose="hungry"')
+    expect(bulbaHungry).toContain('alt="Bulbasaur hambriento"')
+    expect(bulbaHungry).toContain('data-accent="hungry"')
+    expect(squirtleHungryDirty).toContain('data-pose="hungry-dirty"')
+    expect(squirtleHungryDirty).toContain('alt="Squirtle hambriento y sucio"')
   })
 
   it('usa dos sombras propias en Charmander en todas las poses dormidas y sombra única en el resto', () => {
@@ -341,5 +372,64 @@ describe('Restos de cáscara', () => {
         expect(markup).toContain('data-accent="eggshell"')
       }
     }
+  })
+})
+
+describe('CleanInteraction y PetInteraction', () => {
+  it('CleanInteraction muestra esponja, capa sucia si está sucia y control accesible por teclado', () => {
+    const dirtyMarkup = renderToStaticMarkup(
+      <CleanInteraction
+        species="charmander"
+        mood={makeMood({ dirty: true })}
+        onApply={() => {}}
+        onComplete={() => {}}
+      />,
+    )
+    const cleanMarkup = renderToStaticMarkup(
+      <CleanInteraction
+        species="charmander"
+        mood={makeMood({ dirty: false })}
+        eggshell
+        onApply={() => {}}
+        onComplete={() => {}}
+      />,
+    )
+
+    expect(dirtyMarkup).toContain('data-interaction="clean"')
+    expect(dirtyMarkup).toContain('data-layer="sponge"')
+    expect(dirtyMarkup).toContain('data-layer="dirty-overlay"')
+    expect(dirtyMarkup).toContain('role="slider"')
+    expect(dirtyMarkup).toContain(
+      'aria-label="Frotar con la esponja para limpiar"',
+    )
+
+    expect(cleanMarkup).not.toContain('data-layer="dirty-overlay"')
+    expect(cleanMarkup).toContain('data-accent="eggshell"')
+  })
+
+  it('PetInteraction muestra la luz guía, control accesible y mantiene la pose sucia si está sucia', () => {
+    const cleanMarkup = renderToStaticMarkup(
+      <PetInteraction
+        species="bulbasaur"
+        mood={makeMood({ base: 'normal', dirty: false })}
+        onApply={() => {}}
+        onComplete={() => {}}
+      />,
+    )
+    const dirtyMarkup = renderToStaticMarkup(
+      <PetInteraction
+        species="squirtle"
+        mood={makeMood({ base: 'sad', hungry: true, dirty: true })}
+        onApply={() => {}}
+        onComplete={() => {}}
+      />,
+    )
+
+    expect(cleanMarkup).toContain('data-interaction="pet"')
+    expect(cleanMarkup).toContain('data-layer="pet-halo"')
+    expect(cleanMarkup).toContain('aria-label="Acariciar la cabeza"')
+    expect(cleanMarkup).toContain('data-pose="normal"')
+
+    expect(dirtyMarkup).toContain('data-pose="hungry-dirty"')
   })
 })
