@@ -3,16 +3,23 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { getCreaturePose } from '../../game/needs.ts'
 import type { CreaturePose, Mood, SpeciesId } from '../../game/types.ts'
 import {
-  SPONGE_ASSET,
+  BERRY_ASSETS,
   CAMPFIRE_ASSETS,
+  EAT_POSE_ASSETS,
+  EGGSHELL_ASSETS,
+  getBerryAssets,
   getCreatureAsset,
+  getEatPoseAssets,
   getEggAsset,
+  getEggshellAsset,
   getSpeciesMoodAssets,
+  SPONGE_ASSET,
 } from './assets.ts'
 import {
   Campfire,
   CleanInteraction,
   Creature,
+  EatAnimation,
   Egg,
   MoodAccents,
   PetInteraction,
@@ -25,6 +32,8 @@ import {
   extractSpriteCells,
   getCleanDisplayMood,
   getDefaultCreatureCells,
+  getEatDisplayMood,
+  getEatStartMessage,
   getHitCellsAtPoint,
   getPetDisplayMood,
   HUNGRY_BUBBLE_POSITION,
@@ -113,6 +122,27 @@ describe('assets anime en WebP', () => {
     preloadCareAssets()
     preloadCareAssets()
     expect(loadedSrcs).toHaveLength(POSES.length + 1)
+
+    // Precarga de bayas, poses de comer y cáscara de Bulbasaur (2 bayas + 2 poses + 1 cáscara)
+    preloadCareAssets('bulbasaur')
+    preloadCareAssets('bulbasaur')
+    expect(loadedSrcs).toHaveLength(POSES.length + 6)
+  })
+
+  it('resuelve sprites WebP de restos de cáscara, bayas y poses de comer para las 3 especies', () => {
+    const shells = new Set(SPECIES.map((species) => getEggshellAsset(species)))
+    expect(shells.size).toBe(SPECIES.length)
+    for (const species of SPECIES) {
+      expect(EGGSHELL_ASSETS[species]).toContain('.webp')
+      expect(BERRY_ASSETS[species].whole).toContain('.webp')
+      expect(getBerryAssets(species).whole).toContain('.webp')
+      expect(EAT_POSE_ASSETS[species].bite).toContain('.webp')
+      expect(EAT_POSE_ASSETS[species].chew).toContain('.webp')
+      expect(getEatPoseAssets(species).bite).not.toBe(
+        getEatPoseAssets(species).chew,
+      )
+    }
+    expect(BERRY_ASSETS.bulbasaur.bitten).toContain('.webp')
   })
 })
 
@@ -440,6 +470,53 @@ describe('CleanInteraction y PetInteraction', () => {
     expect(cleanMarkup).toContain('data-pose="normal"')
 
     expect(dirtyMarkup).toContain('data-pose="hungry-dirty"')
+  })
+
+  it('EatAnimation renderiza cada especie con su baya inicial y sin botones de saltar', () => {
+    for (const species of SPECIES) {
+      const markup = renderToStaticMarkup(
+        <EatAnimation
+          species={species}
+          name={species}
+          onApply={() => {}}
+          onComplete={() => {}}
+        />,
+      )
+      expect(markup).toContain('data-interaction="eat"')
+      expect(markup).toContain('data-phase="appear"')
+      expect(markup).toContain('data-layer="eat-berry"')
+      expect(markup).not.toContain('<button')
+    }
+
+    expect(getEatStartMessage('Bulbasaur', 'bulbasaur')).toBe(
+      '¡Bulbasaur come una baya Meloc!',
+    )
+    expect(getEatStartMessage('Charmander', 'charmander')).toBe(
+      '¡Charmander come una baya Caoca!',
+    )
+    expect(getEatStartMessage('Squirtle', 'squirtle')).toBe(
+      '¡Squirtle come una baya Aranja!',
+    )
+    expect(getCreaturePose(getEatDisplayMood('sparkle'))).toBe('happy')
+  })
+
+  it('EggshellBits usa el sprite WebP anime de la especie y se oscurece de noche', () => {
+    const dayMarkup = renderToStaticMarkup(
+      <Creature species="charmander" mood={makeMood()} eggshell />,
+    )
+    const nightMarkup = renderToStaticMarkup(
+      <Creature
+        species="charmander"
+        mood={makeMood()}
+        timeOfDay="night"
+        eggshell
+      />,
+    )
+
+    expect(dayMarkup).toContain('eggshell-charmander')
+    expect(dayMarkup).toContain('data-accent="eggshell"')
+    expect(dayMarkup).not.toContain('<svg data-accent="eggshell"')
+    expect(nightMarkup).toMatch(/eggshell-charmander[^>]*brightness-\[0\.82\]/)
   })
 
   it('sonríe al celebrar limpiar o al mimar aunque tenga hambre, pero sucia sigue sucia al mimarla', () => {

@@ -115,7 +115,7 @@ export function Creature({
       {species === 'charmander' && isNight && (
         <FlameGroundLight pose={pose} animated={animated} />
       )}
-      {eggshell && <EggshellBits species={species} />}
+      {eggshell && <EggshellBits species={species} timeOfDay={timeOfDay} />}
       <div className={`relative h-full w-full ${bodyAnimation}`.trim()}>
         {species === 'charmander' ? (
           <CharmanderSprite
