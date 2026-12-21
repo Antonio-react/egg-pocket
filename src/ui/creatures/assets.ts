@@ -1,4 +1,10 @@
+import berryBulbasaurBitten from '../../assets/creatures/berry-bulbasaur-bitten.webp'
+import berryBulbasaurWhole from '../../assets/creatures/berry-bulbasaur-whole.webp'
+import berryCharmanderWhole from '../../assets/creatures/berry-charmander-whole.webp'
+import berrySquirtleWhole from '../../assets/creatures/berry-squirtle-whole.webp'
 import bulbasaurDirty from '../../assets/creatures/bulbasaur-dirty.webp'
+import bulbasaurEatBite from '../../assets/creatures/bulbasaur-eat-bite.webp'
+import bulbasaurEatChew from '../../assets/creatures/bulbasaur-eat-chew.webp'
 import bulbasaurHappy from '../../assets/creatures/bulbasaur-happy.webp'
 import bulbasaurHungryDirty from '../../assets/creatures/bulbasaur-hungry-dirty.webp'
 import bulbasaurHungry from '../../assets/creatures/bulbasaur-hungry.webp'
@@ -13,6 +19,8 @@ import campfireFlame from '../../assets/creatures/campfire-flame.webp'
 import campfireLitBase from '../../assets/creatures/campfire-lit-base.webp'
 import campfireUnlit from '../../assets/creatures/campfire-unlit.webp'
 import charmanderDirty from '../../assets/creatures/charmander-dirty.webp'
+import charmanderEatBite from '../../assets/creatures/charmander-eat-bite.webp'
+import charmanderEatChew from '../../assets/creatures/charmander-eat-chew.webp'
 import charmanderHappy from '../../assets/creatures/charmander-happy.webp'
 import charmanderHungryDirty from '../../assets/creatures/charmander-hungry-dirty.webp'
 import charmanderHungry from '../../assets/creatures/charmander-hungry.webp'
@@ -26,8 +34,13 @@ import charmanderSleeping from '../../assets/creatures/charmander-sleeping.webp'
 import eggBulbasaur from '../../assets/creatures/egg-bulbasaur.webp'
 import eggCharmander from '../../assets/creatures/egg-charmander.webp'
 import eggSquirtle from '../../assets/creatures/egg-squirtle.webp'
+import eggshellBulbasaur from '../../assets/creatures/eggshell-bulbasaur.webp'
+import eggshellCharmander from '../../assets/creatures/eggshell-charmander.webp'
+import eggshellSquirtle from '../../assets/creatures/eggshell-squirtle.webp'
 import spongeAsset from '../../assets/creatures/sponge.webp'
 import squirtleDirty from '../../assets/creatures/squirtle-dirty.webp'
+import squirtleEatBite from '../../assets/creatures/squirtle-eat-bite.webp'
+import squirtleEatChew from '../../assets/creatures/squirtle-eat-chew.webp'
 import squirtleHappy from '../../assets/creatures/squirtle-happy.webp'
 import squirtleHungryDirty from '../../assets/creatures/squirtle-hungry-dirty.webp'
 import squirtleHungry from '../../assets/creatures/squirtle-hungry.webp'
@@ -149,14 +162,91 @@ export function preloadSpeciesAssets(
 /** Sprite WebP de la esponja con espuma para la acción de «Limpiar». */
 export const SPONGE_ASSET = spongeAsset
 
-/** Precarga una sola vez los sprites auxiliares de cuidados (esponja). */
-export function preloadCareAssets(): void {
-  if (typeof Image === 'undefined' || preloadedUrls.has(SPONGE_ASSET)) {
+/** Sprites WebP de los restos de cáscara anime por especie. */
+export const EGGSHELL_ASSETS: Readonly<Record<SpeciesId, string>> = {
+  bulbasaur: eggshellBulbasaur,
+  charmander: eggshellCharmander,
+  squirtle: eggshellSquirtle,
+}
+
+/** Devuelve la URL del sprite WebP de los restos de cáscara de una especie. */
+export function getEggshellAsset(species: SpeciesId): string {
+  return EGGSHELL_ASSETS[species]
+}
+
+export interface BerryAssetSet {
+  readonly whole: string
+  readonly bitten?: string
+}
+
+/** Sprites WebP de la baya de cada especie (Meloc entera/mordida, Caoca y Aranja enteras). */
+export const BERRY_ASSETS: Readonly<Record<SpeciesId, BerryAssetSet>> = {
+  bulbasaur: {
+    whole: berryBulbasaurWhole,
+    bitten: berryBulbasaurBitten,
+  },
+  charmander: {
+    whole: berryCharmanderWhole,
+  },
+  squirtle: {
+    whole: berrySquirtleWhole,
+  },
+}
+
+/** Devuelve los sprites WebP de la baya de una especie. */
+export function getBerryAssets(species: SpeciesId): BerryAssetSet {
+  return BERRY_ASSETS[species]
+}
+
+export interface EatPoseAssetSet {
+  readonly bite: string
+  readonly chew: string
+}
+
+/** Sprites WebP de las poses de «Comer» (morder y masticar) por especie. */
+export const EAT_POSE_ASSETS: Readonly<Record<SpeciesId, EatPoseAssetSet>> = {
+  bulbasaur: {
+    bite: bulbasaurEatBite,
+    chew: bulbasaurEatChew,
+  },
+  charmander: {
+    bite: charmanderEatBite,
+    chew: charmanderEatChew,
+  },
+  squirtle: {
+    bite: squirtleEatBite,
+    chew: squirtleEatChew,
+  },
+}
+
+/** Devuelve los sprites WebP de las poses de comer de una especie. */
+export function getEatPoseAssets(species: SpeciesId): EatPoseAssetSet {
+  return EAT_POSE_ASSETS[species]
+}
+
+function preloadUrl(url: string): void {
+  if (typeof Image === 'undefined' || preloadedUrls.has(url)) {
     return
   }
-  preloadedUrls.add(SPONGE_ASSET)
+  preloadedUrls.add(url)
   const preloader = new Image()
-  preloader.src = SPONGE_ASSET
+  preloader.src = url
+}
+
+/**
+ * Precarga una sola vez los sprites auxiliares de cuidados (esponja y, si se indica
+ * especie, sus bayas, poses de comer y restos de cáscara).
+ */
+export function preloadCareAssets(species?: SpeciesId): void {
+  preloadUrl(SPONGE_ASSET)
+  if (!species) return
+  const berry = BERRY_ASSETS[species]
+  preloadUrl(berry.whole)
+  if (berry.bitten) preloadUrl(berry.bitten)
+  const eatPoses = EAT_POSE_ASSETS[species]
+  preloadUrl(eatPoses.bite)
+  preloadUrl(eatPoses.chew)
+  preloadUrl(EGGSHELL_ASSETS[species])
 }
 
 /** Sprites WebP de los 3 huevos diferenciados por especie. */

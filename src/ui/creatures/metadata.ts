@@ -172,11 +172,45 @@ export const HUNGRY_BUBBLE_POSITION: Readonly<
   },
 }
 
-/** Textos de las interacciones de Limpiar y Mimar. */
+/** Textos de las interacciones de Limpiar, Mimar y Comer. */
 export const CLEAN_MESSAGE_SCRUB = 'Frota con el dedo hasta que quede limpio.'
 export const CLEAN_MESSAGE_DONE = '¡Ha quedado reluciente!'
 export const PET_MESSAGE_GUIDE = 'Acaríciale la cabeza con el dedo.'
 export const PET_MESSAGE_DONE = '¡Qué mimo tan bueno!'
+export const EAT_MESSAGE_DONE = '¡Qué rica! Saciedad +30.'
+
+/** Nombre visible de la baya que come cada especie. */
+export const BERRY_NAME_ES: Readonly<Record<SpeciesId, string>> = {
+  bulbasaur: 'Meloc',
+  charmander: 'Caoca',
+  squirtle: 'Aranja',
+}
+
+/** Colores de las chispas y destellos finales de «Comer» según el tipo elemental. */
+export const TYPE_SPARK_COLORS: Readonly<
+  Record<SpeciesId, readonly [string, string, string]>
+> = {
+  bulbasaur: ['#4ade80', '#86efac', '#fef08a'],
+  charmander: ['#fb923c', '#fde047', '#f87171'],
+  squirtle: ['#38bdf8', '#7dd3fc', '#e0f2fe'],
+}
+
+/** Frase inicial al dar de comer (cabe en dos líneas de 24 px en 320 px). */
+export function getEatStartMessage(name: string, species: SpeciesId): string {
+  return `¡${name} come una baya ${BERRY_NAME_ES[species]}!`
+}
+
+/** Ánimo de la criatura en los tramos con `Creature` durante «Comer». */
+export function getEatDisplayMood(phase: 'appear' | 'sparkle'): Mood {
+  return {
+    base: phase === 'sparkle' ? 'happy' : 'normal',
+    dirty: false,
+    hungry: false,
+    unhappy: false,
+    sleeping: false,
+    peeking: false,
+  }
+}
 
 export const SCRUB_GRID_SIZE = 8
 const SCRUB_CELL_SIZE_PCT = 100 / SCRUB_GRID_SIZE

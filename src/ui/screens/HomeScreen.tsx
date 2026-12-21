@@ -22,13 +22,13 @@ import {
   CLEAN_MESSAGE_SCRUB,
   CleanInteraction,
   Creature,
+  EatAnimation,
+  getEatStartMessage,
   PET_MESSAGE_GUIDE,
   PetInteraction,
   preloadCareAssets,
 } from '../creatures/index.ts'
 import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
-
-type ActiveCare = 'clean' | 'pet' | null
 
 export interface HomeScreenProps {
   creature: CreatureData
@@ -62,12 +62,12 @@ export function HomeScreen({
   // Solo de esta sesión: al volver a abrir el juego, de noche vuelve a estar dormida.
   const [awakeUntil, setAwakeUntil] = useState<Timestamp | null>(null)
   const [peekUntil, setPeekUntil] = useState<Timestamp | null>(null)
-  const [activeCare, setActiveCare] = useState<ActiveCare>(null)
+  const [activeCare, setActiveCare] = useState<CareAction | null>(null)
   const [careMessage, setCareMessage] = useState('')
 
   useEffect(() => {
-    preloadCareAssets()
-  }, [])
+    preloadCareAssets(creature.speciesId)
+  }, [creature.speciesId])
 
   const needs = getCurrentNeeds(creature.needs, now)
   const energy = creature.energy.current
@@ -103,12 +103,6 @@ export function HomeScreen({
   function handleCareAction(action: CareAction) {
     if (activeCare !== null) return
 
-    if (action === 'feed') {
-      touch()
-      onCareAction(action)
-      return
-    }
-
     const touchedAt = refreshNow()
     const result = touchCreature({
       now: touchedAt,
@@ -118,11 +112,17 @@ export function HomeScreen({
     })
 
     // Los cuidados funcionan siempre, incluso sin energía o de noche: se despierta
-    // para la interacción y, si estaba agotada y sus necesidades están bien,
+    // para la animación y, si estaba agotada y sus necesidades están bien,
     // volverá a dormirse al terminar.
     setPeekUntil(null)
     setAwakeUntil(result.awakeUntil)
-    setCareMessage(action === 'clean' ? CLEAN_MESSAGE_SCRUB : PET_MESSAGE_GUIDE)
+    setCareMessage(
+      action === 'feed'
+        ? getEatStartMessage(creature.nickname, creature.speciesId)
+        : action === 'clean'
+          ? CLEAN_MESSAGE_SCRUB
+          : PET_MESSAGE_GUIDE,
+    )
     setActiveCare(action)
   }
 
@@ -141,7 +141,19 @@ export function HomeScreen({
   }
 
   const careActionNode =
-    activeCare === 'clean' ? (
+    activeCare === 'feed' ? (
+      <EatAnimation
+        species={creature.speciesId}
+        stage={creature.stage}
+        name={creature.nickname}
+        timeOfDay={timeOfDay}
+        eggshell={eggshell}
+        className="h-40 w-40"
+        onMessageChange={setCareMessage}
+        onApply={() => onCareAction('feed')}
+        onComplete={handleCareComplete}
+      />
+    ) : activeCare === 'clean' ? (
       <CleanInteraction
         species={creature.speciesId}
         stage={creature.stage}
