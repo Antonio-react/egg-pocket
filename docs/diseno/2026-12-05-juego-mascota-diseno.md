@@ -135,13 +135,15 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
 
 - **Despierta**
 
-| Qué le pasa                                      | Qué se ve (pose) | Acentos                                |
-| ------------------------------------------------ | ---------------- | -------------------------------------- |
-| Las tres barras por encima de 70                 | Contenta         | Destellos de alegría                   |
-| Nada por debajo de 25                            | Normal           | —                                      |
-| Saciedad o felicidad por debajo de 25            | Triste           | Bocadillo con manzana si saciedad < 25 |
-| Solo higiene por debajo de 25                    | Sucia            | —                                      |
-| Higiene < 25 y también saciedad o felicidad < 25 | Triste y sucia   | Bocadillo con manzana si saciedad < 25 |
+| Qué le pasa                       | Qué se ve (pose)          | Acentos                                |
+| --------------------------------- | ------------------------- | -------------------------------------- |
+| Las tres barras por encima de 70  | Contenta                  | Destellos de alegría                   |
+| Nada por debajo de 25             | Normal                    | —                                      |
+| Solo saciedad por debajo de 25    | Hambrienta (sin lágrimas) | Bocadillo con manzana                  |
+| Felicidad por debajo de 25        | Triste (con lágrimas)     | Bocadillo con manzana si saciedad < 25 |
+| Solo higiene por debajo de 25     | Sucia                     | —                                      |
+| Higiene < 25 y solo saciedad < 25 | Hambrienta y sucia        | Bocadillo con manzana                  |
+| Higiene < 25 y felicidad < 25     | Triste y sucia            | Bocadillo con manzana si saciedad < 25 |
 
 > Contenta y sucia no puede ocurrir porque contenta exige tener las tres barras por encima de 70.
 
@@ -156,7 +158,7 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
 
 > La tristeza y la suciedad no llevan acento porque ya se ven en el dibujo (llora o tiene manchas). Dormida no se ve triste: solo sucia o con hambre.
 
-Cada bebé cuenta así con **9 dibujos** por especie (`happy`, `normal`, `sad`, `dirty`, `sad-dirty`, `sleeping`, `sleeping-dirty`, `peeking` y `peeking-dirty`).
+Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`, `hungry`, `dirty`, `sad-dirty`, `hungry-dirty`, `sleeping`, `sleeping-dirty`, `peeking` y `peeking-dirty`).
 
 ### 5.4 Energía y descanso
 
@@ -316,7 +318,10 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
   - Que esté despierta no se guarda: si se cierra el juego de noche, al volver está dormida otra vez.
   - **Excepción: el día que nace.** Después de la eclosión no se duerme mientras el jugador siga en el juego, aunque sea de noche. Si naciera de noche y se durmiera nada más llegar a casa, el jugador no podría jugar con ella hasta el día siguiente. Al volver a abrir el juego, ya sigue las reglas normales. No se guarda nada nuevo.
   - Mientras no exista la tarea 2.1, nada gasta energía y empieza con 5, así que siempre se despierta al tocarla. La regla ya cuenta con la energía para cuando llegue.
-- **Botones de cuidar (desde la tarea 1.8):** «Comer», «Limpiar» y «Mimar» funcionan a cualquier hora, también con la criatura dormida (cuentan como tocarla). «Comer» y «Limpiar» salen desactivados cuando su necesidad está al 100 %, porque no servirían de nada; solo se apagan, sin texto debajo, para que el botón no cambie de tamaño y el paisaje no salte. Mientras «Mimar» espera, el corazón sube y encoge un poco para que quepan los minutos debajo sin que el botón crezca: la barra de botones mide siempre lo mismo. «Mimar» **no se desactiva nunca por estar al 100 %**: mimarla siempre viene bien. Con la felicidad al 100 no suma nada ni empieza la espera, así que se puede mimar todas las veces que se quiera (se pondrá contenta cuando lleguen las animaciones de la #68); por debajo de 100 suma +24 y espera sus 30 minutos.
+- **Botones de cuidar (desde la tarea 1.8):** «Comer», «Limpiar» y «Mimar» funcionan a cualquier hora, también con la criatura dormida (cuentan como tocarla). «Comer» y «Limpiar» salen desactivados cuando su necesidad está al 100 %, porque no servirían de nada; solo se apagan, sin texto debajo, para que el botón no cambie de tamaño y el paisaje no salte. Mientras «Mimar» espera, el corazón sube y encoge un poco para que quepan los minutos debajo sin que el botón crezca: la barra de botones mide siempre lo mismo. «Mimar» **no se desactiva nunca por estar al 100 %**: mimarla siempre viene bien. Con la felicidad al 100 no suma nada ni empieza la espera, así que se puede mimar todas las veces que se quiera; por debajo de 100 suma +24 y espera sus 30 minutos.
+- **Animaciones interactivas de cuidar (parte 1 de #68):** durante «Limpiar» y «Mimar», la barra inferior se sustituye por un cuadro retro de la misma altura (`CarePromptBar`) con la indicación y un botón accesible (`Frotar` / `Acariciar`), sin desplazar el paisaje. Ninguna animación se puede saltar ni cancelar: la necesidad solo cambia al terminar. Ambas respetan `prefers-reduced-motion` y funcionan también con teclado (`Space` / `Enter`).
+  - **Limpiar:** aparece una esponja de baño con espuma en estilo anime (`sponge.webp`). Al frotar con el dedo (o pulsar `Frotar`), la capa sucia se borra por donde pasa la esponja, salen burbujas de espuma y la espuma va cubriendo la esponja hasta completarla. También se puede limpiar con higiene entre 25 y 99 (p. ej. al nacer con 49 y los restos de cáscara, que se atenúan y desaparecen al terminar). Al acabar, la higiene sube a 100, salen destellos azul-blancos y el mensaje dice «¡Ha quedado reluciente!».
+  - **Mimar:** una luz suave se mueve sobre la cabeza indicando dónde acariciar. Al arrastrar el dedo (o pulsar `Acariciar`), la luz sigue al dedo, la criatura se inclina hacia él y salen corazones; si está limpia, cierra los ojos sonriendo, y si está sucia, conserva su aspecto sucio. A la tercera caricia termina con un arco de corazones, «¡Qué mimo tan bueno!» y +24 de felicidad (si no estaba ya en 100).
 
 ## 6. Arquitectura
 
@@ -373,7 +378,7 @@ Cada criatura es un componente de React que muestra su sprite WebP con fondo tra
 <Campfire lit />
 ```
 
-Cada bebé cuenta con **9 sprites** según su pose (`happy`, `normal`, `sad`, `dirty`, `sad-dirty`, `sleeping`, `sleeping-dirty`, `peeking`, `peeking-dirty`), precargados por especie, más acentos superpuestos combinables (destellos, «zzz» y bocadillo con manzana), llama de la cola de Charmander animada y movimiento por CSS. Los huevos tienen un diseño propio por especie sobre una fogata encendida por capas o apagada. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
+Cada bebé cuenta con **11 sprites** según su pose (`happy`, `normal`, `sad`, `hungry`, `dirty`, `sad-dirty`, `hungry-dirty`, `sleeping`, `sleeping-dirty`, `peeking`, `peeking-dirty`), precargados por especie, más la esponja anime para «Limpiar», acentos superpuestos combinables (destellos, «zzz» y bocadillo con manzana), llama de la cola de Charmander animada y movimiento por CSS. Los huevos tienen un diseño propio por especie sobre una fogata encendida por capas o apagada. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
 
 ### 6.4 Guardado
 
