@@ -93,6 +93,18 @@ const MOOD_PRESETS: ReadonlyArray<MoodPreset> = [
     },
   },
   {
+    id: 'hungry-dirty',
+    label: 'Hambre y sucia',
+    mood: {
+      base: 'sad',
+      dirty: true,
+      hungry: true,
+      unhappy: false,
+      sleeping: false,
+      peeking: false,
+    },
+  },
+  {
     id: 'dirty',
     label: 'Sucia',
     mood: {
@@ -479,7 +491,7 @@ export function Gallery() {
             id="creatures-heading"
             className="text-sm font-semibold text-slate-800"
           >
-            Criaturas y estados combinados (9 poses × 3)
+            Criaturas y estados combinados (11 poses × 3)
           </h2>
           <button
             type="button"
@@ -543,7 +555,7 @@ export function Gallery() {
 
         <details className="rounded-2xl border border-slate-200 bg-white p-3">
           <summary className="flex min-h-11 cursor-pointer items-center text-xs font-semibold text-slate-700">
-            Ver todos los estados combinados (3 × 10)
+            Ver todos los estados combinados (3 × 11)
           </summary>
           <div className="mt-3 flex flex-col gap-3">
             {SPECIES_LIST.map((species) => (

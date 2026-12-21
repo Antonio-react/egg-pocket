@@ -1,5 +1,7 @@
 import bulbasaurDirty from '../../assets/creatures/bulbasaur-dirty.webp'
 import bulbasaurHappy from '../../assets/creatures/bulbasaur-happy.webp'
+import bulbasaurHungryDirty from '../../assets/creatures/bulbasaur-hungry-dirty.webp'
+import bulbasaurHungry from '../../assets/creatures/bulbasaur-hungry.webp'
 import bulbasaurNormal from '../../assets/creatures/bulbasaur-normal.webp'
 import bulbasaurPeekingDirty from '../../assets/creatures/bulbasaur-peeking-dirty.webp'
 import bulbasaurPeeking from '../../assets/creatures/bulbasaur-peeking.webp'
@@ -12,6 +14,8 @@ import campfireLitBase from '../../assets/creatures/campfire-lit-base.webp'
 import campfireUnlit from '../../assets/creatures/campfire-unlit.webp'
 import charmanderDirty from '../../assets/creatures/charmander-dirty.webp'
 import charmanderHappy from '../../assets/creatures/charmander-happy.webp'
+import charmanderHungryDirty from '../../assets/creatures/charmander-hungry-dirty.webp'
+import charmanderHungry from '../../assets/creatures/charmander-hungry.webp'
 import charmanderNormal from '../../assets/creatures/charmander-normal.webp'
 import charmanderPeekingDirty from '../../assets/creatures/charmander-peeking-dirty.webp'
 import charmanderPeeking from '../../assets/creatures/charmander-peeking.webp'
@@ -22,8 +26,11 @@ import charmanderSleeping from '../../assets/creatures/charmander-sleeping.webp'
 import eggBulbasaur from '../../assets/creatures/egg-bulbasaur.webp'
 import eggCharmander from '../../assets/creatures/egg-charmander.webp'
 import eggSquirtle from '../../assets/creatures/egg-squirtle.webp'
+import spongeAsset from '../../assets/creatures/sponge.webp'
 import squirtleDirty from '../../assets/creatures/squirtle-dirty.webp'
 import squirtleHappy from '../../assets/creatures/squirtle-happy.webp'
+import squirtleHungryDirty from '../../assets/creatures/squirtle-hungry-dirty.webp'
+import squirtleHungry from '../../assets/creatures/squirtle-hungry.webp'
 import squirtleNormal from '../../assets/creatures/squirtle-normal.webp'
 import squirtlePeekingDirty from '../../assets/creatures/squirtle-peeking-dirty.webp'
 import squirtlePeeking from '../../assets/creatures/squirtle-peeking.webp'
@@ -44,7 +51,7 @@ const preloadedUrls = new Set<string>()
 
 /**
  * Sprites WebP estilo anime con fondo transparente por especie, fase evolutiva y pose.
- * En la Fase 1 está poblada la fase 1 (bebé, 9 poses por especie); las fases 2 y 3 se añadirán en la tarea 2.9.
+ * En la Fase 1 está poblada la fase 1 (bebé, 11 poses por especie); las fases 2 y 3 se añadirán en la tarea 2.9.
  */
 export const CREATURE_ASSETS: Readonly<Record<SpeciesId, SpeciesStageAssets>> =
   {
@@ -53,8 +60,10 @@ export const CREATURE_ASSETS: Readonly<Record<SpeciesId, SpeciesStageAssets>> =
         happy: bulbasaurHappy,
         normal: bulbasaurNormal,
         sad: bulbasaurSad,
+        hungry: bulbasaurHungry,
         dirty: bulbasaurDirty,
         'sad-dirty': bulbasaurSadDirty,
+        'hungry-dirty': bulbasaurHungryDirty,
         sleeping: bulbasaurSleeping,
         'sleeping-dirty': bulbasaurSleepingDirty,
         peeking: bulbasaurPeeking,
@@ -66,8 +75,10 @@ export const CREATURE_ASSETS: Readonly<Record<SpeciesId, SpeciesStageAssets>> =
         happy: charmanderHappy,
         normal: charmanderNormal,
         sad: charmanderSad,
+        hungry: charmanderHungry,
         dirty: charmanderDirty,
         'sad-dirty': charmanderSadDirty,
+        'hungry-dirty': charmanderHungryDirty,
         sleeping: charmanderSleeping,
         'sleeping-dirty': charmanderSleepingDirty,
         peeking: charmanderPeeking,
@@ -79,8 +90,10 @@ export const CREATURE_ASSETS: Readonly<Record<SpeciesId, SpeciesStageAssets>> =
         happy: squirtleHappy,
         normal: squirtleNormal,
         sad: squirtleSad,
+        hungry: squirtleHungry,
         dirty: squirtleDirty,
         'sad-dirty': squirtleSadDirty,
+        'hungry-dirty': squirtleHungryDirty,
         sleeping: squirtleSleeping,
         'sleeping-dirty': squirtleSleepingDirty,
         peeking: squirtlePeeking,
@@ -101,7 +114,7 @@ export function getCreatureAsset(
   return stageAssets[pose]
 }
 
-/** Devuelve las URLs únicas de las 9 poses de una especie/fase para precargarlas. */
+/** Devuelve las URLs únicas de las 11 poses de una especie/fase para precargarlas. */
 export function getSpeciesMoodAssets(
   species: SpeciesId,
   stage: Stage,
@@ -113,7 +126,7 @@ export function getSpeciesMoodAssets(
 }
 
 /**
- * Precarga una sola vez por URL las 9 poses de una especie para evitar
+ * Precarga una sola vez por URL las 11 poses de una especie para evitar
  * parpadeos al cambiar de ánimo y sin repetir `new Image()` entre instancias.
  */
 export function preloadSpeciesAssets(
@@ -131,6 +144,19 @@ export function preloadSpeciesAssets(
     const preloader = new Image()
     preloader.src = url
   }
+}
+
+/** Sprite WebP de la esponja con espuma para la acción de «Limpiar». */
+export const SPONGE_ASSET = spongeAsset
+
+/** Precarga una sola vez los sprites auxiliares de cuidados (esponja). */
+export function preloadCareAssets(): void {
+  if (typeof Image === 'undefined' || preloadedUrls.has(SPONGE_ASSET)) {
+    return
+  }
+  preloadedUrls.add(SPONGE_ASSET)
+  const preloader = new Image()
+  preloader.src = SPONGE_ASSET
 }
 
 /** Sprites WebP de los 3 huevos diferenciados por especie. */

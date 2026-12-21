@@ -1,11 +1,14 @@
+import { getCreaturePose } from '../../game/needs.ts'
 import type { CreaturePose, Mood, SpeciesId, Stage } from '../../game/types.ts'
 
 export const POSE_ANIMATION_CLASS: Readonly<Record<CreaturePose, string>> = {
   happy: 'animate-creature-bounce',
   normal: 'animate-creature-breathe',
   sad: 'animate-creature-droop',
+  hungry: 'animate-creature-droop',
   dirty: 'animate-creature-shiver',
   'sad-dirty': 'animate-creature-droop',
+  'hungry-dirty': 'animate-creature-droop',
   sleeping: 'animate-creature-sleep',
   'sleeping-dirty': 'animate-creature-sleep',
   peeking: 'animate-creature-breathe',
@@ -16,8 +19,10 @@ export const POSE_LABEL_ES: Readonly<Record<CreaturePose, string>> = {
   happy: 'contento',
   normal: 'tranquilo',
   sad: 'triste',
+  hungry: 'hambriento',
   dirty: 'sucio',
   'sad-dirty': 'triste y sucio',
+  'hungry-dirty': 'hambriento y sucio',
   sleeping: 'dormido',
   'sleeping-dirty': 'dormido y sucio',
   peeking: 'dormido con un ojo abierto',
@@ -26,16 +31,7 @@ export const POSE_LABEL_ES: Readonly<Record<CreaturePose, string>> = {
 
 /** Construye la etiqueta accesible en español para el ánimo compuesto de la criatura. */
 export function getMoodLabelEs(mood: Mood): string {
-  if (mood.sleeping) {
-    const base = mood.peeking ? 'dormido con un ojo abierto' : 'dormido'
-    return mood.dirty ? `${base} y sucio` : base
-  }
-
-  if (mood.dirty) {
-    return mood.base === 'sad' ? 'triste y sucio' : 'sucio'
-  }
-
-  return POSE_LABEL_ES[mood.base]
+  return POSE_LABEL_ES[getCreaturePose(mood)]
 }
 
 interface FlameCut {
@@ -117,12 +113,34 @@ export const CHARMANDER_FLAME: Readonly<
   happy: { ...HAPPY_FLAME, light: { x: 82.6, y: 44.7 } },
   normal: { ...NORMAL_FLAME, light: { x: 82.7, y: 46.1 } },
   sad: { ...SAD_FLAME, light: { x: 82.7, y: 49.5 } },
+  hungry: { ...SAD_FLAME, light: { x: 82.7, y: 49.5 } },
   dirty: { ...NORMAL_FLAME, light: { x: 82.7, y: 46.2 } },
   'sad-dirty': { ...SAD_FLAME, light: { x: 82.9, y: 49.1 } },
+  'hungry-dirty': { ...SAD_FLAME, light: { x: 82.9, y: 49.1 } },
   sleeping: { ...CURLED_FLAME, light: { x: 46.1, y: 85.5 } },
   'sleeping-dirty': { ...CURLED_FLAME, light: { x: 43.6, y: 85.5 } },
   peeking: { ...CURLED_FLAME, light: { x: 43.1, y: 85.5 } },
   'peeking-dirty': { ...CURLED_FLAME, light: { x: 43.5, y: 85.5 } },
+}
+
+/**
+ * Zona aproximada de la cabeza de cada especie (en % de la caja de la criatura),
+ * usada para guiar la luz y detectar las caricias de «Mimar».
+ */
+export const PET_HEAD_ZONE: Readonly<
+  Record<
+    SpeciesId,
+    {
+      readonly x: number
+      readonly y: number
+      readonly width: number
+      readonly height: number
+    }
+  >
+> = {
+  bulbasaur: { x: 10, y: 24, width: 52, height: 34 },
+  charmander: { x: 19, y: 4, width: 40, height: 32 },
+  squirtle: { x: 19, y: 10, width: 42, height: 30 },
 }
 
 interface BubbleCorner {
