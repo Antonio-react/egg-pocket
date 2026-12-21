@@ -996,13 +996,13 @@
   .animate-moon-glint,
   .animate-clean-sponge-idle,
   .animate-clean-foam-pop,
-  .animate-clean-sparkle,
   .animate-pet-halo-guide,
   .transition-need-bar {
     animation: none !important;
     transition: none !important;
   }
 
+  .animate-clean-sparkle,
   .animate-pet-heart-rise {
     animation: none !important;
     opacity: 1;

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   calculateMood,
   getCurrentNeeds,
@@ -19,8 +19,10 @@ import {
   StatusPanel,
 } from '../components/index.ts'
 import {
+  CLEAN_MESSAGE_SCRUB,
   CleanInteraction,
   Creature,
+  PET_MESSAGE_GUIDE,
   PetInteraction,
   preloadCareAssets,
 } from '../creatures/index.ts'
@@ -47,7 +49,8 @@ export interface HomeScreenProps {
 
 /**
  * La casa: la criatura en su paisaje con la hora real, el cuadro de las barras y
- * los botones de cuidar. De noche duerme; tocarla o cuidarla la despierta si puede.
+ * los botones de cuidar. De noche duerme; tocarla o cuidarla la despierta.
+ * La energía limita minijuegos y combates, nunca los cuidados.
  */
 export function HomeScreen({
   creature,
@@ -61,8 +64,6 @@ export function HomeScreen({
   const [peekUntil, setPeekUntil] = useState<Timestamp | null>(null)
   const [activeCare, setActiveCare] = useState<ActiveCare>(null)
   const [careMessage, setCareMessage] = useState('')
-  const [careDone, setCareDone] = useState(false)
-  const careStepRef = useRef<(() => void) | null>(null)
 
   useEffect(() => {
     preloadCareAssets()
@@ -73,8 +74,11 @@ export function HomeScreen({
   // El día que nace es una excepción: no se duerme mientras sigas en el juego.
   const sleepTime = !justHatched && isSleepTime(now, energy)
   const peeking = peekUntil !== null && now < peekUntil
-  // Mientras abre un ojo sigue dormida, aunque luego se vaya a despertar.
-  const sleeping = sleepTime && (isAsleep(now, energy, awakeUntil) || peeking)
+  // Mientras abre un ojo sigue dormida, salvo durante una acción de cuidado activa.
+  const sleeping =
+    activeCare === null &&
+    sleepTime &&
+    (isAsleep(now, energy, awakeUntil) || peeking)
   const timeOfDay = getTimeOfDay(now)
   const mood = calculateMood(needs, {
     isNight: sleepTime,
@@ -112,26 +116,13 @@ export function HomeScreen({
       energy,
       awakeUntil,
     })
-    const cannotWake =
-      sleepTime &&
-      isAsleep(touchedAt, energy, awakeUntil) &&
-      result.awakeUntil === null
 
-    if (cannotWake) {
-      setPeekUntil(result.peekUntil)
-      return
-    }
-
-    // Al empezar Limpiar o Mimar se despierta al instante para que no interfiera
-    // la espera del ojo entreabierto con la interacción del dedo.
+    // Los cuidados funcionan siempre, incluso sin energía o de noche: se despierta
+    // para la interacción y, si estaba agotada y sus necesidades están bien,
+    // volverá a dormirse al terminar.
     setPeekUntil(null)
     setAwakeUntil(result.awakeUntil)
-    setCareDone(false)
-    setCareMessage(
-      action === 'clean'
-        ? 'Frota con el dedo hasta que quede limpio.'
-        : 'Acaríciale la cabeza con el dedo.',
-    )
+    setCareMessage(action === 'clean' ? CLEAN_MESSAGE_SCRUB : PET_MESSAGE_GUIDE)
     setActiveCare(action)
   }
 
@@ -147,7 +138,6 @@ export function HomeScreen({
       setAwakeUntil(result.awakeUntil)
     }
     setActiveCare(null)
-    setCareDone(false)
   }
 
   const careActionNode =
@@ -159,12 +149,8 @@ export function HomeScreen({
         timeOfDay={timeOfDay}
         eggshell={eggshell}
         className="h-40 w-40"
-        stepRef={careStepRef}
         onMessageChange={setCareMessage}
-        onApply={() => {
-          setCareDone(true)
-          onCareAction('clean')
-        }}
+        onApply={() => onCareAction('clean')}
         onComplete={handleCareComplete}
       />
     ) : activeCare === 'pet' ? (
@@ -175,12 +161,8 @@ export function HomeScreen({
         timeOfDay={timeOfDay}
         eggshell={eggshell}
         className="h-40 w-40"
-        stepRef={careStepRef}
         onMessageChange={setCareMessage}
-        onApply={() => {
-          setCareDone(true)
-          onCareAction('pet')
-        }}
+        onApply={() => onCareAction('pet')}
         onComplete={handleCareComplete}
       />
     ) : null
@@ -251,12 +233,7 @@ export function HomeScreen({
         </div>
         {activeCare !== null ? (
           <div className="col-start-1 row-start-1 h-full">
-            <CarePromptBar
-              message={careMessage}
-              actionLabel={activeCare === 'clean' ? 'Frotar' : 'Acariciar'}
-              actionDisabled={careDone}
-              onAction={() => careStepRef.current?.()}
-            />
+            <CarePromptBar message={careMessage} />
           </div>
         ) : null}
       </div>

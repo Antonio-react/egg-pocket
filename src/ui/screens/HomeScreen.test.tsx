@@ -142,4 +142,20 @@ describe('HomeScreen', () => {
     expect(renderHome(hungryDirty, DAY)).toContain('data-pose="hungry-dirty"')
     expect(renderHome(sadBoth, DAY)).toContain('data-pose="sad-dirty"')
   })
+
+  it('sin energía y con todas las necesidades bien sigue permitiendo cuidar', () => {
+    const creature = newborn(DAY)
+    const exhausted = {
+      ...creature,
+      energy: { ...creature.energy, current: 0 },
+      needs: { ...creature.needs, satiety: 80, hygiene: 60, happiness: 80 },
+    }
+    const markup = renderHome(exhausted, DAY)
+
+    expect(markup).toContain('data-pose="sleeping"')
+    expect(markup).not.toContain('disabled="" aria-label="Limpiar')
+    expect(markup).not.toContain('disabled="" aria-label="Mimar')
+    expect(markup).toContain('Limpiar')
+    expect(markup).toContain('Mimar')
+  })
 })

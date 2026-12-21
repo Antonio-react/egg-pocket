@@ -12,5 +12,6 @@ export {
   type HatchAnimationProps,
   type HatchStage,
 } from './HatchAnimation.tsx'
+export { CLEAN_MESSAGE_SCRUB, PET_MESSAGE_GUIDE } from './metadata.ts'
 export { MoodAccents, type MoodAccentsProps } from './MoodAccents.tsx'
 export { PetInteraction, type PetInteractionProps } from './PetInteraction.tsx'

@@ -1,7 +1,6 @@
 import {
   type KeyboardEvent,
   type PointerEvent,
-  type RefObject,
   useCallback,
   useEffect,
   useMemo,
@@ -13,19 +12,23 @@ import type { Mood, SpeciesId, Stage, TimeOfDay } from '../../game/types.ts'
 import { getCreatureAsset, SPONGE_ASSET } from './assets.ts'
 import { Creature } from './Creature.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
+import {
+  CLEAN_MESSAGE_DONE,
+  CLEAN_MESSAGE_SCRUB,
+  extractSpriteCells,
+  getCleanDisplayMood,
+  getDefaultCreatureCells,
+  getHitCellsAtPoint,
+  SCRUB_HIT_RADIUS_PCT,
+} from './metadata.ts'
 
 const CANVAS_SIZE = 384
 const BRUSH_RADIUS = 46
-const GRID_SIZE = 6
-const TOTAL_CELLS = GRID_SIZE * GRID_SIZE
-const CLEAN_COVERAGE_THRESHOLD = 0.78
+const CLEAN_COVERAGE_THRESHOLD = 0.82
 const KEYBOARD_STEPS_TO_CLEAN = 5
-const CELEBRATE_DURATION_MS = 1200
-const REDUCED_CELEBRATE_DURATION_MS = 800
+const CELEBRATE_DURATION_MS = 2000
+const REDUCED_CELEBRATE_DURATION_MS = 1200
 const MAX_FOAM_BUBBLES = 46
-
-export const CLEAN_MESSAGE_SCRUB = 'Frota con el dedo hasta que quede limpio.'
-export const CLEAN_MESSAGE_DONE = '¡Ha quedado reluciente!'
 
 interface FoamBubble {
   id: number
@@ -54,7 +57,7 @@ const CELEBRATE_SPARKS: readonly CleanSpark[] = [
   { id: 7, x: 52, y: 80, size: 10, delay: 0.06, color: '#ffffff' },
 ]
 
-/** Posiciones que recorre la esponja al usar el botón «Frotar» o el teclado. */
+/** Posiciones que recorre la esponja al usar el teclado (`Space` / `Enter`). */
 const KEYBOARD_SWEEP_POINTS: ReadonlyArray<{ x: number; y: number }> = [
   { x: 50, y: 28 },
   { x: 34, y: 48 },
@@ -87,14 +90,6 @@ function prefersReducedMotion(): boolean {
   )
 }
 
-/** Devuelve el ánimo limpio equivalente para mostrar debajo mientras se frota el barro. */
-function getCleanUnderlyingMood(mood: Mood): Mood {
-  return {
-    ...mood,
-    dirty: false,
-  }
-}
-
 export interface CleanInteractionProps {
   species: SpeciesId
   stage?: Stage
@@ -107,13 +102,11 @@ export interface CleanInteractionProps {
   /** Se llama al terminar la celebración final. */
   onComplete: () => void
   onMessageChange?: (message: string) => void
-  /** Expone un paso de frotado para el botón accesible «Frotar» de la barra inferior. */
-  stepRef?: RefObject<(() => void) | null>
 }
 
 /**
  * Interacción de «Limpiar»: aparece una esponja con espuma que el jugador frota
- * con el dedo (o con el botón/teclado). Si la criatura está sucia, borra la capa
+ * con el dedo sobre la criatura (o con el teclado). Si está sucia, borra la capa
  * sucia por donde pasa la esponja dejando espuma acumulada hasta relucir.
  */
 export function CleanInteraction({
@@ -126,20 +119,27 @@ export function CleanInteraction({
   onApply,
   onComplete,
   onMessageChange,
-  stepRef,
 }: CleanInteractionProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const sliderRef = useRef<HTMLDivElement | null>(null)
   const isDraggingRef = useRef(false)
   const lastPointRef = useRef<{ x: number; y: number } | null>(null)
+  const targetCellsRef = useRef<Set<number>>(getDefaultCreatureCells())
   const scrubbedCellsRef = useRef<Set<number>>(new Set())
   const bubbleCounterRef = useRef(0)
   const lastBubblePointRef = useRef<{ x: number; y: number } | null>(null)
   const keyboardStepsRef = useRef(0)
-  const distanceRef = useRef(0)
   const appliedRef = useRef(false)
   const completedRef = useRef(false)
   const phaseRef = useRef<'scrub' | 'celebrate'>('scrub')
+
+  // Congela si empezó sucia y con qué pose: así nunca se redibuja el canvas
+  // borrando el progreso si pasan 5 minutos de noche a medias de la limpieza.
+  const [initialDirty] = useState(() => mood.dirty)
+  const [initialPose] = useState(() =>
+    getCreaturePose({ ...mood, sleeping: false, peeking: false }),
+  )
 
   const onApplyRef = useRef(onApply)
   const onCompleteRef = useRef(onComplete)
@@ -157,45 +157,45 @@ export function CleanInteraction({
   const [bubbles, setBubbles] = useState<FoamBubble[]>([])
 
   const isNight = timeOfDay === 'night'
-  const dirtyPose = useMemo(() => getCreaturePose(mood), [mood])
-  const cleanMood = useMemo(() => getCleanUnderlyingMood(mood), [mood])
-  const happyMood = useMemo<Mood>(
-    () => ({
-      base: 'happy',
-      dirty: false,
-      hungry: mood.hungry,
-      unhappy: false,
-      sleeping: false,
-      peeking: false,
-    }),
-    [mood.hungry],
+  const displayedMood = useMemo(
+    () => getCleanDisplayMood(mood, phase),
+    [mood, phase],
   )
 
   useEffect(() => {
     onMessageChangeRef.current?.(CLEAN_MESSAGE_SCRUB)
+    sliderRef.current?.focus({ preventScroll: true })
   }, [])
 
-  // Dibuja el sprite sucio encima del limpio para ir borrándolo con destination-out.
+  // Muestrea la silueta real de la criatura y, si empezó sucia, dibuja su capa borrable.
   useEffect(() => {
-    if (!mood.dirty) return
-    const canvas = canvasRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext('2d')
-    if (!ctx) return
-
     let cancelled = false
     const img = new Image()
     img.onload = () => {
       if (cancelled) return
+      const sampleCanvas = initialDirty
+        ? canvasRef.current
+        : document.createElement('canvas')
+      if (!sampleCanvas) return
+      sampleCanvas.width = CANVAS_SIZE
+      sampleCanvas.height = CANVAS_SIZE
+      const ctx = sampleCanvas.getContext('2d')
+      if (!ctx) return
       ctx.globalCompositeOperation = 'source-over'
       ctx.clearRect(0, 0, CANVAS_SIZE, CANVAS_SIZE)
       ctx.drawImage(img, 0, 0, CANVAS_SIZE, CANVAS_SIZE)
+      const data = ctx.getImageData(0, 0, CANVAS_SIZE, CANVAS_SIZE).data
+      targetCellsRef.current = extractSpriteCells(
+        data,
+        CANVAS_SIZE,
+        CANVAS_SIZE,
+      )
     }
-    img.src = getCreatureAsset(species, stage, dirtyPose)
+    img.src = getCreatureAsset(species, stage, initialPose)
     return () => {
       cancelled = true
     }
-  }, [dirtyPose, mood.dirty, species, stage])
+  }, [initialDirty, initialPose, species, stage])
 
   const finishCleaning = useCallback(() => {
     if (phaseRef.current === 'celebrate') return
@@ -244,28 +244,19 @@ export function CleanInteraction({
 
       eraseAt(xPct, yPct, radiusScale)
 
-      // Marca celdas dentro de la zona de la criatura.
-      const col = Math.floor(
-        (Math.max(8, Math.min(92, xPct)) - 8) / (84 / GRID_SIZE),
+      const hits = getHitCellsAtPoint(
+        xPct,
+        yPct,
+        targetCellsRef.current,
+        SCRUB_HIT_RADIUS_PCT * radiusScale,
       )
-      const row = Math.floor(
-        (Math.max(8, Math.min(92, yPct)) - 8) / (84 / GRID_SIZE),
-      )
-      const clampedCol = Math.max(0, Math.min(GRID_SIZE - 1, col))
-      const clampedRow = Math.max(0, Math.min(GRID_SIZE - 1, row))
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          const r = clampedRow + dr
-          const c = clampedCol + dc
-          if (r >= 0 && r < GRID_SIZE && c >= 0 && c < GRID_SIZE) {
-            if (Math.abs(dr) + Math.abs(dc) <= 1 || radiusScale > 1.2) {
-              scrubbedCellsRef.current.add(r * GRID_SIZE + c)
-            }
-          }
-        }
+      if (hits.length === 0) return
+
+      for (const cell of hits) {
+        scrubbedCellsRef.current.add(cell)
       }
 
-      // Añade burbujas de espuma espaciadas por donde pasa la esponja.
+      // Añade burbujas de espuma espaciadas por donde pasa la esponja sobre la criatura.
       const lastBubble = lastBubblePointRef.current
       const distFromBubble = lastBubble
         ? Math.hypot(xPct - lastBubble.x, yPct - lastBubble.y)
@@ -282,17 +273,11 @@ export function CleanInteraction({
         })
       }
 
-      const cellCoverage = scrubbedCellsRef.current.size / TOTAL_CELLS
-      const distanceProgress = distanceRef.current / 480
+      const targetSize = Math.max(1, targetCellsRef.current.size)
+      const cellCoverage =
+        scrubbedCellsRef.current.size / (targetSize * CLEAN_COVERAGE_THRESHOLD)
       const stepProgress = keyboardStepsRef.current / KEYBOARD_STEPS_TO_CLEAN
-      const nextProgress = Math.min(
-        1,
-        Math.max(
-          cellCoverage / CLEAN_COVERAGE_THRESHOLD,
-          distanceProgress,
-          stepProgress,
-        ),
-      )
+      const nextProgress = Math.min(1, Math.max(cellCoverage, stepProgress))
       setProgress(nextProgress)
 
       if (nextProgress >= 1) {
@@ -314,16 +299,6 @@ export function CleanInteraction({
     markScrub(target.x - 8, target.y + 4, 1.4)
     markScrub(target.x + 8, target.y - 4, 1.4)
   }, [markScrub])
-
-  useEffect(() => {
-    if (!stepRef) return
-    stepRef.current = performStep
-    return () => {
-      if (stepRef.current === performStep) {
-        stepRef.current = null
-      }
-    }
-  }, [performStep, stepRef])
 
   function getRelativePercent(clientX: number, clientY: number) {
     const rect = containerRef.current?.getBoundingClientRect()
@@ -355,7 +330,6 @@ export function CleanInteraction({
     const prev = lastPointRef.current
     if (prev) {
       const stepDist = Math.hypot(pos.x - prev.x, pos.y - prev.y)
-      distanceRef.current += stepDist
       // Rellena trazos rápidos para que no queden huecos sin borrar.
       if (stepDist > 12) {
         const steps = Math.ceil(stepDist / 10)
@@ -399,15 +373,12 @@ export function CleanInteraction({
       data-phase={phase}
       className={`relative inline-flex select-none items-center justify-center ${className}`.trim()}
     >
-      {/* Criatura limpia debajo; al terminar celebra contenta */}
-      <div
-        className="pointer-events-none h-full w-full"
-        style={eggshell && phase === 'scrub' ? { opacity: 1 } : undefined}
-      >
+      {/* Criatura limpia debajo; al terminar celebra contenta durante 2 s */}
+      <div className="pointer-events-none h-full w-full">
         <Creature
           species={species}
           stage={stage}
-          mood={phase === 'celebrate' ? happyMood : cleanMood}
+          mood={displayedMood}
           timeOfDay={timeOfDay}
           animated={phase === 'celebrate'}
           eggshell={false}
@@ -427,7 +398,7 @@ export function CleanInteraction({
       ) : null}
 
       {/* Capa sucia borrable con la esponja */}
-      {mood.dirty && phase === 'scrub' ? (
+      {initialDirty && phase === 'scrub' ? (
         <canvas
           ref={canvasRef}
           width={CANVAS_SIZE}
@@ -526,6 +497,7 @@ export function CleanInteraction({
       {/* Zona táctil ampliada y enfocable con teclado */}
       {phase === 'scrub' ? (
         <div
+          ref={sliderRef}
           role="slider"
           tabIndex={0}
           aria-label="Frotar con la esponja para limpiar"

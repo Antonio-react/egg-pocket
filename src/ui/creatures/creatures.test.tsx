@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
+import { getCreaturePose } from '../../game/needs.ts'
 import type { CreaturePose, Mood, SpeciesId } from '../../game/types.ts'
 import {
   SPONGE_ASSET,
@@ -19,7 +20,15 @@ import {
   preloadSpeciesAssets,
 } from './index.ts'
 import { CharmanderSprite } from './CharmanderSprite.tsx'
-import { CHARMANDER_FLAME, HUNGRY_BUBBLE_POSITION } from './metadata.ts'
+import {
+  CHARMANDER_FLAME,
+  extractSpriteCells,
+  getCleanDisplayMood,
+  getDefaultCreatureCells,
+  getHitCellsAtPoint,
+  getPetDisplayMood,
+  HUNGRY_BUBBLE_POSITION,
+} from './metadata.ts'
 
 const SPECIES: readonly SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
 const POSES: readonly CreaturePose[] = [
@@ -431,5 +440,55 @@ describe('CleanInteraction y PetInteraction', () => {
     expect(cleanMarkup).toContain('data-pose="normal"')
 
     expect(dirtyMarkup).toContain('data-pose="hungry-dirty"')
+  })
+
+  it('sonríe al celebrar limpiar o al mimar aunque tenga hambre, pero sucia sigue sucia al mimarla', () => {
+    const hungryClean = makeMood({ base: 'sad', hungry: true, dirty: false })
+    const hungryDirty = makeMood({ base: 'sad', hungry: true, dirty: true })
+
+    expect(getCreaturePose(getCleanDisplayMood(hungryDirty, 'celebrate'))).toBe(
+      'happy',
+    )
+    expect(getCleanDisplayMood(hungryDirty, 'celebrate').hungry).toBe(false)
+
+    expect(
+      getCreaturePose(getPetDisplayMood(hungryClean, true, 'petting')),
+    ).toBe('happy')
+    expect(
+      getCreaturePose(getPetDisplayMood(hungryClean, false, 'celebrate')),
+    ).toBe('happy')
+    expect(getPetDisplayMood(hungryClean, true, 'celebrate').hungry).toBe(false)
+
+    expect(
+      getCreaturePose(getPetDisplayMood(hungryDirty, true, 'petting')),
+    ).toBe('hungry-dirty')
+    expect(
+      getCreaturePose(getPetDisplayMood(hungryDirty, true, 'celebrate')),
+    ).toBe('hungry-dirty')
+  })
+
+  it('solo cuenta progreso de limpieza al frotar sobre la criatura y no en las esquinas', () => {
+    const targetCells = getDefaultCreatureCells()
+    expect(targetCells.size).toBeGreaterThan(10)
+
+    // Esquinas fuera de la criatura: no deben marcar ninguna celda.
+    expect(getHitCellsAtPoint(2, 2, targetCells)).toEqual([])
+    expect(getHitCellsAtPoint(98, 5, targetCells)).toEqual([])
+    expect(getHitCellsAtPoint(5, 95, targetCells)).toEqual([])
+    expect(getHitCellsAtPoint(95, 95, targetCells)).toEqual([])
+
+    // Centro del cuerpo: sí marca celdas objetivo.
+    expect(getHitCellsAtPoint(50, 54, targetCells).length).toBeGreaterThan(0)
+
+    // Silueta real en un lienzo de 16×16 con solo la mitad central opaca.
+    const rgba = new Uint8ClampedArray(16 * 16 * 4)
+    for (let y = 6; y < 12; y++) {
+      for (let x = 6; x < 12; x++) {
+        rgba[(y * 16 + x) * 4 + 3] = 255
+      }
+    }
+    const sampled = extractSpriteCells(rgba, 16, 16)
+    expect(getHitCellsAtPoint(5, 5, sampled)).toEqual([])
+    expect(getHitCellsAtPoint(56, 56, sampled).length).toBeGreaterThan(0)
   })
 })

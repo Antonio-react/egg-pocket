@@ -172,6 +172,157 @@ export const HUNGRY_BUBBLE_POSITION: Readonly<
   },
 }
 
+/** Textos de las interacciones de Limpiar y Mimar. */
+export const CLEAN_MESSAGE_SCRUB = 'Frota con el dedo hasta que quede limpio.'
+export const CLEAN_MESSAGE_DONE = '¡Ha quedado reluciente!'
+export const PET_MESSAGE_GUIDE = 'Acaríciale la cabeza con el dedo.'
+export const PET_MESSAGE_DONE = '¡Qué mimo tan bueno!'
+
+export const SCRUB_GRID_SIZE = 8
+const SCRUB_CELL_SIZE_PCT = 100 / SCRUB_GRID_SIZE
+const MIN_CELL_ALPHA_RATIO = 0.15
+export const SCRUB_HIT_RADIUS_PCT = 14
+
+/**
+ * Devuelve el ánimo que se dibuja debajo durante «Limpiar». Al celebrar, siempre
+ * sonríe (incluso si sigue teniendo hambre) durante los 2 s del festejo; al terminar
+ * la animación, `HomeScreen` vuelve a mostrar su cara real.
+ */
+export function getCleanDisplayMood(
+  mood: Mood,
+  phase: 'scrub' | 'celebrate',
+): Mood {
+  if (phase === 'celebrate') {
+    return {
+      base: 'happy',
+      dirty: false,
+      hungry: false,
+      unhappy: false,
+      sleeping: false,
+      peeking: false,
+    }
+  }
+  return {
+    ...mood,
+    dirty: false,
+    sleeping: false,
+    peeking: false,
+  }
+}
+
+/**
+ * Devuelve el ánimo visible durante «Mimar». Si está sucia, conserva siempre su
+ * aspecto sucio y solo salen los corazones. Si está limpia, sonríe (incluso si
+ * tiene hambre) durante las caricias y los 2 s del festejo; al terminar,
+ * `HomeScreen` vuelve a mostrar su cara real.
+ */
+export function getPetDisplayMood(
+  mood: Mood,
+  hasInteracted: boolean,
+  phase: 'petting' | 'celebrate',
+): Mood {
+  if (mood.dirty) {
+    return {
+      ...mood,
+      sleeping: false,
+      peeking: false,
+    }
+  }
+  if (hasInteracted || phase === 'celebrate') {
+    return {
+      base: 'happy',
+      dirty: false,
+      hungry: false,
+      unhappy: false,
+      sleeping: false,
+      peeking: false,
+    }
+  }
+  return {
+    ...mood,
+    sleeping: false,
+    peeking: false,
+  }
+}
+
+/** Elipse conservadora centrada en la criatura como respaldo antes de muestrear el sprite. */
+export function getDefaultCreatureCells(): Set<number> {
+  const cells = new Set<number>()
+  for (let row = 0; row < SCRUB_GRID_SIZE; row++) {
+    for (let col = 0; col < SCRUB_GRID_SIZE; col++) {
+      const cx = (col + 0.5) * SCRUB_CELL_SIZE_PCT
+      const cy = (row + 0.5) * SCRUB_CELL_SIZE_PCT
+      const dx = (cx - 50) / 34
+      const dy = (cy - 54) / 36
+      if (dx * dx + dy * dy <= 1) {
+        cells.add(row * SCRUB_GRID_SIZE + col)
+      }
+    }
+  }
+  return cells
+}
+
+/**
+ * Obtiene las celdas de la rejilla `8×8` cubiertas por la silueta real del sprite
+ * (al menos un 15 % de píxeles con alfa > 40).
+ */
+export function extractSpriteCells(
+  rgbaData: Uint8ClampedArray,
+  width: number,
+  height: number,
+): Set<number> {
+  const cells = new Set<number>()
+  const cellW = width / SCRUB_GRID_SIZE
+  const cellH = height / SCRUB_GRID_SIZE
+
+  for (let row = 0; row < SCRUB_GRID_SIZE; row++) {
+    const y0 = Math.floor(row * cellH)
+    const y1 = Math.floor((row + 1) * cellH)
+    for (let col = 0; col < SCRUB_GRID_SIZE; col++) {
+      const x0 = Math.floor(col * cellW)
+      const x1 = Math.floor((col + 1) * cellW)
+      let opaque = 0
+      let total = 0
+      for (let y = y0; y < y1; y += 2) {
+        for (let x = x0; x < x1; x += 2) {
+          total += 1
+          if (rgbaData[(y * width + x) * 4 + 3] > 40) {
+            opaque += 1
+          }
+        }
+      }
+      if (total > 0 && opaque / total >= MIN_CELL_ALPHA_RATIO) {
+        cells.add(row * SCRUB_GRID_SIZE + col)
+      }
+    }
+  }
+
+  return cells.size > 0 ? cells : getDefaultCreatureCells()
+}
+
+/**
+ * Devuelve únicamente las celdas objetivo de la criatura alcanzadas por el punto
+ * `(xPct, yPct)`. Frotar fuera de la criatura devuelve `[]` y no suma progreso.
+ */
+export function getHitCellsAtPoint(
+  xPct: number,
+  yPct: number,
+  targetCells: ReadonlySet<number>,
+  radiusPct = SCRUB_HIT_RADIUS_PCT,
+): number[] {
+  const hits: number[] = []
+  for (const cell of targetCells) {
+    const row = Math.floor(cell / SCRUB_GRID_SIZE)
+    const col = cell % SCRUB_GRID_SIZE
+    const cx = (col + 0.5) * SCRUB_CELL_SIZE_PCT
+    const cy = (row + 0.5) * SCRUB_CELL_SIZE_PCT
+    if (Math.hypot(xPct - cx, yPct - cy) <= radiusPct) {
+      hits.push(cell)
+    }
+  }
+  return hits
+}
+
 /**
  * Resuelve la fase visual disponible para una criatura.
  * En la Fase 1 solo existe el arte de la fase 1 (bebé); en la tarea 2.9 se añadirán las fases 2 y 3.

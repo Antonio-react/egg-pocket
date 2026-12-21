@@ -1,7 +1,6 @@
 import {
   type KeyboardEvent,
   type PointerEvent,
-  type RefObject,
   useCallback,
   useEffect,
   useMemo,
@@ -10,16 +9,18 @@ import {
 } from 'react'
 import type { Mood, SpeciesId, Stage, TimeOfDay } from '../../game/types.ts'
 import { Creature } from './Creature.tsx'
-import { PET_HEAD_ZONE } from './metadata.ts'
+import {
+  getPetDisplayMood,
+  PET_HEAD_ZONE,
+  PET_MESSAGE_DONE,
+  PET_MESSAGE_GUIDE,
+} from './metadata.ts'
 
 const STROKES_TO_COMPLETE = 3
 const STROKE_DISTANCE_PCT = 24
 const STROKE_COOLDOWN_MS = 280
-const CELEBRATE_DURATION_MS = 1300
-const REDUCED_CELEBRATE_DURATION_MS = 800
-
-export const PET_MESSAGE_GUIDE = 'Acaríciale la cabeza con el dedo.'
-export const PET_MESSAGE_DONE = '¡Qué mimo tan bueno!'
+const CELEBRATE_DURATION_MS = 2000
+const REDUCED_CELEBRATE_DURATION_MS = 1200
 
 interface RisingHeart {
   id: number
@@ -89,8 +90,6 @@ export interface PetInteractionProps {
   /** Se llama al terminar la celebración final. */
   onComplete: () => void
   onMessageChange?: (message: string) => void
-  /** Expone una caricia para el botón accesible «Acariciar» de la barra inferior. */
-  stepRef?: RefObject<(() => void) | null>
 }
 
 /**
@@ -109,9 +108,9 @@ export function PetInteraction({
   onApply,
   onComplete,
   onMessageChange,
-  stepRef,
 }: PetInteractionProps) {
   const containerRef = useRef<HTMLDivElement | null>(null)
+  const sliderRef = useRef<HTMLDivElement | null>(null)
   const isDraggingRef = useRef(false)
   const lastPointRef = useRef<{ x: number; y: number } | null>(null)
   const dragAccumRef = useRef(0)
@@ -142,34 +141,14 @@ export function PetInteraction({
   const [tiltDeg, setTiltDeg] = useState(0)
   const [hearts, setHearts] = useState<RisingHeart[]>([])
 
-  // Si está sucia, conserva siempre su aspecto sucio y solo salen los corazones.
-  const displayedMood = useMemo<Mood>(() => {
-    if (mood.dirty) {
-      return {
-        ...mood,
-        sleeping: false,
-        peeking: false,
-      }
-    }
-    if (hasInteracted || phase === 'celebrate') {
-      return {
-        base: 'happy',
-        dirty: false,
-        hungry: mood.hungry,
-        unhappy: false,
-        sleeping: false,
-        peeking: false,
-      }
-    }
-    return {
-      ...mood,
-      sleeping: false,
-      peeking: false,
-    }
-  }, [hasInteracted, mood, phase])
+  const displayedMood = useMemo(
+    () => getPetDisplayMood(mood, hasInteracted, phase),
+    [hasInteracted, mood, phase],
+  )
 
   useEffect(() => {
     onMessageChangeRef.current?.(PET_MESSAGE_GUIDE)
+    sliderRef.current?.focus({ preventScroll: true })
   }, [])
 
   const finishPetting = useCallback(() => {
@@ -247,16 +226,6 @@ export function PetInteraction({
       }
     }, 300)
   }, [headCenterX, headCenterY, registerStroke])
-
-  useEffect(() => {
-    if (!stepRef) return
-    stepRef.current = performStep
-    return () => {
-      if (stepRef.current === performStep) {
-        stepRef.current = null
-      }
-    }
-  }, [performStep, stepRef])
 
   function getRelativePercent(clientX: number, clientY: number) {
     const rect = containerRef.current?.getBoundingClientRect()
@@ -406,6 +375,7 @@ export function PetInteraction({
       {/* Zona táctil ampliada y enfocable con teclado */}
       {phase === 'petting' ? (
         <div
+          ref={sliderRef}
           role="slider"
           tabIndex={0}
           aria-label="Acariciar la cabeza"
