@@ -951,17 +951,51 @@
   }
 }
 
+/*
+ * Baya de Bulbasaur. Su capa ocupa todo el recuadro, así que los % del `translate`
+ * son % del recuadro. La baya está dibujada en la boca; `--berry-dx`/`--berry-dy`
+ * llevan del punto de la boca al del suelo (BULBASAUR_EAT_VINES).
+ */
 @keyframes eat-berry-rise-bulba {
   0% {
     opacity: 0;
-    transform: translate(16%, 95%) scale(0.82);
+    transform: translate(var(--berry-dx), calc(var(--berry-dy) + 30%))
+      scale(0.82);
   }
-  18% {
+  25% {
     opacity: 1;
   }
   100% {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
+    transform: translate(var(--berry-dx), var(--berry-dy)) scale(1);
+  }
+}
+
+@keyframes eat-berry-lift-bulba {
+  from {
+    transform: translate(var(--berry-dx), var(--berry-dy));
+  }
+  to {
+    transform: translate(0, 0);
+  }
+}
+
+/* Látigo cepa: crece desde el bulbo hasta la punta, y se repliega al revés. */
+@keyframes vine-grow {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes vine-retract {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 1;
   }
 }
 
@@ -1072,6 +1106,20 @@
   animation: eat-berry-rise-bulba 0.5s cubic-bezier(0.22, 0.8, 0.32, 1) both;
 }
 
+/* Mismo tiempo y curva que la subida del látigo (VINE_LIFT_MS, keySplines). */
+.animate-eat-berry-lift-bulba {
+  animation: eat-berry-lift-bulba 0.35s cubic-bezier(0.42, 0, 0.58, 1) both;
+}
+
+/* VINE_GROW_MS */
+.animate-vine-grow {
+  animation: vine-grow 0.35s ease-out both;
+}
+
+.animate-vine-retract {
+  animation: vine-retract 0.5s ease-in both;
+}
+
 .animate-eat-berry-pop {
   animation: eat-berry-pop 0.36s ease-out both;
 }
@@ -1173,6 +1221,9 @@
   .animate-pet-halo-guide,
   .animate-eat-berry-rise-hand,
   .animate-eat-berry-rise-bulba,
+  .animate-eat-berry-lift-bulba,
+  .animate-vine-grow,
+  .animate-vine-retract,
   .animate-eat-berry-pop,
   .animate-eat-bite-dip,
   .animate-eat-bite-hand,

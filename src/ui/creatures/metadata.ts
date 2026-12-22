@@ -260,6 +260,7 @@ export function getEatStartMessage(name: string, species: SpeciesId): string {
 export type EatPhase =
   | 'appear'
   | 'grab'
+  | 'lift'
   | 'bite1'
   | 'chew1'
   | 'bite2'
@@ -275,6 +276,7 @@ export function getEatPhasesForSpecies(
     return [
       'appear',
       'grab',
+      'lift',
       'bite1',
       'chew1',
       'bite2',
@@ -287,49 +289,86 @@ export function getEatPhasesForSpecies(
   return ['appear', 'bite1', 'chew1', 'bite2', 'chew2', 'sparkle']
 }
 
-export interface BulbasaurVineGeometry {
-  readonly berryPos: { readonly x: number; readonly y: number }
-  readonly backLeftPath: string
-  readonly backRightPath: string
-  readonly frontLeftPath: string
-  readonly frontRightPath: string
-}
-
-function lerp(a: number, b: number, t: number): number {
-  return a + (b - a) * t
+/** Un punto en coordenadas 0..100 del recuadro de la criatura. */
+export interface BoxPoint {
+  readonly x: number
+  readonly y: number
 }
 
 /**
- * Calcula la posición de la baya Meloc y los tramos trasero y delantero de los
- * dos látigos cepa de Bulbasaur (en coordenadas 0..100 del recuadro de la criatura).
- * `liftT`: 0 = junto al suelo a la izquierda, 1 = frente a la boca.
+ * Las posturas de un látigo cepa: cada una es una sola línea que sale de `origin`.
+ * Todas tienen los mismos comandos SVG, para que se pueda animar de una a otra.
  */
-export function getBulbasaurVineGeometry(liftT: number): BulbasaurVineGeometry {
-  const t = Math.max(0, Math.min(1, liftT))
-  const bx = lerp(2, 22, t)
-  // Leve arco hacia arriba al acercar la baya a la boca (sin tapar los ojos).
-  const by = lerp(76, 67, t) - Math.sin(t * Math.PI) * 5
+export interface VinePaths {
+  readonly origin: BoxPoint
+  /**
+   * Cómo empieza la línea. `round`: sale del cuerpo con el extremo redondeado.
+   * `butt`: corte recto, para el que sale justo del borde de la cabeza; así parece
+   * que viene de detrás de ella.
+   */
+  readonly linecap: 'round' | 'butt'
+  /** Sujetando la baya en el suelo. */
+  readonly ground: string
+  /** Con la baya en la boca. */
+  readonly hold: string
+  /** La misma postura un poco movida, para que ondule mientras la sujeta. */
+  readonly holdSway: string
+}
 
-  // Salen por detrás del borde del bulbo (45, 29) y (81, 56) hasta los codos exteriores.
-  const leftElbowX = lerp(4, 9, t)
-  const leftElbowY = lerp(38, 33, t)
-  const rightElbowX = lerp(92, 86, t)
-  const rightElbowY = lerp(74, 70, t)
+export interface BulbasaurEatVines {
+  /** Lado que vemos: va por delante del cuerpo y sujeta la baya por abajo a la derecha. */
+  readonly near: VinePaths
+  /** Lado de detrás: asoma por el borde de la cabeza y la sujeta por abajo a la izquierda. */
+  readonly far: VinePaths
+  /** Centro de la baya cuando la cogen del suelo. */
+  readonly berryGround: BoxPoint
+  /** Centro de la baya en la boca. */
+  readonly berryHold: BoxPoint
+  /** Ancho y alto de la baya, en % del recuadro. */
+  readonly berrySize: number
+}
 
-  const backLeftPath = `M 45 29 C 32 10 8 15 ${leftElbowX} ${leftElbowY}`
-  const backRightPath = `M 81 56 C 95 52 99 65 ${rightElbowX} ${rightElbowY}`
-
-  // Continúan por delante rodeando y sosteniendo la base de la baya.
-  const frontLeftPath = `M ${leftElbowX} ${leftElbowY} C ${leftElbowX - 6} ${lerp(66, 62, t)} ${bx - 12} ${by + 12} ${bx + 2} ${by + 5}`
-  const frontRightPath = `M ${rightElbowX} ${rightElbowY} C ${lerp(72, 68, t)} ${lerp(96, 92, t)} ${bx + 20} ${by + 18} ${bx - 2} ${by + 5}`
-
-  return {
-    berryPos: { x: bx, y: by },
-    backLeftPath,
-    backRightPath,
-    frontLeftPath,
-    frontRightPath,
-  }
+/**
+ * Látigos cepa de Bulbasaur al comer, medidos sobre `bulbasaur-eat-bite.webp` y
+ * `bulbasaur-eat-chew.webp` (el cuerpo y el bulbo están en el mismo sitio en los
+ * dos, y también en los sucios). Como en el dibujo oficial, nacen en la base del
+ * bulbo, por la parte de atrás:
+ * - El de delante, en (80, 56), bajo el borde del bulbo.
+ * - El de detrás está tapado por la cabeza: se dibuja desde el punto donde asoma,
+ *   el borde de la cabeza en (8, 48), que está medido con píxeles (x = 7,8–8,1 a
+ *   esa altura en los cuatro dibujos). Va por delante y empieza con corte recto
+ *   (`butt`), así que parece que sale de detrás de la cabeza.
+ *
+ * Los dos sujetan la baya por abajo, uno por cada lado, con el capullo apoyado en
+ * ella, como dos manos. Al subirla, la parte de abajo de cada látigo (el último
+ * punto de control, el final de la curva y la punta) sube lo mismo que la baya
+ * (−3, −21), así que los dos hacen el mismo movimiento, sin retorcerse ni irse
+ * hacia delante.
+ *
+ * Cada recorrido acaba en un tramo recto (`L`) de unas 13 unidades, en la misma
+ * dirección que el final de la curva: ahí va el capullo, que es recto, y así la
+ * piel sigue seguida, sin escalón.
+ *
+ * Si se cambian esos dibujos, hay que volver a medir los puntos de nacimiento.
+ */
+export const BULBASAUR_EAT_VINES: BulbasaurEatVines = {
+  near: {
+    origin: { x: 80, y: 56 },
+    linecap: 'round',
+    ground: 'M 80 56 C 90 76, 57 96, 43 94 L 30 92',
+    hold: 'M 80 56 C 88 74, 54 75, 40 73 L 27 71',
+    holdSway: 'M 80 56 C 89 75, 54 76, 40 73 L 27 71',
+  },
+  far: {
+    origin: { x: 8, y: 48 },
+    linecap: 'butt',
+    ground: 'M 8 48 C 0 51, -1 82, 6 86 L 17 92',
+    hold: 'M 8 48 C 0 49, -4 61, 3 65 L 14 71',
+    holdSway: 'M 8 48 C 1 50, -4 61, 3 65 L 14 71',
+  },
+  berryGround: { x: 24, y: 84 },
+  berryHold: { x: 21, y: 63 },
+  berrySize: 26,
 }
 
 /** Ánimo de la criatura en los tramos con `Creature` durante «Comer». */

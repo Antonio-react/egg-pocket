@@ -1,11 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import {
   calculateMood,
   getCurrentNeeds,
   getPetCooldownRemainingMs,
   hasEggshellBits,
 } from '../../game/needs.ts'
-import { isAsleep, isSleepTime, touchCreature } from '../../game/sleep.ts'
+import {
+  isAsleep,
+  isSleepTime,
+  planCareStart,
+  touchCreature,
+} from '../../game/sleep.ts'
 import { getTimeOfDay } from '../../game/timeOfDay.ts'
 import type {
   CareAction,
@@ -27,6 +32,7 @@ import {
   PET_MESSAGE_GUIDE,
   PetInteraction,
   preloadCareAssets,
+  preloadSpeciesAssets,
 } from '../creatures/index.ts'
 import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
@@ -63,11 +69,26 @@ export function HomeScreen({
   const [awakeUntil, setAwakeUntil] = useState<Timestamp | null>(null)
   const [peekUntil, setPeekUntil] = useState<Timestamp | null>(null)
   const [activeCare, setActiveCare] = useState<CareAction | null>(null)
+  // Cuidado pulsado mientras dormía: espera a que acabe de abrir el ojo.
+  const [wakingFor, setWakingFor] = useState<CareAction | null>(null)
   const [careMessage, setCareMessage] = useState('')
 
   useEffect(() => {
-    preloadCareAssets(creature.speciesId)
-  }, [creature.speciesId])
+    // Todas las caras (dormida, ojo abierto, sucia…) y los cuidados, listas para
+    // pintarse. Se espera a que el navegador esté libre para no retrasar lo que
+    // ya se ve al abrir (paisaje y criatura).
+    const preload = () => {
+      preloadSpeciesAssets(creature.speciesId, creature.stage)
+      preloadCareAssets(creature.speciesId)
+    }
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(preload, { timeout: 1000 })
+      return () => window.cancelIdleCallback(id)
+    }
+    // Safari no tiene requestIdleCallback.
+    const id = window.setTimeout(preload, 300)
+    return () => window.clearTimeout(id)
+  }, [creature.speciesId, creature.stage])
 
   const needs = getCurrentNeeds(creature.needs, now)
   const energy = creature.energy.current
@@ -75,10 +96,11 @@ export function HomeScreen({
   const sleepTime = !justHatched && isSleepTime(now, energy)
   const peeking = peekUntil !== null && now < peekUntil
   // Mientras abre un ojo sigue dormida, salvo durante una acción de cuidado activa.
+  // Si se está despertando para un cuidado, al cerrar el ojo ya no vuelve a dormirse.
   const sleeping =
     activeCare === null &&
     sleepTime &&
-    (isAsleep(now, energy, awakeUntil) || peeking)
+    ((wakingFor === null && isAsleep(now, energy, awakeUntil)) || peeking)
   const timeOfDay = getTimeOfDay(now)
   const mood = calculateMood(needs, {
     isNight: sleepTime,
@@ -88,7 +110,7 @@ export function HomeScreen({
   const eggshell = hasEggshellBits(creature.needs)
 
   function touch() {
-    if (peeking) return
+    if (peeking || wakingFor !== null) return
     const touchedAt = refreshNow()
     const result = touchCreature({
       now: touchedAt,
@@ -100,22 +122,9 @@ export function HomeScreen({
     setAwakeUntil(result.awakeUntil)
   }
 
-  function handleCareAction(action: CareAction) {
-    if (activeCare !== null) return
-
-    const touchedAt = refreshNow()
-    const result = touchCreature({
-      now: touchedAt,
-      needs: getCurrentNeeds(creature.needs, touchedAt),
-      energy,
-      awakeUntil,
-    })
-
-    // Los cuidados funcionan siempre, incluso sin energía o de noche: se despierta
-    // para la animación y, si estaba agotada y sus necesidades están bien,
-    // volverá a dormirse al terminar.
+  function startCare(action: CareAction) {
     setPeekUntil(null)
-    setAwakeUntil(result.awakeUntil)
+    setWakingFor(null)
     setCareMessage(
       action === 'feed'
         ? getEatStartMessage(creature.nickname, creature.speciesId)
@@ -124,6 +133,42 @@ export function HomeScreen({
           : PET_MESSAGE_GUIDE,
     )
     setActiveCare(action)
+  }
+
+  // El temporizador solo espera a que acabe el ojo abierto en pantalla: el estado
+  // del juego no depende de él.
+  const onAwake = useEffectEvent((action: CareAction) => startCare(action))
+  useEffect(() => {
+    if (wakingFor === null || peekUntil === null) return
+    const id = window.setTimeout(
+      () => onAwake(wakingFor),
+      Math.max(0, peekUntil - Date.now()),
+    )
+    return () => window.clearTimeout(id)
+  }, [wakingFor, peekUntil])
+
+  function handleCareAction(action: CareAction) {
+    if (activeCare !== null || wakingFor !== null) return
+
+    const pressedAt = refreshNow()
+    // Los cuidados funcionan siempre, incluso sin energía o de noche. Dormida,
+    // primero abre un ojo como al tocarla y después empieza el cuidado; si estaba
+    // agotada y sus necesidades están bien, volverá a dormirse al terminar.
+    const plan = planCareStart({
+      now: pressedAt,
+      needs: getCurrentNeeds(creature.needs, pressedAt),
+      energy,
+      awakeUntil,
+      peekUntil,
+    })
+    setAwakeUntil(plan.awakeUntil)
+
+    if (plan.startAt > pressedAt) {
+      setPeekUntil(plan.peekUntil)
+      setWakingFor(action)
+      return
+    }
+    startCare(action)
   }
 
   function handleCareComplete() {
@@ -241,7 +286,7 @@ export function HomeScreen({
           <CareActionBar
             needs={needs}
             petCooldownMs={getPetCooldownRemainingMs(creature.needs, now)}
-            disabled={activeCare !== null}
+            disabled={activeCare !== null || wakingFor !== null}
             onAction={handleCareAction}
           />
         </div>

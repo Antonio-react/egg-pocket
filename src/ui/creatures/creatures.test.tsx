@@ -25,6 +25,7 @@ import {
   preloadCareAssets,
   preloadSpeciesAssets,
 } from './index.ts'
+import { BulbasaurVine } from './BulbasaurVines.tsx'
 import { CharmanderSprite } from './CharmanderSprite.tsx'
 import {
   CHARMANDER_EAT_FLAME,
@@ -32,7 +33,7 @@ import {
   type CharmanderEatPoseKey,
   EAT_MESSAGE_DONE,
   extractSpriteCells,
-  getBulbasaurVineGeometry,
+  BULBASAUR_EAT_VINES,
   getCleanDisplayMood,
   getDefaultCreatureCells,
   getEatDisplayMood,
@@ -111,9 +112,14 @@ describe('assets anime en WebP', () => {
 
   it('precarga cada URL de una especie una sola vez mediante preloadSpeciesAssets y la esponja con preloadCareAssets', () => {
     const loadedSrcs: string[] = []
+    let decodeCalls = 0
     class MockImage {
       set src(value: string) {
         loadedSrcs.push(value)
+      }
+      decode() {
+        decodeCalls += 1
+        return Promise.resolve()
       }
     }
     globalThis.Image = MockImage as unknown as typeof Image
@@ -133,6 +139,26 @@ describe('assets anime en WebP', () => {
     preloadCareAssets('bulbasaur')
     preloadCareAssets('bulbasaur')
     expect(loadedSrcs).toHaveLength(POSES.length + 10)
+
+    // Cada imagen se descarga y además se prepara para pintarse (decode), una sola vez.
+    expect(decodeCalls).toBe(loadedSrcs.length)
+  })
+
+  it('no rompe la precarga si el navegador no puede preparar una imagen', async () => {
+    // Si la precarga no captura el error, Vitest falla por «Unhandled Rejection».
+    let decodeCalls = 0
+    class FailingImage {
+      set src(_value: string) {}
+      decode() {
+        decodeCalls += 1
+        return Promise.reject(new Error('decode failed'))
+      }
+    }
+    globalThis.Image = FailingImage as unknown as typeof Image
+
+    expect(() => preloadCareAssets('charmander')).not.toThrow()
+    await new Promise((resolve) => setTimeout(resolve, 0))
+    expect(decodeCalls).toBeGreaterThan(0)
   })
 
   it('resuelve sprites WebP de restos de cáscara, bayas y poses de comer (limpias y sucias) para las 3 especies', () => {
@@ -578,13 +604,138 @@ describe('CleanInteraction y PetInteraction', () => {
     )
     expect(charmanderNightEat).toContain('data-layer="tail-flame"')
     expect(charmanderNightEat).toContain('charmander-ground-light')
+  })
 
-    const vinesStart = getBulbasaurVineGeometry(0)
-    const vinesEnd = getBulbasaurVineGeometry(1)
-    expect(vinesEnd.berryPos.x).toBeGreaterThan(vinesStart.berryPos.x)
-    expect(vinesEnd.berryPos.y).toBeLessThan(vinesStart.berryPos.y)
-    expect(vinesStart.backLeftPath).toContain('M 45 29')
-    expect(vinesStart.backRightPath).toContain('M 81 56')
+  describe('látigos cepa de Bulbasaur al comer', () => {
+    const { near, far, berryGround, berryHold, berrySize } = BULBASAUR_EAT_VINES
+
+    /** Letras de los comandos de un recorrido SVG, p. ej. «MCCC». */
+    function commandsOf(d: string): string {
+      return d.replace(/[^A-Za-z]/g, '')
+    }
+
+    /** Último punto de un recorrido SVG (la punta del látigo). */
+    function tipOf(d: string): { x: number; y: number } {
+      const numbers = d.match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
+      return { x: numbers[numbers.length - 2], y: numbers[numbers.length - 1] }
+    }
+
+    function distance(
+      a: { x: number; y: number },
+      b: { x: number; y: number },
+    ) {
+      return Math.hypot(a.x - b.x, a.y - b.y)
+    }
+
+    it('el de delante nace bajo el bulbo y el de detrás asoma por el borde de la cabeza, con corte recto', () => {
+      expect(near.origin).toEqual({ x: 80, y: 56 })
+      expect(near.linecap).toBe('round')
+      expect(far.origin).toEqual({ x: 8, y: 48 })
+      expect(far.linecap).toBe('butt')
+      for (const vine of [near, far]) {
+        for (const d of [vine.ground, vine.hold, vine.holdSway]) {
+          expect(d.startsWith(`M ${vine.origin.x} ${vine.origin.y} `)).toBe(
+            true,
+          )
+        }
+      }
+    })
+
+    it('cada látigo es una sola línea con los mismos comandos en todas sus posturas, para poder animar entre ellas', () => {
+      for (const vine of [near, far]) {
+        const commands = commandsOf(vine.ground)
+        // Acaba en un tramo recto, donde va el capullo (que es recto).
+        expect(commands).toMatch(/^MC+L$/)
+        expect(commandsOf(vine.hold)).toBe(commands)
+        expect(commandsOf(vine.holdSway)).toBe(commands)
+      }
+    })
+
+    it('las puntas llegan a la baya, en el suelo y en la boca, sin pasar de largo', () => {
+      const radius = berrySize / 2
+      for (const vine of [near, far]) {
+        expect(distance(tipOf(vine.ground), berryGround)).toBeLessThan(radius)
+        expect(distance(tipOf(vine.hold), berryHold)).toBeLessThan(radius)
+        expect(distance(tipOf(vine.holdSway), berryHold)).toBeLessThan(radius)
+      }
+      // La sujetan por abajo, uno por cada lado, como dos manos.
+      for (const vine of [near, far]) {
+        expect(tipOf(vine.hold).y).toBeGreaterThan(berryHold.y)
+        expect(tipOf(vine.ground).y).toBeGreaterThan(berryGround.y)
+      }
+      expect(tipOf(near.hold).x).toBeGreaterThan(berryHold.x)
+      expect(tipOf(far.hold).x).toBeLessThan(berryHold.x)
+    })
+
+    it('al subir la baya, la parte de abajo de los dos látigos sube lo mismo que ella: ni se retuercen ni se van hacia delante', () => {
+      const numbersOf = (d: string) =>
+        (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
+      const dx = berryHold.x - berryGround.x
+      const dy = berryHold.y - berryGround.y
+      for (const vine of [near, far]) {
+        // Los 3 últimos puntos: último control de la curva, final de la curva y punta.
+        const ground = numbersOf(vine.ground).slice(-6)
+        const hold = numbersOf(vine.hold).slice(-6)
+        for (let i = 0; i < 6; i += 2) {
+          expect(hold[i] - ground[i]).toBe(dx)
+          expect(hold[i + 1] - ground[i + 1]).toBe(dy)
+        }
+      }
+    })
+
+    it('la baya sube desde el suelo hasta la boca', () => {
+      expect(berryHold.y).toBeLessThan(berryGround.y)
+    })
+
+    it('Bulbasaur coge la baya, la sube y después da tres bocados', () => {
+      expect(getEatPhasesForSpecies('bulbasaur')).toEqual([
+        'appear',
+        'grab',
+        'lift',
+        'bite1',
+        'chew1',
+        'bite2',
+        'chew2',
+        'bite3',
+        'retract',
+        'sparkle',
+      ])
+    })
+
+    it('dibuja cada látigo en su capa, pegado al dibujo que rebota, y sin animar cada fotograma desde React', () => {
+      const markup = renderToStaticMarkup(
+        <BulbasaurVine vine={near} stage="hold" side="near" />,
+      )
+      expect(markup).toContain('data-layer="bulbasaur-vine-near"')
+      // Un solo recorrido por látigo: contorno y cuerpo comparten el mismo `d`.
+      const strokes = markup.match(/<path d="[^"]*"[^>]*pathLength="1"/g) ?? []
+      expect(strokes).toHaveLength(2)
+      // Grosor del dibujo oficial: el 7 % del ancho del bulbo.
+      expect(markup).toContain('stroke-width="3.9"')
+      expect(
+        new Set(strokes.map((s) => s.match(/d="([^"]*)"/)?.[1])).size,
+      ).toBe(1)
+      expect(markup).toContain('attributeName="d"')
+      expect(markup).toContain('begin="indefinite"')
+    })
+
+    it('el látigo crece al cogerla y se repliega al terminar, con CSS', () => {
+      const growing = renderToStaticMarkup(
+        <BulbasaurVine vine={far} stage="grow" side="far" />,
+      )
+      const retracting = renderToStaticMarkup(
+        <BulbasaurVine vine={far} stage="retract" side="far" />,
+      )
+      expect(growing).toContain('animate-vine-grow')
+      expect(retracting).toContain('animate-vine-retract')
+      // El capullo solo sale con el látigo entero.
+      expect(growing).not.toContain('marker-end')
+      expect(
+        renderToStaticMarkup(
+          <BulbasaurVine vine={far} stage="hold" side="far" />,
+        ),
+      ).toContain('marker-end')
+    })
   })
 
   it('EggshellBits usa el sprite WebP anime de la especie a tamaño mediano y se oscurece de noche', () => {

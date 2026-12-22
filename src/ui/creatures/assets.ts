@@ -78,7 +78,27 @@ type SpeciesStageAssets = Readonly<
   { 1: PoseAssetMap } & Partial<Record<2 | 3, PoseAssetMap>>
 >
 
-const preloadedUrls = new Set<string>()
+/**
+ * Imágenes ya precargadas. Se guardan (no solo la URL) para que el navegador no
+ * las descarte: así siguen listas para pintarse al cambiar de pose.
+ */
+const preloadedImages = new Map<string, HTMLImageElement>()
+
+/**
+ * Descarga una imagen y la deja preparada para pintarse (`decode`), una sola vez
+ * por URL. Sin `decode`, un `<img decoding="async">` nuevo se queda un instante
+ * en blanco mientras el navegador la prepara.
+ */
+function preloadUrl(url: string): void {
+  if (typeof Image === 'undefined' || preloadedImages.has(url)) {
+    return
+  }
+  const image = new Image()
+  image.src = url
+  preloadedImages.set(url, image)
+  // Si falla, el `<img>` la cargará igualmente cuando haga falta.
+  image.decode?.().catch(() => undefined)
+}
 
 /**
  * Sprites WebP estilo anime con fondo transparente por especie, fase evolutiva y pose.
@@ -164,16 +184,8 @@ export function preloadSpeciesAssets(
   species: SpeciesId,
   stage: Stage = 1,
 ): void {
-  if (typeof Image === 'undefined') {
-    return
-  }
   for (const url of getSpeciesMoodAssets(species, stage)) {
-    if (preloadedUrls.has(url)) {
-      continue
-    }
-    preloadedUrls.add(url)
-    const preloader = new Image()
-    preloader.src = url
+    preloadUrl(url)
   }
 }
 
@@ -266,15 +278,6 @@ export const EAT_POSE_ASSETS: Readonly<Record<SpeciesId, EatPoseAssetSet>> = {
 /** Devuelve los sprites WebP de las poses de comer de una especie. */
 export function getEatPoseAssets(species: SpeciesId): EatPoseAssetSet {
   return EAT_POSE_ASSETS[species]
-}
-
-function preloadUrl(url: string): void {
-  if (typeof Image === 'undefined' || preloadedUrls.has(url)) {
-    return
-  }
-  preloadedUrls.add(url)
-  const preloader = new Image()
-  preloader.src = url
 }
 
 /**

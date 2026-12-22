@@ -1,16 +1,21 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import type { Mood, SpeciesId, Stage, TimeOfDay } from '../../game/types.ts'
 import { getBerryAssets, getEatPoseAssets } from './assets.ts'
-import { BulbasaurVineLayer } from './BulbasaurVines.tsx'
+import {
+  BulbasaurVine,
+  VINE_GROW_MS,
+  VINE_LIFT_MS,
+  type VineStage,
+} from './BulbasaurVines.tsx'
 import { CharmanderSprite, FlameGroundLight } from './CharmanderSprite.tsx'
 import { Creature } from './Creature.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
 import {
+  BULBASAUR_EAT_VINES,
   CHARMANDER_EAT_FLAME,
   type CharmanderEatPoseKey,
   EAT_MESSAGE_DONE,
   type EatPhase,
-  getBulbasaurVineGeometry,
   getEatDisplayMood,
   getEatStartMessage,
   TYPE_SPARK_COLORS,
@@ -29,11 +34,10 @@ const HAND_BITE2_MS = 2050
 const HAND_CHEW2_MS = 2600
 const HAND_SPARKLE_MS = 3250
 
-// Tiempos para Bulbasaur (baya sube -> látigos agarran y acercan -> 3 bocados -> replegar).
+// Tiempos para Bulbasaur (baya sube -> látigos la cogen y la suben -> 3 bocados -> replegar).
 const BULBA_GRAB_MS = 500
-const BULBA_EXTEND_END_MS = 850
-const BULBA_LIFT_END_MS = 1200
-const BULBA_BITE1_MS = 1200
+const BULBA_LIFT_MS = BULBA_GRAB_MS + VINE_GROW_MS
+const BULBA_BITE1_MS = BULBA_LIFT_MS + VINE_LIFT_MS
 const BULBA_CHEW1_MS = 1650
 const BULBA_BITE2_MS = 2150
 const BULBA_CHEW2_MS = 2600
@@ -92,14 +96,24 @@ const CRUMBS: ReadonlyArray<{
   { x: 32, y: 62, dx: 14, dy: 6, delay: 0.2 },
 ]
 
-function easeOutCubic(t: number): number {
-  const c = Math.max(0, Math.min(1, t))
-  return 1 - (1 - c) ** 3
-}
-
-function easeInOutCubic(t: number): number {
-  const c = Math.max(0, Math.min(1, t))
-  return c < 0.5 ? 4 * c * c * c : 1 - (-2 * c + 2) ** 3 / 2
+/** En qué momento está cada látigo en cada fase (sin látigos: `null`). */
+function getVineStage(phase: EatPhase): VineStage | null {
+  switch (phase) {
+    case 'grab':
+      return 'grow'
+    case 'lift':
+      return 'lift'
+    case 'bite1':
+    case 'chew1':
+    case 'bite2':
+    case 'chew2':
+    case 'bite3':
+      return 'hold'
+    case 'retract':
+      return 'retract'
+    default:
+      return null
+  }
 }
 
 function prefersReducedMotion(): boolean {
@@ -149,7 +163,6 @@ export function EatAnimation({
 }: EatAnimationProps) {
   const [phase, setPhase] = useState<EatPhase>('appear')
   const [initialDirty] = useState(() => Boolean(mood?.dirty))
-  const [vineState, setVineState] = useState({ extendT: 0, liftT: 0 })
 
   const appliedRef = useRef(false)
   const completedRef = useRef(false)
@@ -194,46 +207,11 @@ export function EatAnimation({
     }
 
     if (species === 'bulbasaur') {
-      const startTime = performance.now()
-      let rafId = 0
-      const updateVines = (now: number) => {
-        const elapsed = now - startTime
-        let extendT = 0
-        let liftT = 0
-        if (elapsed >= BULBA_GRAB_MS && elapsed < BULBA_EXTEND_END_MS) {
-          extendT = easeOutCubic(
-            (elapsed - BULBA_GRAB_MS) / (BULBA_EXTEND_END_MS - BULBA_GRAB_MS),
-          )
-        } else if (
-          elapsed >= BULBA_EXTEND_END_MS &&
-          elapsed < BULBA_LIFT_END_MS
-        ) {
-          extendT = 1
-          liftT = easeInOutCubic(
-            (elapsed - BULBA_EXTEND_END_MS) /
-              (BULBA_LIFT_END_MS - BULBA_EXTEND_END_MS),
-          )
-        } else if (elapsed >= BULBA_LIFT_END_MS && elapsed < BULBA_RETRACT_MS) {
-          extendT = 1
-          liftT = 1
-        } else if (elapsed >= BULBA_RETRACT_MS && elapsed < BULBA_SPARKLE_MS) {
-          extendT =
-            1 -
-            easeInOutCubic(
-              (elapsed - BULBA_RETRACT_MS) /
-                (BULBA_SPARKLE_MS - BULBA_RETRACT_MS),
-            )
-          liftT = 1
-        }
-        setVineState({ extendT, liftT })
-        if (elapsed < BULBA_SPARKLE_MS) {
-          rafId = window.requestAnimationFrame(updateVines)
-        }
-      }
-      rafId = window.requestAnimationFrame(updateVines)
-
+      // Solo se cambia de fase unas pocas veces: el movimiento de los látigos y de
+      // la baya lo hacen CSS y SVG por su cuenta (ver BulbasaurVine).
       const ids = [
         window.setTimeout(() => setPhase('grab'), BULBA_GRAB_MS),
+        window.setTimeout(() => setPhase('lift'), BULBA_LIFT_MS),
         window.setTimeout(() => setPhase('bite1'), BULBA_BITE1_MS),
         window.setTimeout(() => setPhase('chew1'), BULBA_CHEW1_MS),
         window.setTimeout(() => setPhase('bite2'), BULBA_BITE2_MS),
@@ -242,17 +220,13 @@ export function EatAnimation({
         window.setTimeout(() => setPhase('retract'), BULBA_RETRACT_MS),
         window.setTimeout(() => {
           setPhase('sparkle')
-          setVineState({ extendT: 0, liftT: 0 })
           applyOnce()
           onMessageChangeRef.current?.(EAT_MESSAGE_DONE)
         }, BULBA_SPARKLE_MS),
         window.setTimeout(completeOnce, EAT_BULBASAUR_MS),
       ]
 
-      return () => {
-        window.cancelAnimationFrame(rafId)
-        ids.forEach(window.clearTimeout)
-      }
+      return () => ids.forEach(window.clearTimeout)
     }
 
     const ids = [
@@ -279,10 +253,10 @@ export function EatAnimation({
   const isCharmander = species === 'charmander'
   const isBiting = phase === 'bite1' || phase === 'bite2' || phase === 'bite3'
 
+  // Bulbasaur usa ya sus dibujos de comer al sacar los látigos: los puntos de
+  // nacimiento están medidos sobre ellos.
   const useCreatureComponent =
-    phase === 'appear' ||
-    (isBulbasaur && phase === 'grab') ||
-    (phase === 'sparkle' && !initialDirty)
+    phase === 'appear' || (phase === 'sparkle' && !initialDirty)
 
   // Resuelve la clave de pose y su sprite (limpio o sucio) cuando no se usa `<Creature />`.
   let eatPoseKey: CharmanderEatPoseKey = initialDirty ? 'biteDirty' : 'bite'
@@ -314,6 +288,9 @@ export function EatAnimation({
       eatPoseSrc = initialDirty ? eatPoses.chewDirty : eatPoses.chew
     }
     poseAnimClass = animated ? 'animate-eat-chew' : ''
+  } else if (phase === 'grab' || phase === 'lift') {
+    // Quieta mientras saca los látigos; así el primer bocado vuelve a botar.
+    poseAnimClass = ''
   } else {
     poseAnimClass = animated ? 'animate-eat-bite-hand' : ''
   }
@@ -325,24 +302,60 @@ export function EatAnimation({
     phase !== 'sparkle' &&
     berries.whole !== undefined
   const bulbaBerrySrc =
-    phase === 'appear' || phase === 'grab' || phase === 'bite1'
-      ? berries.whole
-      : phase === 'chew1' || phase === 'bite2'
-        ? (berries.bitten ?? berries.whole)
-        : (berries.last ?? berries.bitten ?? berries.whole)
+    phase === 'chew1' || phase === 'bite2'
+      ? (berries.bitten ?? berries.whole)
+      : phase === 'chew2' || phase === 'bite3'
+        ? (berries.last ?? berries.bitten ?? berries.whole)
+        : berries.whole
+  const vineStage = isBulbasaur ? getVineStage(phase) : null
 
   // Baya subiendo en Charmander y Squirtle durante `appear` hacia sus manos.
   const showHandRisingBerry = !isBulbasaur && phase === 'appear'
 
-  const vineGeo = getBulbasaurVineGeometry(vineState.liftT)
-  // El tramo trasero nace antes que el delantero para crecer desde el bulbo.
-  const backVineProgress = Math.min(1, vineState.extendT / 0.55)
-  const frontVineProgress = Math.max(
-    0,
-    Math.min(1, (vineState.extendT - 0.45) / 0.55),
-  )
-
   const crumbOriginShift = isBulbasaur ? 0 : 12
+
+  // Capa de la baya de Bulbasaur: ocupa todo el recuadro para que los % de su
+  // `translate` sean % del recuadro. La baya está dibujada en la boca y se lleva
+  // al suelo con `--berry-dx`/`--berry-dy` hasta que los látigos la suben.
+  const { berryGround, berryHold, berrySize } = BULBASAUR_EAT_VINES
+  const bulbaBerryLayerClass = !animated
+    ? ''
+    : phase === 'appear'
+      ? 'animate-eat-berry-rise-bulba'
+      : phase === 'lift'
+        ? 'animate-eat-berry-lift-bulba'
+        : ''
+  const bulbaBerryLayer = showBulbaBerry ? (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 ${bulbaBerryLayerClass}`.trim()}
+      style={
+        {
+          '--berry-dx': `${berryGround.x - berryHold.x}%`,
+          '--berry-dy': `${berryGround.y - berryHold.y}%`,
+          transform:
+            animated && phase === 'grab'
+              ? 'translate(var(--berry-dx), var(--berry-dy))'
+              : undefined,
+        } as CSSProperties
+      }
+    >
+      <img
+        src={bulbaBerrySrc}
+        alt=""
+        data-layer="eat-berry"
+        draggable={false}
+        decoding="async"
+        className={`absolute object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${nightFilterClass}`.trim()}
+        style={{
+          left: `${berryHold.x - berrySize / 2}%`,
+          top: `${berryHold.y - berrySize / 2}%`,
+          width: `${berrySize}%`,
+          height: `${berrySize}%`,
+        }}
+      />
+    </div>
+  ) : null
 
   return (
     <div
@@ -352,17 +365,7 @@ export function EatAnimation({
       data-eat-pose={useCreatureComponent ? undefined : eatPoseKey}
       className={`relative inline-flex select-none items-center justify-center ${className}`.trim()}
     >
-      {/* Látigos cepa (tramo trasero, por detrás del cuerpo y saliendo de la base del bulbo) */}
-      {isBulbasaur && backVineProgress > 0 ? (
-        <BulbasaurVineLayer
-          paths={[vineGeo.backLeftPath, vineGeo.backRightPath]}
-          segmentProgress={backVineProgress}
-          timeOfDay={timeOfDay}
-          layer="back"
-        />
-      ) : null}
-
-      {/* Cuerpo de la criatura: `<Creature />` en appear/grab/happy limpio; sprites propios en bocados y celebración sucia */}
+      {/* Cuerpo de la criatura: `<Creature />` al aparecer la baya y al sonreír limpia; sprites propios en el resto */}
       {useCreatureComponent ? (
         <Creature
           species={species}
@@ -406,42 +409,38 @@ export function EatAnimation({
                 alt=""
                 draggable={false}
                 decoding="async"
-                className={`h-full w-full object-contain ${nightFilterClass}`.trim()}
+                className={`relative h-full w-full object-contain ${nightFilterClass}`.trim()}
               />
             )}
+            {bulbaBerryLayer}
+            {/* Látigos y baya van dentro de este bloque: si el dibujo bota o se
+                aplasta, se mueven con él y no se despegan. Los dos látigos van
+                encima de la baya, para sujetarla por abajo. */}
+            {vineStage ? (
+              <>
+                <BulbasaurVine
+                  vine={BULBASAUR_EAT_VINES.far}
+                  stage={vineStage}
+                  side="far"
+                  timeOfDay={timeOfDay}
+                />
+                <BulbasaurVine
+                  vine={BULBASAUR_EAT_VINES.near}
+                  stage={vineStage}
+                  side="near"
+                  timeOfDay={timeOfDay}
+                />
+              </>
+            ) : null}
           </div>
         </>
       )}
 
-      {/* Baya Meloc de Bulbasaur (subiendo desde «Comer» y luego sostenida por los látigos) */}
-      {showBulbaBerry ? (
-        <img
-          src={bulbaBerrySrc}
-          alt=""
-          aria-hidden="true"
-          data-layer="eat-berry"
-          draggable={false}
-          decoding="async"
-          className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${
-            phase === 'appear' && animated ? 'animate-eat-berry-rise-bulba' : ''
-          } ${nightFilterClass}`.trim()}
-          style={{
-            left: `${vineGeo.berryPos.x}%`,
-            top: `${vineGeo.berryPos.y}%`,
-            width: '28%',
-            height: '28%',
-          }}
-        />
-      ) : null}
-
-      {/* Látigos cepa (tramo delantero, envolviendo y sujetando la baya por delante) */}
-      {isBulbasaur && frontVineProgress > 0 ? (
-        <BulbasaurVineLayer
-          paths={[vineGeo.frontLeftPath, vineGeo.frontRightPath]}
-          segmentProgress={frontVineProgress}
-          timeOfDay={timeOfDay}
-          layer="front"
-        />
+      {/* Baya Meloc de Bulbasaur subiendo desde abajo, antes de sacar los látigos */}
+      {useCreatureComponent && bulbaBerryLayer ? (
+        <div className="pointer-events-none absolute inset-0 z-20">
+          {bulbaBerryLayer}
+        </div>
       ) : null}
 
       {/* Baya subiendo desde el botón «Comer» hasta las manos de Charmander / Squirtle */}
