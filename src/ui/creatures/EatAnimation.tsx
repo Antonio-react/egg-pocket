@@ -1,23 +1,45 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
-import type { SpeciesId, Stage, TimeOfDay } from '../../game/types.ts'
+import type { Mood, SpeciesId, Stage, TimeOfDay } from '../../game/types.ts'
 import { getBerryAssets, getEatPoseAssets } from './assets.ts'
+import { BulbasaurVineLayer } from './BulbasaurVines.tsx'
+import { CharmanderSprite, FlameGroundLight } from './CharmanderSprite.tsx'
 import { Creature } from './Creature.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
 import {
+  CHARMANDER_EAT_FLAME,
+  type CharmanderEatPoseKey,
   EAT_MESSAGE_DONE,
+  type EatPhase,
+  getBulbasaurVineGeometry,
   getEatDisplayMood,
   getEatStartMessage,
   TYPE_SPARK_COLORS,
 } from './metadata.ts'
 
-export type EatPhase = 'appear' | 'bite' | 'chew' | 'sparkle'
+/** Duración total de la animación de comer para Charmander y Squirtle. */
+export const EAT_ANIMATION_MS = 4850
 
-/** Duración total de la animación de comer (sin saltar). */
-export const EAT_ANIMATION_MS = 3800
+/** Duración total de la animación de comer para Bulbasaur (3 bocados con látigos cepa). */
+export const EAT_BULBASAUR_MS = 5500
 
-const BITE_AT_MS = 550
-const CHEW_AT_MS = 1200
-const SPARKLE_AT_MS = 2100
+// Tiempos para Charmander y Squirtle (2 bocados hasta acabarse la baya).
+const HAND_BITE1_MS = 850
+const HAND_CHEW1_MS = 1400
+const HAND_BITE2_MS = 2050
+const HAND_CHEW2_MS = 2600
+const HAND_SPARKLE_MS = 3250
+
+// Tiempos para Bulbasaur (baya sube -> látigos agarran y acercan -> 3 bocados -> replegar).
+const BULBA_GRAB_MS = 500
+const BULBA_EXTEND_END_MS = 850
+const BULBA_LIFT_END_MS = 1200
+const BULBA_BITE1_MS = 1200
+const BULBA_CHEW1_MS = 1650
+const BULBA_BITE2_MS = 2150
+const BULBA_CHEW2_MS = 2600
+const BULBA_BITE3_MS = 3100
+const BULBA_RETRACT_MS = 3500
+const BULBA_SPARKLE_MS = 4000
 
 /** Con «reducir movimiento»: aplica enseguida y muestra pose contenta con chispas fijas. */
 const REDUCED_EAT_ANIMATION_MS = 1400
@@ -64,11 +86,21 @@ const CRUMBS: ReadonlyArray<{
   dy: number
   delay: number
 }> = [
-  { x: 22, y: 76, dx: -14, dy: -16, delay: 0 },
-  { x: 28, y: 74, dx: 12, dy: -20, delay: 0.08 },
-  { x: 25, y: 78, dx: -8, dy: 8, delay: 0.14 },
-  { x: 30, y: 76, dx: 14, dy: 6, delay: 0.2 },
+  { x: 24, y: 62, dx: -14, dy: -16, delay: 0 },
+  { x: 30, y: 60, dx: 12, dy: -20, delay: 0.08 },
+  { x: 26, y: 64, dx: -8, dy: 8, delay: 0.14 },
+  { x: 32, y: 62, dx: 14, dy: 6, delay: 0.2 },
 ]
+
+function easeOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t))
+  return 1 - (1 - c) ** 3
+}
+
+function easeInOutCubic(t: number): number {
+  const c = Math.max(0, Math.min(1, t))
+  return c < 0.5 ? 4 * c * c * c : 1 - (-2 * c + 2) ** 3 / 2
+}
 
 function prefersReducedMotion(): boolean {
   return (
@@ -81,8 +113,10 @@ export interface EatAnimationProps {
   species: SpeciesId
   stage?: Stage
   name: string
+  mood?: Mood
   timeOfDay?: TimeOfDay
   eggshell?: boolean
+  animated?: boolean
   className?: string
   /** Se llama una sola vez al llegar a la celebración final (saciedad +30). */
   onApply: () => void
@@ -93,22 +127,30 @@ export interface EatAnimationProps {
 
 /**
  * Animación de «Comer» en estilo anime (sin fondo y sin botón de saltar):
- * - Bulbasaur se inclina hacia la baya Meloc en el suelo, la muerde y mastica.
- * - Charmander (Caoca) y Squirtle (Aranja) la cogen con las manos, muerden y mastican.
- * - Termina con la criatura contenta y chispas/destellos del color de su tipo.
+ * - La baya sube desde el botón «Comer» hasta la criatura.
+ * - Bulbasaur saca dos látigos cepa desde la base del bulbo y se lleva la Meloc
+ *   en tres bocados hasta terminarla.
+ * - Charmander (Caoca) y Squirtle (Aranja) la comen con las manos en dos bocados.
+ * - Si estaba sucia, sigue viéndose sucia hasta el final (incluida la sonrisa).
+ * - En Charmander, la llama de la cola se mantiene encendida y animada también de noche.
  */
 export function EatAnimation({
   species,
   stage = 1,
   name,
+  mood,
   timeOfDay = 'day',
   eggshell = false,
+  animated = true,
   className = 'h-40 w-40',
   onApply,
   onComplete,
   onMessageChange,
 }: EatAnimationProps) {
   const [phase, setPhase] = useState<EatPhase>('appear')
+  const [initialDirty] = useState(() => Boolean(mood?.dirty))
+  const [vineState, setVineState] = useState({ extendT: 0, liftT: 0 })
+
   const appliedRef = useRef(false)
   const completedRef = useRef(false)
   const onApplyRef = useRef(onApply)
@@ -151,14 +193,78 @@ export function EatAnimation({
       }
     }
 
+    if (species === 'bulbasaur') {
+      const startTime = performance.now()
+      let rafId = 0
+      const updateVines = (now: number) => {
+        const elapsed = now - startTime
+        let extendT = 0
+        let liftT = 0
+        if (elapsed >= BULBA_GRAB_MS && elapsed < BULBA_EXTEND_END_MS) {
+          extendT = easeOutCubic(
+            (elapsed - BULBA_GRAB_MS) / (BULBA_EXTEND_END_MS - BULBA_GRAB_MS),
+          )
+        } else if (
+          elapsed >= BULBA_EXTEND_END_MS &&
+          elapsed < BULBA_LIFT_END_MS
+        ) {
+          extendT = 1
+          liftT = easeInOutCubic(
+            (elapsed - BULBA_EXTEND_END_MS) /
+              (BULBA_LIFT_END_MS - BULBA_EXTEND_END_MS),
+          )
+        } else if (elapsed >= BULBA_LIFT_END_MS && elapsed < BULBA_RETRACT_MS) {
+          extendT = 1
+          liftT = 1
+        } else if (elapsed >= BULBA_RETRACT_MS && elapsed < BULBA_SPARKLE_MS) {
+          extendT =
+            1 -
+            easeInOutCubic(
+              (elapsed - BULBA_RETRACT_MS) /
+                (BULBA_SPARKLE_MS - BULBA_RETRACT_MS),
+            )
+          liftT = 1
+        }
+        setVineState({ extendT, liftT })
+        if (elapsed < BULBA_SPARKLE_MS) {
+          rafId = window.requestAnimationFrame(updateVines)
+        }
+      }
+      rafId = window.requestAnimationFrame(updateVines)
+
+      const ids = [
+        window.setTimeout(() => setPhase('grab'), BULBA_GRAB_MS),
+        window.setTimeout(() => setPhase('bite1'), BULBA_BITE1_MS),
+        window.setTimeout(() => setPhase('chew1'), BULBA_CHEW1_MS),
+        window.setTimeout(() => setPhase('bite2'), BULBA_BITE2_MS),
+        window.setTimeout(() => setPhase('chew2'), BULBA_CHEW2_MS),
+        window.setTimeout(() => setPhase('bite3'), BULBA_BITE3_MS),
+        window.setTimeout(() => setPhase('retract'), BULBA_RETRACT_MS),
+        window.setTimeout(() => {
+          setPhase('sparkle')
+          setVineState({ extendT: 0, liftT: 0 })
+          applyOnce()
+          onMessageChangeRef.current?.(EAT_MESSAGE_DONE)
+        }, BULBA_SPARKLE_MS),
+        window.setTimeout(completeOnce, EAT_BULBASAUR_MS),
+      ]
+
+      return () => {
+        window.cancelAnimationFrame(rafId)
+        ids.forEach(window.clearTimeout)
+      }
+    }
+
     const ids = [
-      window.setTimeout(() => setPhase('bite'), BITE_AT_MS),
-      window.setTimeout(() => setPhase('chew'), CHEW_AT_MS),
+      window.setTimeout(() => setPhase('bite1'), HAND_BITE1_MS),
+      window.setTimeout(() => setPhase('chew1'), HAND_CHEW1_MS),
+      window.setTimeout(() => setPhase('bite2'), HAND_BITE2_MS),
+      window.setTimeout(() => setPhase('chew2'), HAND_CHEW2_MS),
       window.setTimeout(() => {
         setPhase('sparkle')
         applyOnce()
         onMessageChangeRef.current?.(EAT_MESSAGE_DONE)
-      }, SPARKLE_AT_MS),
+      }, HAND_SPARKLE_MS),
       window.setTimeout(completeOnce, EAT_ANIMATION_MS),
     ]
     return () => ids.forEach(window.clearTimeout)
@@ -170,22 +276,71 @@ export function EatAnimation({
   const eatPoses = getEatPoseAssets(species)
   const sparkColors = TYPE_SPARK_COLORS[species]
   const isBulbasaur = species === 'bulbasaur'
+  const isCharmander = species === 'charmander'
+  const isBiting = phase === 'bite1' || phase === 'bite2' || phase === 'bite3'
 
-  // Bulbasaur deja la baya Meloc en el suelo durante toda la secuencia;
-  // Charmander y Squirtle la enseñan entera en `appear` y después la sostienen en las manos.
-  const showGroundBerry = isBulbasaur || phase === 'appear'
-  const groundBerrySrc =
-    isBulbasaur && (phase === 'chew' || phase === 'sparkle') && berries.bitten
-      ? berries.bitten
-      : berries.whole
+  const useCreatureComponent =
+    phase === 'appear' ||
+    (isBulbasaur && phase === 'grab') ||
+    (phase === 'sparkle' && !initialDirty)
 
-  const poseSrc = phase === 'bite' ? eatPoses.bite : eatPoses.chew
-  const poseAnimClass =
-    phase === 'bite'
-      ? isBulbasaur
-        ? 'animate-eat-bite-dip'
-        : 'animate-eat-bite-hand'
-      : 'animate-eat-chew'
+  // Resuelve la clave de pose y su sprite (limpio o sucio) cuando no se usa `<Creature />`.
+  let eatPoseKey: CharmanderEatPoseKey = initialDirty ? 'biteDirty' : 'bite'
+  let eatPoseSrc = initialDirty ? eatPoses.biteDirty : eatPoses.bite
+  let poseAnimClass = 'animate-eat-bite-hand'
+
+  if (phase === 'sparkle' && initialDirty) {
+    eatPoseKey = 'happyDirty'
+    eatPoseSrc = eatPoses.happyDirty
+    poseAnimClass = animated ? 'animate-creature-bounce' : ''
+  } else if (phase === 'chew1' || phase === 'retract') {
+    eatPoseKey = initialDirty ? 'chewDirty' : 'chew'
+    eatPoseSrc = initialDirty ? eatPoses.chewDirty : eatPoses.chew
+    poseAnimClass = animated ? 'animate-eat-chew' : ''
+  } else if (phase === 'bite2' && !isBulbasaur && eatPoses.bite2) {
+    eatPoseKey = initialDirty ? 'bite2Dirty' : 'bite2'
+    eatPoseSrc =
+      initialDirty && eatPoses.bite2Dirty ? eatPoses.bite2Dirty : eatPoses.bite2
+    poseAnimClass = animated ? 'animate-eat-bite-hand' : ''
+  } else if (phase === 'chew2') {
+    if (!isBulbasaur && eatPoses.chew2) {
+      eatPoseKey = initialDirty ? 'chew2Dirty' : 'chew2'
+      eatPoseSrc =
+        initialDirty && eatPoses.chew2Dirty
+          ? eatPoses.chew2Dirty
+          : eatPoses.chew2
+    } else {
+      eatPoseKey = initialDirty ? 'chewDirty' : 'chew'
+      eatPoseSrc = initialDirty ? eatPoses.chewDirty : eatPoses.chew
+    }
+    poseAnimClass = animated ? 'animate-eat-chew' : ''
+  } else {
+    poseAnimClass = animated ? 'animate-eat-bite-hand' : ''
+  }
+
+  // Baya de Bulbasaur (subiendo / agarrada por los látigos cepa y menguando en 3 bocados).
+  const showBulbaBerry =
+    isBulbasaur &&
+    phase !== 'retract' &&
+    phase !== 'sparkle' &&
+    berries.whole !== undefined
+  const bulbaBerrySrc =
+    phase === 'appear' || phase === 'grab' || phase === 'bite1'
+      ? berries.whole
+      : phase === 'chew1' || phase === 'bite2'
+        ? (berries.bitten ?? berries.whole)
+        : (berries.last ?? berries.bitten ?? berries.whole)
+
+  // Baya subiendo en Charmander y Squirtle durante `appear` hacia sus manos.
+  const showHandRisingBerry = !isBulbasaur && phase === 'appear'
+
+  const vineGeo = getBulbasaurVineGeometry(vineState.liftT)
+  // El tramo trasero nace antes que el delantero para crecer desde el bulbo.
+  const backVineProgress = Math.min(1, vineState.extendT / 0.55)
+  const frontVineProgress = Math.max(
+    0,
+    Math.min(1, (vineState.extendT - 0.45) / 0.55),
+  )
 
   const crumbOriginShift = isBulbasaur ? 0 : 12
 
@@ -193,58 +348,119 @@ export function EatAnimation({
     <div
       data-interaction="eat"
       data-phase={phase}
+      data-dirty={initialDirty ? 'true' : 'false'}
+      data-eat-pose={useCreatureComponent ? undefined : eatPoseKey}
       className={`relative inline-flex select-none items-center justify-center ${className}`.trim()}
     >
-      {/* Sombra y restos de cáscara en su misma posición que en Creature */}
-      {phase === 'bite' || phase === 'chew' ? (
+      {/* Látigos cepa (tramo trasero, por detrás del cuerpo y saliendo de la base del bulbo) */}
+      {isBulbasaur && backVineProgress > 0 ? (
+        <BulbasaurVineLayer
+          paths={[vineGeo.backLeftPath, vineGeo.backRightPath]}
+          segmentProgress={backVineProgress}
+          timeOfDay={timeOfDay}
+          layer="back"
+        />
+      ) : null}
+
+      {/* Cuerpo de la criatura: `<Creature />` en appear/grab/happy limpio; sprites propios en bocados y celebración sucia */}
+      {useCreatureComponent ? (
+        <Creature
+          species={species}
+          stage={stage}
+          mood={getEatDisplayMood(
+            phase === 'sparkle' ? 'sparkle' : 'appear',
+            initialDirty,
+          )}
+          timeOfDay={timeOfDay}
+          eggshell={eggshell}
+          animated={animated}
+          className="relative z-10 h-full w-full"
+        />
+      ) : (
         <>
           <div
             aria-hidden="true"
             className="pointer-events-none absolute bottom-[6%] h-[10%] w-[64%] rounded-full bg-slate-900/15 blur-[2px]"
           />
+          {isCharmander && isNight ? (
+            <FlameGroundLight pose="normal" animated={animated} />
+          ) : null}
           {eggshell ? (
             <EggshellBits species={species} timeOfDay={timeOfDay} />
           ) : null}
-          <div className={`relative h-full w-full ${poseAnimClass}`}>
-            <img
-              src={poseSrc}
-              alt=""
-              draggable={false}
-              decoding="async"
-              className={`h-full w-full object-contain ${nightFilterClass}`.trim()}
-            />
+          <div
+            className={`relative z-10 h-full w-full ${poseAnimClass}`.trim()}
+          >
+            {isCharmander ? (
+              <CharmanderSprite
+                src={eatPoseSrc}
+                alt=""
+                pose="normal"
+                flameCut={CHARMANDER_EAT_FLAME[eatPoseKey]}
+                isNight={isNight}
+                animated={animated}
+              />
+            ) : (
+              <img
+                src={eatPoseSrc}
+                alt=""
+                draggable={false}
+                decoding="async"
+                className={`h-full w-full object-contain ${nightFilterClass}`.trim()}
+              />
+            )}
           </div>
         </>
-      ) : (
-        <Creature
-          species={species}
-          stage={stage}
-          mood={getEatDisplayMood(phase)}
-          timeOfDay={timeOfDay}
-          eggshell={eggshell}
-          className="h-full w-full"
-        />
       )}
 
-      {/* Baya en el suelo */}
-      {showGroundBerry ? (
+      {/* Baya Meloc de Bulbasaur (subiendo desde «Comer» y luego sostenida por los látigos) */}
+      {showBulbaBerry ? (
         <img
-          src={groundBerrySrc}
+          src={bulbaBerrySrc}
           alt=""
           aria-hidden="true"
           data-layer="eat-berry"
           draggable={false}
           decoding="async"
-          className={`pointer-events-none absolute z-20 object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${
-            isBulbasaur
-              ? 'bottom-[3%] -left-[10%] h-[28%] w-[28%]'
-              : 'bottom-[4%] left-[4%] h-[26%] w-[26%]'
-          } ${phase === 'appear' ? 'animate-eat-berry-pop' : ''} ${nightFilterClass}`.trim()}
+          className={`pointer-events-none absolute z-20 -translate-x-1/2 -translate-y-1/2 object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${
+            phase === 'appear' && animated ? 'animate-eat-berry-rise-bulba' : ''
+          } ${nightFilterClass}`.trim()}
+          style={{
+            left: `${vineGeo.berryPos.x}%`,
+            top: `${vineGeo.berryPos.y}%`,
+            width: '28%',
+            height: '28%',
+          }}
+        />
+      ) : null}
+
+      {/* Látigos cepa (tramo delantero, envolviendo y sujetando la baya por delante) */}
+      {isBulbasaur && frontVineProgress > 0 ? (
+        <BulbasaurVineLayer
+          paths={[vineGeo.frontLeftPath, vineGeo.frontRightPath]}
+          segmentProgress={frontVineProgress}
+          timeOfDay={timeOfDay}
+          layer="front"
+        />
+      ) : null}
+
+      {/* Baya subiendo desde el botón «Comer» hasta las manos de Charmander / Squirtle */}
+      {showHandRisingBerry ? (
+        <img
+          src={berries.whole}
+          alt=""
+          aria-hidden="true"
+          data-layer="eat-berry"
+          draggable={false}
+          decoding="async"
+          className={`pointer-events-none absolute z-20 h-[26%] w-[26%] object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${
+            isCharmander ? 'bottom-[34%] left-[19%]' : 'bottom-[38%] left-[16%]'
+          } ${animated ? 'animate-eat-berry-rise-hand' : ''} ${nightFilterClass}`.trim()}
         />
       ) : null}
 
       {/* Miguitas al morder */}
-      {phase === 'bite' ? (
+      {isBiting ? (
         <div
           aria-hidden="true"
           data-accent="eat-crumbs"
@@ -252,12 +468,12 @@ export function EatAnimation({
         >
           {CRUMBS.map((crumb, index) => (
             <span
-              key={index}
+              key={`${phase}-${index}`}
               className="animate-eat-crumb absolute h-2 w-2 rounded-full"
               style={
                 {
                   left: `${crumb.x + crumbOriginShift}%`,
-                  top: `${crumb.y - (isBulbasaur ? 0 : 28)}%`,
+                  top: `${crumb.y - (isBulbasaur ? 4 : 18)}%`,
                   backgroundColor: CRUMB_COLORS[species],
                   '--crumb-dx': `${crumb.dx}px`,
                   '--crumb-dy': `${crumb.dy}px`,

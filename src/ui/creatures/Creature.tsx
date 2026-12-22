@@ -8,7 +8,7 @@ import type {
   TimeOfDay,
 } from '../../game/types.ts'
 import { getCreatureAsset } from './assets.ts'
-import { CharmanderSprite } from './CharmanderSprite.tsx'
+import { CharmanderSprite, FlameGroundLight } from './CharmanderSprite.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
 import { POSE_ANIMATION_CLASS, getMoodLabelEs } from './metadata.ts'
 import { MoodAccents } from './MoodAccents.tsx'
@@ -59,29 +59,6 @@ function GroundShadow({
     <div
       aria-hidden="true"
       className="pointer-events-none absolute bottom-[6%] h-[10%] w-[64%] rounded-full bg-slate-900/15 blur-[2px]"
-    />
-  )
-}
-
-/** Luz tenue que la llama de Charmander deja en el suelo de noche. */
-function FlameGroundLight({
-  pose,
-  animated,
-}: {
-  pose: CreaturePose
-  animated: boolean
-}) {
-  const positionClass = isCurledSleepingPose(pose)
-    ? 'top-[92%] left-[44%] h-[30%] w-[120%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.34),rgba(255,135,50,0.2)_30%,rgba(255,120,40,0.08)_60%,transparent)]'
-    : 'top-[93%] left-[80%] h-[17%] w-[84%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.24),rgba(255,135,50,0.14)_30%,rgba(255,120,40,0.055)_60%,transparent)]'
-
-  return (
-    <div
-      aria-hidden="true"
-      data-testid="charmander-ground-light"
-      className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 ${positionClass} ${
-        animated ? 'animate-flame-light' : ''
-      }`.trim()}
     />
   )
 }

@@ -7,9 +7,9 @@ export {
 export { Creature, type CreatureProps } from './Creature.tsx'
 export {
   EAT_ANIMATION_MS,
+  EAT_BULBASAUR_MS,
   EatAnimation,
   type EatAnimationProps,
-  type EatPhase,
 } from './EatAnimation.tsx'
 export { Egg, type EggProps } from './Egg.tsx'
 export {
@@ -20,6 +20,7 @@ export {
 } from './HatchAnimation.tsx'
 export {
   CLEAN_MESSAGE_SCRUB,
+  type EatPhase,
   getEatStartMessage,
   PET_MESSAGE_GUIDE,
 } from './metadata.ts'

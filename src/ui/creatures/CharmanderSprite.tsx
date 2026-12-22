@@ -1,17 +1,51 @@
 import type { CSSProperties } from 'react'
 import type { CreaturePose } from '../../game/types.ts'
-import { CHARMANDER_FLAME } from './metadata.ts'
+import { CHARMANDER_FLAME, type CharmanderFlameSpec } from './metadata.ts'
 
 export interface CharmanderSpriteProps {
   src: string
   alt: string
   pose: CreaturePose
+  /** Recorte opcional de la llama (p. ej., poses de comer con sprite propio). */
+  flameCut?: CharmanderFlameSpec
   isNight: boolean
   animated: boolean
 }
 
 const LAYER_CLASS =
   'pointer-events-none absolute inset-0 h-full w-full object-contain'
+
+function isCurledPose(pose: CreaturePose): boolean {
+  return (
+    pose === 'sleeping' ||
+    pose === 'sleeping-dirty' ||
+    pose === 'peeking' ||
+    pose === 'peeking-dirty'
+  )
+}
+
+/** Luz tenue que la llama de Charmander deja en el suelo de noche. */
+export function FlameGroundLight({
+  pose,
+  animated,
+}: {
+  pose: CreaturePose
+  animated: boolean
+}) {
+  const positionClass = isCurledPose(pose)
+    ? 'top-[92%] left-[44%] h-[30%] w-[120%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.34),rgba(255,135,50,0.2)_30%,rgba(255,120,40,0.08)_60%,transparent)]'
+    : 'top-[93%] left-[80%] h-[17%] w-[84%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.24),rgba(255,135,50,0.14)_30%,rgba(255,120,40,0.055)_60%,transparent)]'
+
+  return (
+    <div
+      aria-hidden="true"
+      data-testid="charmander-ground-light"
+      className={`pointer-events-none absolute -translate-x-1/2 -translate-y-1/2 ${positionClass} ${
+        animated ? 'animate-flame-light' : ''
+      }`.trim()}
+    />
+  )
+}
 
 /**
  * Dibujo de Charmander separado en dos recortes del mismo sprite: la llama de la cola, que
@@ -22,10 +56,11 @@ export function CharmanderSprite({
   src,
   alt,
   pose,
+  flameCut,
   isNight,
   animated,
 }: CharmanderSpriteProps) {
-  const { outline, tip, light, tilt } = CHARMANDER_FLAME[pose]
+  const { outline, tip, light, tilt } = flameCut ?? CHARMANDER_FLAME[pose]
   const flameClip = `polygon(${outline.join(', ')})`
   // Todo el dibujo menos la llama: rectángulo completo con el contorno de la llama como hueco.
   const bodyClip = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${outline.join(', ')}, ${outline[0]}, 0% 0%)`

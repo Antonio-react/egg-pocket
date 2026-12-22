@@ -7,12 +7,13 @@ import {
   useRef,
   useState,
 } from 'react'
+import { getSpeciesStage } from '../../game/data/species.ts'
 import type { Mood, SpeciesId, Stage, TimeOfDay } from '../../game/types.ts'
 import { Creature } from './Creature.tsx'
 import {
   getPetDisplayMood,
+  getPetDoneMessage,
   PET_HEAD_ZONE,
-  PET_MESSAGE_DONE,
   PET_MESSAGE_GUIDE,
 } from './metadata.ts'
 
@@ -81,6 +82,7 @@ function PixelHeart({
 export interface PetInteractionProps {
   species: SpeciesId
   stage?: Stage
+  name?: string
   mood: Mood
   timeOfDay?: TimeOfDay
   eggshell?: boolean
@@ -101,6 +103,7 @@ export interface PetInteractionProps {
 export function PetInteraction({
   species,
   stage = 1,
+  name,
   mood,
   timeOfDay = 'day',
   eggshell = false,
@@ -109,6 +112,7 @@ export function PetInteraction({
   onComplete,
   onMessageChange,
 }: PetInteractionProps) {
+  const resolvedName = name ?? getSpeciesStage(species, stage).name
   const containerRef = useRef<HTMLDivElement | null>(null)
   const sliderRef = useRef<HTMLDivElement | null>(null)
   const isDraggingRef = useRef(false)
@@ -160,7 +164,7 @@ export function PetInteraction({
       appliedRef.current = true
       onApplyRef.current()
     }
-    onMessageChangeRef.current?.(PET_MESSAGE_DONE)
+    onMessageChangeRef.current?.(getPetDoneMessage(resolvedName))
 
     setHearts((prev) => [
       ...prev,
@@ -182,7 +186,7 @@ export function PetInteraction({
         onCompleteRef.current()
       }
     }, delayMs)
-  }, [head.y, headCenterX])
+  }, [head.y, headCenterX, resolvedName])
 
   const registerStroke = useCallback(
     (xPct?: number) => {

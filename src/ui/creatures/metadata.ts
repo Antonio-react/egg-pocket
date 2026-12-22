@@ -34,13 +34,17 @@ export function getMoodLabelEs(mood: Mood): string {
   return POSE_LABEL_ES[getCreaturePose(mood)]
 }
 
-interface FlameCut {
+export interface FlameCut {
   /** Contorno de la llama, en % del sprite. El vértice interior es la punta de la cola. */
   readonly outline: readonly string[]
   /** Punta de la cola: el punto fijo desde el que sube y baja la llama. */
   readonly tip: { readonly x: number; readonly y: number }
   /** Giro desde la vertical hacia donde apunta la llama. */
   readonly tilt: number
+}
+
+export interface CharmanderFlameSpec extends FlameCut {
+  readonly light: { readonly x: number; readonly y: number }
 }
 
 const HAPPY_FLAME: FlameCut = {
@@ -105,10 +109,7 @@ const CURLED_FLAME: FlameCut = {
  * se mueve y el centro de la luz que da de noche sobre la piel.
  */
 export const CHARMANDER_FLAME: Readonly<
-  Record<
-    CreaturePose,
-    FlameCut & { readonly light: { readonly x: number; readonly y: number } }
-  >
+  Record<CreaturePose, CharmanderFlameSpec>
 > = {
   happy: { ...HAPPY_FLAME, light: { x: 82.6, y: 44.7 } },
   normal: { ...NORMAL_FLAME, light: { x: 82.7, y: 46.1 } },
@@ -121,6 +122,57 @@ export const CHARMANDER_FLAME: Readonly<
   'sleeping-dirty': { ...CURLED_FLAME, light: { x: 43.6, y: 85.5 } },
   peeking: { ...CURLED_FLAME, light: { x: 43.1, y: 85.5 } },
   'peeking-dirty': { ...CURLED_FLAME, light: { x: 43.5, y: 85.5 } },
+}
+
+export type CharmanderEatPoseKey =
+  | 'bite'
+  | 'chew'
+  | 'bite2'
+  | 'chew2'
+  | 'biteDirty'
+  | 'chewDirty'
+  | 'bite2Dirty'
+  | 'chew2Dirty'
+  | 'happyDirty'
+
+const NORMAL_EAT_FLAME: CharmanderFlameSpec = {
+  ...NORMAL_FLAME,
+  light: { x: 82.7, y: 46 },
+}
+
+const CHEW2_EAT_FLAME: CharmanderFlameSpec = {
+  outline: [
+    '72.6% 28.4%',
+    '91.2% 28.4%',
+    '91.2% 60.8%',
+    '82.8% 60.8%',
+    '81.3% 58.6%',
+    '79.8% 60.8%',
+    '72.6% 60.8%',
+  ],
+  tip: { x: 81.3, y: 58.6 },
+  tilt: 0,
+  light: { x: 81.8, y: 44.9 },
+}
+
+const HAPPY_EAT_FLAME: CharmanderFlameSpec = {
+  ...HAPPY_FLAME,
+  light: { x: 82.6, y: 44.4 },
+}
+
+/** Recortes de la llama de la cola de Charmander durante las poses de «Comer». */
+export const CHARMANDER_EAT_FLAME: Readonly<
+  Record<CharmanderEatPoseKey, CharmanderFlameSpec>
+> = {
+  bite: NORMAL_EAT_FLAME,
+  chew: NORMAL_EAT_FLAME,
+  bite2: NORMAL_EAT_FLAME,
+  chew2: CHEW2_EAT_FLAME,
+  biteDirty: NORMAL_EAT_FLAME,
+  chewDirty: NORMAL_EAT_FLAME,
+  bite2Dirty: NORMAL_EAT_FLAME,
+  chew2Dirty: CHEW2_EAT_FLAME,
+  happyDirty: HAPPY_EAT_FLAME,
 }
 
 /**
@@ -176,8 +228,12 @@ export const HUNGRY_BUBBLE_POSITION: Readonly<
 export const CLEAN_MESSAGE_SCRUB = 'Frota con el dedo hasta que quede limpio.'
 export const CLEAN_MESSAGE_DONE = '¡Ha quedado reluciente!'
 export const PET_MESSAGE_GUIDE = 'Acaríciale la cabeza con el dedo.'
-export const PET_MESSAGE_DONE = '¡Qué mimo tan bueno!'
-export const EAT_MESSAGE_DONE = '¡Qué rica! Saciedad +30.'
+export const EAT_MESSAGE_DONE = '¡Qué rica!'
+
+/** Frase final de «Mimar» con el nombre de la criatura. */
+export function getPetDoneMessage(name: string): string {
+  return `¡Qué feliz está ${name}!`
+}
 
 /** Nombre visible de la baya que come cada especie. */
 export const BERRY_NAME_ES: Readonly<Record<SpeciesId, string>> = {
@@ -200,11 +256,90 @@ export function getEatStartMessage(name: string, species: SpeciesId): string {
   return `¡${name} come una baya ${BERRY_NAME_ES[species]}!`
 }
 
+/** Fases de la secuencia de «Comer» por especie (mínimo dos bocados hasta terminarla). */
+export type EatPhase =
+  | 'appear'
+  | 'grab'
+  | 'bite1'
+  | 'chew1'
+  | 'bite2'
+  | 'chew2'
+  | 'bite3'
+  | 'retract'
+  | 'sparkle'
+
+export function getEatPhasesForSpecies(
+  species: SpeciesId,
+): readonly EatPhase[] {
+  if (species === 'bulbasaur') {
+    return [
+      'appear',
+      'grab',
+      'bite1',
+      'chew1',
+      'bite2',
+      'chew2',
+      'bite3',
+      'retract',
+      'sparkle',
+    ]
+  }
+  return ['appear', 'bite1', 'chew1', 'bite2', 'chew2', 'sparkle']
+}
+
+export interface BulbasaurVineGeometry {
+  readonly berryPos: { readonly x: number; readonly y: number }
+  readonly backLeftPath: string
+  readonly backRightPath: string
+  readonly frontLeftPath: string
+  readonly frontRightPath: string
+}
+
+function lerp(a: number, b: number, t: number): number {
+  return a + (b - a) * t
+}
+
+/**
+ * Calcula la posición de la baya Meloc y los tramos trasero y delantero de los
+ * dos látigos cepa de Bulbasaur (en coordenadas 0..100 del recuadro de la criatura).
+ * `liftT`: 0 = junto al suelo a la izquierda, 1 = frente a la boca.
+ */
+export function getBulbasaurVineGeometry(liftT: number): BulbasaurVineGeometry {
+  const t = Math.max(0, Math.min(1, liftT))
+  const bx = lerp(2, 22, t)
+  // Leve arco hacia arriba al acercar la baya a la boca (sin tapar los ojos).
+  const by = lerp(76, 67, t) - Math.sin(t * Math.PI) * 5
+
+  // Salen por detrás del borde del bulbo (45, 29) y (81, 56) hasta los codos exteriores.
+  const leftElbowX = lerp(4, 9, t)
+  const leftElbowY = lerp(38, 33, t)
+  const rightElbowX = lerp(92, 86, t)
+  const rightElbowY = lerp(74, 70, t)
+
+  const backLeftPath = `M 45 29 C 32 10 8 15 ${leftElbowX} ${leftElbowY}`
+  const backRightPath = `M 81 56 C 95 52 99 65 ${rightElbowX} ${rightElbowY}`
+
+  // Continúan por delante rodeando y sosteniendo la base de la baya.
+  const frontLeftPath = `M ${leftElbowX} ${leftElbowY} C ${leftElbowX - 6} ${lerp(66, 62, t)} ${bx - 12} ${by + 12} ${bx + 2} ${by + 5}`
+  const frontRightPath = `M ${rightElbowX} ${rightElbowY} C ${lerp(72, 68, t)} ${lerp(96, 92, t)} ${bx + 20} ${by + 18} ${bx - 2} ${by + 5}`
+
+  return {
+    berryPos: { x: bx, y: by },
+    backLeftPath,
+    backRightPath,
+    frontLeftPath,
+    frontRightPath,
+  }
+}
+
 /** Ánimo de la criatura en los tramos con `Creature` durante «Comer». */
-export function getEatDisplayMood(phase: 'appear' | 'sparkle'): Mood {
+export function getEatDisplayMood(
+  phase: 'appear' | 'sparkle',
+  dirty = false,
+): Mood {
   return {
     base: phase === 'sparkle' ? 'happy' : 'normal',
-    dirty: false,
+    dirty,
     hungry: false,
     unhappy: false,
     sleeping: false,

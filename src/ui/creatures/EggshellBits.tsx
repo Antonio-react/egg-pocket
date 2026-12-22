@@ -24,7 +24,7 @@ export function EggshellBits({
       data-accent="eggshell"
       draggable={false}
       decoding="async"
-      className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${
+      className={`pointer-events-none absolute inset-0 h-full w-full origin-[50%_94%] scale-[1.35] object-contain ${
         isNight ? 'brightness-[0.82] saturate-[0.92]' : ''
       }`.trim()}
     />

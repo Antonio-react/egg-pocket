@@ -146,6 +146,7 @@ export function HomeScreen({
         species={creature.speciesId}
         stage={creature.stage}
         name={creature.nickname}
+        mood={mood}
         timeOfDay={timeOfDay}
         eggshell={eggshell}
         className="h-40 w-40"
@@ -169,6 +170,7 @@ export function HomeScreen({
       <PetInteraction
         species={creature.speciesId}
         stage={creature.stage}
+        name={creature.nickname}
         mood={mood}
         timeOfDay={timeOfDay}
         eggshell={eggshell}

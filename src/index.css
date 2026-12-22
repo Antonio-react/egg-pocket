@@ -936,7 +936,35 @@
   animation: pet-heart-rise 1.05s ease-out forwards;
 }
 
-/* Comer: entrada de la baya, mordisco, masticado, migas y destellos del tipo. */
+/* Comer: subida de la baya desde el botón «Comer», mordisco, masticado, migas y destellos del tipo. */
+@keyframes eat-berry-rise-hand {
+  0% {
+    opacity: 0;
+    transform: translate(-18%, 125%) scale(0.82);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes eat-berry-rise-bulba {
+  0% {
+    opacity: 0;
+    transform: translate(16%, 95%) scale(0.82);
+  }
+  18% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+}
+
 @keyframes eat-berry-pop {
   0% {
     opacity: 0;
@@ -1034,6 +1062,14 @@
     opacity: 0;
     transform: translateY(-20px) scaleY(0.6);
   }
+}
+
+.animate-eat-berry-rise-hand {
+  animation: eat-berry-rise-hand 0.85s cubic-bezier(0.22, 0.8, 0.32, 1) both;
+}
+
+.animate-eat-berry-rise-bulba {
+  animation: eat-berry-rise-bulba 0.5s cubic-bezier(0.22, 0.8, 0.32, 1) both;
 }
 
 .animate-eat-berry-pop {
@@ -1135,6 +1171,8 @@
   .animate-clean-sponge-idle,
   .animate-clean-foam-pop,
   .animate-pet-halo-guide,
+  .animate-eat-berry-rise-hand,
+  .animate-eat-berry-rise-bulba,
   .animate-eat-berry-pop,
   .animate-eat-bite-dip,
   .animate-eat-bite-hand,
