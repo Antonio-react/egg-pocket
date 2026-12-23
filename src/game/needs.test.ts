@@ -67,12 +67,12 @@ describe('constantes de necesidades', () => {
     expect(NEED_DECAY_PER_HOUR).toEqual({
       satiety: 6,
       hygiene: 4,
-      happiness: 5,
+      happiness: 3,
     })
     expect(NEED_DECAY_INTERVAL_MS).toEqual({
       satiety: 10 * MINUTE_MS,
       hygiene: 15 * MINUTE_MS,
-      happiness: 12 * MINUTE_MS,
+      happiness: 20 * MINUTE_MS,
     })
     expect(FEED_SATIETY_GAIN).toBe(30)
     expect(PET_HAPPINESS_GAIN).toBe(24)
@@ -124,7 +124,7 @@ describe('getCurrentNeeds', () => {
     expect(getCurrentNeeds(state, BASE_TIME)).toEqual({
       satiety: 50,
       hygiene: 40,
-      happiness: 25,
+      happiness: 27,
     })
   })
 
@@ -134,7 +134,7 @@ describe('getCurrentNeeds', () => {
     expect(getCurrentNeeds(state, BASE_TIME + HOUR_MS)).toEqual({
       satiety: 94,
       hygiene: 96,
-      happiness: 95,
+      happiness: 97,
     })
   })
 
@@ -155,16 +155,21 @@ describe('getCurrentNeeds', () => {
       happiness: 100,
     })
 
-    // 12 min: felicidad también pierde 1 punto (cada 12 min)
-    expect(getCurrentNeeds(state, BASE_TIME + 12 * MINUTE_MS)).toEqual({
-      satiety: 99,
-      hygiene: 100,
-      happiness: 99,
-    })
-
-    // 15 min: higiene pierde 1 punto (cada 15 min)
+    // 15 min: higiene pierde 1 punto (cada 15 min); la felicidad aún no
     expect(getCurrentNeeds(state, BASE_TIME + 15 * MINUTE_MS)).toEqual({
       satiety: 99,
+      hygiene: 99,
+      happiness: 100,
+    })
+
+    // 19 min 59 s 999 ms: la felicidad todavía no ha perdido ningún punto
+    expect(
+      getCurrentNeeds(state, BASE_TIME + 20 * MINUTE_MS - 1).happiness,
+    ).toBe(100)
+
+    // 20 min: felicidad pierde 1 punto (cada 20 min) y saciedad lleva 2
+    expect(getCurrentNeeds(state, BASE_TIME + 20 * MINUTE_MS)).toEqual({
+      satiety: 98,
       hygiene: 99,
       happiness: 99,
     })
@@ -180,11 +185,11 @@ describe('getCurrentNeeds', () => {
       happinessUpdatedAt: BASE_TIME + HOUR_MS,
     })
 
-    // Evaluado a BASE_TIME + 2 h: saciedad -12 (2 h), higiene -6 (1,5 h), felicidad -5 (1 h)
+    // Evaluado a BASE_TIME + 2 h: saciedad -12 (2 h), higiene -6 (1,5 h), felicidad -3 (1 h)
     expect(getCurrentNeeds(state, BASE_TIME + 2 * HOUR_MS)).toEqual({
       satiety: 68,
       hygiene: 74,
-      happiness: 75,
+      happiness: 77,
     })
   })
 
@@ -195,7 +200,7 @@ describe('getCurrentNeeds', () => {
     expect(getCurrentNeeds(state, BASE_TIME + 24 * HOUR_MS)).toEqual({
       satiety: 0,
       hygiene: 4,
-      happiness: 0,
+      happiness: 28,
     })
 
     const maxNeeds = getCurrentNeeds(state, Number.MAX_SAFE_INTEGER)
@@ -221,7 +226,7 @@ describe('marcas de tiempo independientes y conservación de resto (opción 1b)'
 
     const at2Hours = getCurrentNeeds(state, BASE_TIME + 2 * HOUR_MS)
     expect(at2Hours.satiety).toBe(88)
-    expect(at2Hours.happiness).toBe(90)
+    expect(at2Hours.happiness).toBe(94)
     expect(state.satietyUpdatedAt).toBe(BASE_TIME)
     expect(state.happinessUpdatedAt).toBe(BASE_TIME)
   })
@@ -233,16 +238,16 @@ describe('marcas de tiempo independientes y conservación de resto (opción 1b)'
       happiness: 15,
     })
 
-    // A los 30 min pierde 2 puntos (24 min usados, 6 min de resto) y suma +24 -> 37
+    // A los 30 min pierde 1 punto (20 min usados, 10 min de resto) y suma +24 -> 38
     const at30Min = BASE_TIME + 30 * MINUTE_MS
     state = pet(state, at30Min)
-    expect(state.happiness).toBe(37)
-    expect(state.happinessUpdatedAt).toBe(BASE_TIME + 24 * MINUTE_MS)
+    expect(state.happiness).toBe(38)
+    expect(state.happinessUpdatedAt).toBe(BASE_TIME + 20 * MINUTE_MS)
 
-    // A los 60 min (36 min desde el último múltiplo) pierde 3 puntos y suma +24 -> 58 (no 59)
+    // A los 60 min (40 min desde el último múltiplo) pierde 2 puntos y suma +24 -> 60 (no 61)
     const at60Min = BASE_TIME + 60 * MINUTE_MS
     state = pet(state, at60Min)
-    expect(state.happiness).toBe(58)
+    expect(state.happiness).toBe(60)
     expect(state.happinessUpdatedAt).toBe(at60Min)
   })
 
@@ -395,7 +400,7 @@ describe('clean', () => {
 })
 
 describe('pet, canPet y getPetCooldownRemainingMs', () => {
-  it('permite mimar por primera vez cuando lastPettedAt es null y avanza happinessUpdatedAt en múltiplos de 12 min', () => {
+  it('permite mimar por primera vez cuando lastPettedAt es null y avanza happinessUpdatedAt en múltiplos de 20 min', () => {
     const state = makeNeedsState({
       satiety: 80,
       hygiene: 80,
@@ -407,12 +412,12 @@ describe('pet, canPet y getPetCooldownRemainingMs', () => {
     expect(canPet(state, now)).toBe(true)
     expect(getPetCooldownRemainingMs(state, now)).toBe(0)
 
-    // En 1 h 5 min: felicidad pierde 5 puntos (60 min usados): 50 - 5 = 45 -> +24 = 69
+    // En 1 h 5 min: felicidad pierde 3 puntos (60 min usados): 50 - 3 = 47 -> +24 = 71
     const next = pet(state, now)
     expect(next).toEqual({
       satiety: 80,
       hygiene: 80,
-      happiness: 69,
+      happiness: 71,
       satietyUpdatedAt: BASE_TIME,
       hygieneUpdatedAt: BASE_TIME,
       happinessUpdatedAt: BASE_TIME + HOUR_MS,
@@ -425,9 +430,9 @@ describe('pet, canPet y getPetCooldownRemainingMs', () => {
     expect(firstPet.happiness).toBe(24)
     expect(getLowNeeds(firstPet)).toContain('happiness')
 
-    // En los 30 min de espera pierde 2 puntos: 24 - 2 + 24 = 46
+    // En los 30 min de espera pierde 1 punto: 24 - 1 + 24 = 47
     const secondPet = pet(firstPet, BASE_TIME + PET_COOLDOWN_MS)
-    expect(secondPet.happiness).toBe(46)
+    expect(secondPet.happiness).toBe(47)
     expect(getLowNeeds(secondPet)).not.toContain('happiness')
   })
 
@@ -473,7 +478,7 @@ describe('pet, canPet y getPetCooldownRemainingMs', () => {
     expect(canPet(state, readyAt)).toBe(true)
     expect(getPetCooldownRemainingMs(state, readyAt)).toBe(0)
 
-    // En 30 min: felicidad pierde 2 puntos -> 93 + 24 = 100 (tope), reinicia happinessUpdatedAt a readyAt
+    // En 30 min: felicidad pierde 1 punto -> 94 + 24 = 100 (tope), reinicia happinessUpdatedAt a readyAt
     expect(pet(state, readyAt)).toEqual({
       satiety: 80,
       hygiene: 80,
@@ -748,6 +753,92 @@ describe('getLowNeeds', () => {
   })
 })
 
+describe('felicidad a 3 puntos por hora', () => {
+  /**
+   * Simula varios días en los que solo se la mima, una vez por visita, a las
+   * horas dadas (contadas desde el inicio de cada día). Devuelve la felicidad
+   * más baja que ha tenido, mirándola cada minuto.
+   */
+  function lowestHappinessWithVisits(visitHours: number[], days: number) {
+    let state = makeNeedsState()
+    let lowest = MAX_NEED
+    const visits = new Set(
+      Array.from({ length: days }, (_, day) =>
+        visitHours.map((hour) => day * 24 * 60 + hour * 60),
+      ).flat(),
+    )
+
+    for (let minute = 0; minute <= days * 24 * 60; minute += 1) {
+      const now = BASE_TIME + minute * MINUTE_MS
+      if (visits.has(minute)) {
+        state = pet(state, now)
+      }
+      lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
+    }
+
+    return lowest
+  }
+
+  it('baja 1 punto cada 20 minutos: 3 por hora y 72 en un día', () => {
+    const state = makeNeedsState()
+
+    expect(getCurrentNeeds(state, BASE_TIME + HOUR_MS).happiness).toBe(97)
+    expect(getCurrentNeeds(state, BASE_TIME + 10 * HOUR_MS).happiness).toBe(70)
+    expect(getCurrentNeeds(state, BASE_TIME + 24 * HOUR_MS).happiness).toBe(28)
+  })
+
+  it('desde 100 tarda 33 h 20 min en llegar a 0', () => {
+    const state = makeNeedsState()
+    const empty = BASE_TIME + 33 * HOUR_MS + 20 * MINUTE_MS
+
+    expect(getCurrentNeeds(state, empty - 1).happiness).toBe(1)
+    expect(getCurrentNeeds(state, empty).happiness).toBe(0)
+    expect(getCurrentNeeds(state, empty + 24 * HOUR_MS).happiness).toBe(0)
+  })
+
+  it('desde 100 tarda 25 h en ponerse triste (por debajo de 25)', () => {
+    const state = makeNeedsState()
+    const sadAt = BASE_TIME + 25 * HOUR_MS + 20 * MINUTE_MS
+
+    expect(getCurrentNeeds(state, sadAt - 1).happiness).toBe(LOW_NEED_THRESHOLD)
+    expect(getCurrentNeeds(state, sadAt).happiness).toBe(LOW_NEED_THRESHOLD - 1)
+  })
+
+  it('los intervalos de las tres necesidades son milisegundos enteros', () => {
+    expect(Number.isInteger(NEED_DECAY_INTERVAL_MS.satiety)).toBe(true)
+    expect(Number.isInteger(NEED_DECAY_INTERVAL_MS.hygiene)).toBe(true)
+    expect(Number.isInteger(NEED_DECAY_INTERVAL_MS.happiness)).toBe(true)
+  })
+
+  it('la saciedad y la higiene bajan igual que antes', () => {
+    const state = makeNeedsState()
+    const at5Hours = getCurrentNeeds(state, BASE_TIME + 5 * HOUR_MS)
+
+    expect(at5Hours.satiety).toBe(70)
+    expect(at5Hours.hygiene).toBe(80)
+  })
+
+  it('un mimo (+24) compensa 8 horas de felicidad perdida', () => {
+    const state = makeNeedsState({ happiness: 50 })
+    const at8Hours = BASE_TIME + 8 * HOUR_MS
+
+    expect(getCurrentNeeds(state, at8Hours).happiness).toBe(26)
+    expect(pet(state, at8Hours).happiness).toBe(50)
+  })
+
+  it('entrando 3 veces al día y mimándola en cada visita, nunca se pone triste', () => {
+    const lowest = lowestHappinessWithVisits([8, 14, 21], 7)
+
+    expect(lowest).toBeGreaterThanOrEqual(LOW_NEED_THRESHOLD)
+  })
+
+  it('entrando solo 2 veces al día y mimándola, acaba triste', () => {
+    const lowest = lowestHappinessWithVisits([8, 20], 7)
+
+    expect(lowest).toBeLessThan(LOW_NEED_THRESHOLD)
+  })
+})
+
 describe('escenario combinado de cuidados y paso del tiempo', () => {
   it('evoluciona el ánimo desde 75/49/100 al descuidar y cuidar a la criatura conservando los restos', () => {
     const t0 = BASE_TIME
@@ -758,12 +849,12 @@ describe('escenario combinado de cuidados y paso del tiempo', () => {
     expect(initialNeeds.hygiene).toBeLessThan(HYGIENE_WARNING_THRESHOLD)
     expect(getCreaturePose(calculateMood(initialNeeds))).toBe('normal')
 
-    // 6 h 15 min sin cuidados: higiene 24 (< 25) antes que saciedad (38) y felicidad (69) -> sucia
+    // 6 h 15 min sin cuidados: higiene 24 (< 25) antes que saciedad (38) y felicidad (82) -> sucia
     const t1 = t0 + 6 * HOUR_MS + 15 * MINUTE_MS
     expect(getCurrentNeeds(state, t1)).toEqual({
       satiety: 38,
       hygiene: 24,
-      happiness: 69,
+      happiness: 82,
     })
     expect(getCreaturePose(calculateMood(getCurrentNeeds(state, t1)))).toBe(
       'dirty',
@@ -783,26 +874,26 @@ describe('escenario combinado de cuidados y paso del tiempo', () => {
     expect(getCurrentNeeds(state, t2)).toEqual({
       satiety: 24,
       hygiene: 91,
-      happiness: 58,
+      happiness: 75,
     })
     expect(getCreaturePose(calculateMood(getCurrentNeeds(state, t2)))).toBe(
       'hungry',
     )
 
-    // En t2: dos comidas y un mimo (58 + 24 = 82, conserva sus 6 min de resto: 504 min) -> contenta
+    // En t2: dos comidas y un mimo (75 + 24 = 99, conserva sus 10 min de resto: 500 min) -> contenta
     state = feed(state, t2)
     state = feed(state, t2)
     state = pet(state, t2)
     expect(getCurrentNeeds(state, t2)).toEqual({
       satiety: 84,
       hygiene: 91,
-      happiness: 82,
+      happiness: 99,
     })
     expect(getCreaturePose(calculateMood(getCurrentNeeds(state, t2)))).toBe(
       'happy',
     )
 
-    // 30 min después: felicidad ha perdido 3 puntos (79) y al mimar llega al tope de 100 -> sigue contenta
+    // 30 min después: felicidad ha perdido 2 puntos (97) y al mimar llega al tope de 100 -> sigue contenta
     const t3 = t2 + 30 * MINUTE_MS
     state = pet(state, t3)
     expect(getCurrentNeeds(state, t3)).toEqual({

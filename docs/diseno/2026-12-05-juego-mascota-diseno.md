@@ -108,9 +108,11 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 | --------- | ------------------------- | -------------------------------------------------------------------------- |
 | Saciedad  | 6                         | **Comer:** +30                                                             |
 | Higiene   | 4                         | **Limpiar:** vuelve a 100                                                  |
-| Felicidad | 5                         | **Mimar:** +24, gratis, una vez cada 30 min · **Minijuegos:** +15 cada uno |
+| Felicidad | 3                         | **Mimar:** +24, gratis, una vez cada 30 min · **Minijuegos:** +15 cada uno |
 
-> **Por qué existe "Mimar":** si la felicidad solo subiera con minijuegos (que gastan energía), con unos 8 puntos de energía al día no se compensaría lo que baja (120 al día). La criatura acabaría triste aunque se la cuidara bien.
+> **Por qué existe "Mimar":** si la felicidad solo subiera con minijuegos (que gastan energía), con unos 8 puntos de energía al día no se compensaría lo que baja (72 al día). La criatura acabaría triste aunque se la cuidara bien.
+
+> **Por qué 3 por hora y no 5 (issue #86):** con 5 por hora bajaba 120 al día y hacían falta 5 mimos diarios solo para mantenerla; entrando 3 veces al día estaba triste el 95 % del tiempo. Con 3 por hora (72 al día) se mantiene con 3 mimos o con 5 entrenos al día, y con 2 visitas sigue acabando triste, así que cuidarla sigue costando.
 
 **Técnica:** no se usan temporizadores. Se guardan los valores y una marca de tiempo independiente por necesidad (`satietyUpdatedAt`, `hygieneUpdatedAt`, `happinessUpdatedAt`). Al leer, se calcula cuántos puntos completos han bajado desde la marca de tiempo de cada una:
 
@@ -119,7 +121,7 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
 ```
 
 - **Valores iniciales al eclosionar [Propuesta]:** saciedad `75`, higiene `49` y felicidad `100` (`lastPettedAt = null`), para que el aviso de higiene (`< 50`) esté activo nada más nacer y se pueda interactuar enseguida.
-- **Cálculo en enteros y acciones [Propuesta]:** cada necesidad descuenta 1 punto completo al cumplirse su intervalo (saciedad cada 10 min, felicidad cada 12 min e higiene cada 15 min), acotada entre `0` y `100` y sin variación si `now < marca`. Al ejecutar una acción (`feed`, `clean`, `pet`), solo se modifica la necesidad afectada (sin tocar las otras dos):
+- **Cálculo en enteros y acciones [Propuesta]:** cada necesidad descuenta 1 punto completo al cumplirse su intervalo (saciedad cada 10 min, felicidad cada 20 min e higiene cada 15 min), acotada entre `0` y `100` y sin variación si `now < marca`. Al ejecutar una acción (`feed`, `clean`, `pet`), solo se modifica la necesidad afectada (sin tocar las otras dos):
   - Si la necesidad actual ya está en `100`, la acción no tiene efecto (no-op; en `pet` tampoco consume el enfriamiento de 30 minutos).
   - Si partía de `0` o alcanza `100`, su marca de tiempo se reinicia a `now` (sin retroceder si `now < marca`).
   - En el resto de casos, su marca de tiempo avanza en múltiplos exactos del intervalo (`marca + puntosPerdidos × intervalo`), conservando la fracción de tiempo restante hasta el siguiente punto.

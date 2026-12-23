@@ -35,7 +35,7 @@ export const INITIAL_NEEDS: Readonly<Needs> = {
 export const NEED_DECAY_PER_HOUR: Readonly<Needs> = {
   satiety: 6,
   hygiene: 4,
-  happiness: 5,
+  happiness: 3,
 }
 
 const MINUTE_MS = 60 * 1000
