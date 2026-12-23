@@ -423,6 +423,7 @@ export function EatAnimation({
                   stage={vineStage}
                   side="far"
                   timeOfDay={timeOfDay}
+                  hideBehindSrc={eatPoseSrc}
                 />
                 <BulbasaurVine
                   vine={BULBASAUR_EAT_VINES.near}

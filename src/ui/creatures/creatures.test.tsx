@@ -627,11 +627,13 @@ describe('CleanInteraction y PetInteraction', () => {
       return Math.hypot(a.x - b.x, a.y - b.y)
     }
 
-    it('el de delante nace bajo el bulbo y el de detrás asoma por el borde de la cabeza, con corte recto', () => {
+    it('el de delante nace bajo el bulbo y el de detrás, escondido dentro de la cabeza, sin corte recto', () => {
       expect(near.origin).toEqual({ x: 80, y: 56 })
       expect(near.linecap).toBe('round')
-      expect(far.origin).toEqual({ x: 8, y: 48 })
-      expect(far.linecap).toBe('butt')
+      // Dentro de la cabeza: su borde izquierdo está en x ≈ 8 a esta altura.
+      expect(far.origin).toEqual({ x: 22, y: 45 })
+      expect(far.origin.x).toBeGreaterThan(8)
+      expect(far.linecap).toBe('round')
       for (const vine of [near, far]) {
         for (const d of [vine.ground, vine.hold, vine.holdSway]) {
           expect(d.startsWith(`M ${vine.origin.x} ${vine.origin.y} `)).toBe(
@@ -685,6 +687,44 @@ describe('CleanInteraction y PetInteraction', () => {
 
     it('la baya sube desde el suelo hasta la boca', () => {
       expect(berryHold.y).toBeLessThan(berryGround.y)
+    })
+
+    it('en la boca, la parte de arriba de la baya toca la boca abierta: no está a la altura del ojo ni de la nariz', () => {
+      // Boca abierta de `bulbasaur-eat-bite.webp`, medida sobre una cuadrícula.
+      const mouthTop = 63
+      const mouthBottom = 71
+      expect(berryHold).toEqual({ x: 21, y: 71 })
+      // La parte de arriba de la baya entra en la boca…
+      expect(berryHold.y - berrySize / 2).toBeLessThan(mouthTop)
+      // …y el centro no queda por encima de la boca (antes estaba en 63, en la nariz).
+      expect(berryHold.y).toBeGreaterThanOrEqual(mouthBottom)
+    })
+
+    it('los dos látigos sujetan la baya en espejo, a la misma altura', () => {
+      expect(tipOf(near.hold).y).toBe(tipOf(far.hold).y)
+      expect(tipOf(near.ground).y).toBe(tipOf(far.ground).y)
+    })
+
+    it('el de detrás se oculta con la silueta del dibujo de la postura, para asomar por el borde de la cabeza', () => {
+      const hidden = renderToStaticMarkup(
+        <BulbasaurVine
+          vine={far}
+          stage="hold"
+          side="far"
+          hideBehindSrc="bulbasaur-eat-bite.webp"
+        />,
+      )
+      expect(hidden).toContain('<mask id="bulbasaur-vine-mask-far"')
+      expect(hidden).toContain('href="bulbasaur-eat-bite.webp"')
+      expect(hidden).toContain('mask="url(#bulbasaur-vine-mask-far)"')
+      // Solo tapa la parte de arriba (la cabeza): abajo, el látigo va delante.
+      expect(hidden).toMatch(/<clipPath[^>]*><rect[^>]*height="68"/)
+      // Sin dibujo, no hay máscara (el de delante va siempre por delante).
+      const visible = renderToStaticMarkup(
+        <BulbasaurVine vine={near} stage="hold" side="near" />,
+      )
+      expect(visible).not.toContain('<mask')
+      expect(visible).not.toContain('mask="url(')
     })
 
     it('Bulbasaur coge la baya, la sube y después da tres bocados', () => {

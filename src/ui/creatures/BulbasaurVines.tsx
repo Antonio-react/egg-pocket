@@ -18,10 +18,11 @@ const VINE_SWAY_S = 1.4
 /**
  * Contorno y cuerpo, con las medidas del dibujo oficial: el látigo mide el 7 % del
  * ancho del bulbo (12 px de 170) y el contorno, 2 px por lado. Aquí el bulbo mide
- * 55, así que queda en 3,9 (contorno) y 2,6 (cuerpo). Los colores están sacados
- * del mismo dibujo.
+ * 55, así que queda en 3,9 (contorno) y 2,6 (cuerpo). El relleno está sacado del
+ * mismo dibujo. El contorno es el verde oscuro del contorno del bulbo de nuestro
+ * Bulbasaur (no casi negro, como en el oficial), para que parezca del mismo dibujo.
  */
-const VINE_OUTLINE = '#2d311a'
+const VINE_OUTLINE = '#1f4424'
 const VINE_FILL = '#596233'
 const VINE_STROKES = [
   { color: VINE_OUTLINE, width: 3.9 },
@@ -44,7 +45,16 @@ export interface BulbasaurVineProps {
    */
   side: 'near' | 'far'
   timeOfDay?: TimeOfDay
+  /**
+   * Dibujo de la postura actual. Si se pasa, el látigo se oculta donde ese dibujo
+   * tapa la parte de arriba (la cabeza), así nace por detrás de ella y asoma justo
+   * por su borde, sin corte.
+   */
+  hideBehindSrc?: string
 }
+
+/** Hasta qué altura oculta la cabeza al látigo: por debajo, va siempre delante. */
+const HIDE_BEHIND_MAX_Y = 58
 
 /**
  * Un látigo cepa de Bulbasaur, de una sola línea desde su punto de nacimiento.
@@ -59,6 +69,7 @@ export function BulbasaurVine({
   stage,
   side,
   timeOfDay = 'day',
+  hideBehindSrc,
 }: BulbasaurVineProps) {
   const svgRef = useRef<SVGSVGElement>(null)
 
@@ -80,6 +91,7 @@ export function BulbasaurVine({
   }, [stage])
 
   const budId = `bulbasaur-vine-bud-${side}`
+  const maskId = `bulbasaur-vine-mask-${side}`
   // `d` de base: en el suelo hasta que ha subido (así no hay un fotograma con el
   // látigo ya en la boca antes de que arranque la subida); después, en la boca.
   const baseD = stage === 'grow' || stage === 'lift' ? vine.ground : vine.hold
@@ -141,8 +153,50 @@ export function BulbasaurVine({
             strokeLinecap="round"
           />
         </marker>
+        {hideBehindSrc ? (
+          /*
+            Máscara con la silueta del dibujo: blanco (se ve) en todo el recuadro
+            menos donde está la cabeza, que se pinta en negro (no se ve). El filtro
+            deja el dibujo en negro conservando su transparencia, así el borde de la
+            cabeza corta el látigo con la misma forma que tiene.
+          */
+          <mask
+            id={maskId}
+            maskUnits="userSpaceOnUse"
+            x="-30"
+            y="-10"
+            width="160"
+            height="130"
+          >
+            <rect x="-30" y="-10" width="160" height="130" fill="white" />
+            <filter id={`${maskId}-black`}>
+              <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
+            </filter>
+            <clipPath id={`${maskId}-top`}>
+              <rect
+                x="-30"
+                y="-10"
+                width="160"
+                height={HIDE_BEHIND_MAX_Y + 10}
+              />
+            </clipPath>
+            <g clipPath={`url(#${maskId}-top)`}>
+              <image
+                href={hideBehindSrc}
+                x="0"
+                y="0"
+                width="100"
+                height="100"
+                filter={`url(#${maskId}-black)`}
+              />
+            </g>
+          </mask>
+        ) : null}
       </defs>
-      <g className={STAGE_CLASS[stage]}>
+      <g
+        className={STAGE_CLASS[stage]}
+        mask={hideBehindSrc ? `url(#${maskId})` : undefined}
+      >
         {VINE_STROKES.map((stroke, index) => (
           <path
             key={stroke.color}

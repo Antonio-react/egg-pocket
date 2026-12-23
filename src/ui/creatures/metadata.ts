@@ -302,9 +302,8 @@ export interface BoxPoint {
 export interface VinePaths {
   readonly origin: BoxPoint
   /**
-   * Cómo empieza la línea. `round`: sale del cuerpo con el extremo redondeado.
-   * `butt`: corte recto, para el que sale justo del borde de la cabeza; así parece
-   * que viene de detrás de ella.
+   * Cómo empieza la línea. `round`: extremo redondeado, para el que sale del cuerpo
+   * o nace escondido detrás de la cabeza. `butt`: corte recto.
    */
   readonly linecap: 'round' | 'butt'
   /** Sujetando la baya en el suelo. */
@@ -316,13 +315,13 @@ export interface VinePaths {
 }
 
 export interface BulbasaurEatVines {
-  /** Lado que vemos: va por delante del cuerpo y sujeta la baya por abajo a la derecha. */
+  /** Lado que vemos: va por delante del cuerpo y sujeta la baya por la derecha. */
   readonly near: VinePaths
-  /** Lado de detrás: asoma por el borde de la cabeza y la sujeta por abajo a la izquierda. */
+  /** Lado de detrás: asoma por el borde de la cabeza y la sujeta por la izquierda. */
   readonly far: VinePaths
   /** Centro de la baya cuando la cogen del suelo. */
   readonly berryGround: BoxPoint
-  /** Centro de la baya en la boca. */
+  /** Centro de la baya en la boca: la parte de arriba toca la boca abierta. */
   readonly berryHold: BoxPoint
   /** Ancho y alto de la baya, en % del recuadro. */
   readonly berrySize: number
@@ -334,40 +333,44 @@ export interface BulbasaurEatVines {
  * dos, y también en los sucios). Como en el dibujo oficial, nacen en la base del
  * bulbo, por la parte de atrás:
  * - El de delante, en (80, 56), bajo el borde del bulbo.
- * - El de detrás está tapado por la cabeza: se dibuja desde el punto donde asoma,
- *   el borde de la cabeza en (8, 48), que está medido con píxeles (x = 7,8–8,1 a
- *   esa altura en los cuatro dibujos). Va por delante y empieza con corte recto
- *   (`butt`), así que parece que sale de detrás de la cabeza.
+ * - El de detrás nace en (22, 45), dentro de la cabeza, y se oculta donde la
+ *   cabeza lo tapa con la silueta del propio dibujo (`hideBehindSrc` en
+ *   `BulbasaurVine`). Así asoma justo por el borde de la cabeza (x ≈ 8 a la altura
+ *   48 en los cuatro dibujos), sin corte, como si viniera de detrás. Baja en una
+ *   sola curva, sin codo.
  *
- * Los dos sujetan la baya por abajo, uno por cada lado, con el capullo apoyado en
- * ella, como dos manos. Al subirla, la parte de abajo de cada látigo (el último
- * punto de control, el final de la curva y la punta) sube lo mismo que la baya
- * (−3, −21), así que los dos hacen el mismo movimiento, sin retorcerse ni irse
- * hacia delante.
+ * La baya, en la boca, tiene el centro en (21, 71): su parte de arriba toca la boca
+ * abierta (de y 63 a 71 en `bulbasaur-eat-bite.webp`), así que la muerde sin
+ * levantar el cuello. Los dos látigos la sujetan por los lados, en espejo, un poco
+ * por debajo del centro, con el capullo apoyado en ella, como dos manos. Al
+ * subirla, la parte de abajo de cada látigo (el último punto de control, el final
+ * de la curva y la punta) sube lo mismo que la baya (−3, −13), así que los dos
+ * hacen el mismo movimiento, sin retorcerse ni irse hacia delante.
  *
  * Cada recorrido acaba en un tramo recto (`L`) de unas 13 unidades, en la misma
  * dirección que el final de la curva: ahí va el capullo, que es recto, y así la
  * piel sigue seguida, sin escalón.
  *
- * Si se cambian esos dibujos, hay que volver a medir los puntos de nacimiento.
+ * Si se cambian esos dibujos, hay que volver a medir los puntos de nacimiento y
+ * dónde está la boca.
  */
 export const BULBASAUR_EAT_VINES: BulbasaurEatVines = {
   near: {
     origin: { x: 80, y: 56 },
     linecap: 'round',
-    ground: 'M 80 56 C 90 76, 57 96, 43 94 L 30 92',
-    hold: 'M 80 56 C 88 74, 54 75, 40 73 L 27 71',
-    holdSway: 'M 80 56 C 89 75, 54 76, 40 73 L 27 71',
+    ground: 'M 80 56 C 90 78, 57 92, 43 90 L 30 88',
+    hold: 'M 80 56 C 88 80, 54 79, 40 77 L 27 75',
+    holdSway: 'M 80 56 C 89 81, 54 80, 40 77 L 27 75',
   },
   far: {
-    origin: { x: 8, y: 48 },
-    linecap: 'butt',
-    ground: 'M 8 48 C 0 51, -1 82, 6 86 L 17 92',
-    hold: 'M 8 48 C 0 49, -4 61, 3 65 L 14 71',
-    holdSway: 'M 8 48 C 1 50, -4 61, 3 65 L 14 71',
+    origin: { x: 22, y: 45 },
+    linecap: 'round',
+    ground: 'M 22 45 C 2 47, -3 87, 3 89 L 13 88',
+    hold: 'M 22 45 C 2 46, -6 74, 0 76 L 10 75',
+    holdSway: 'M 22 45 C 3 47, -6 74, 0 76 L 10 75',
   },
   berryGround: { x: 24, y: 84 },
-  berryHold: { x: 21, y: 63 },
+  berryHold: { x: 21, y: 71 },
   berrySize: 26,
 }
 
