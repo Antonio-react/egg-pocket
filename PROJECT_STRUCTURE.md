@@ -25,6 +25,7 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 | `wrangler.jsonc`                                   | ✅        | Configuración de Cloudflare Workers (assets estáticos y previews por PR) |
 | `.github/workflows/ci.yml`                         | ✅        | CI: formato, lint, tipos y build en cada PR y push a `main`              |
 | `public/`                                          | 🕐 Fase 1 | Iconos y manifest de la PWA (tarea 1.10)                                 |
+| `public/_headers`                                  | ✅        | Cloudflare: el móvil guarda `/assets/` sin volver a preguntar            |
 
 ## `src/` — entrada de la aplicación
 
