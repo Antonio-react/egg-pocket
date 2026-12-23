@@ -770,10 +770,11 @@ describe('felicidad a 3 puntos por hora', () => {
 
     for (let minute = 0; minute <= days * 24 * 60; minute += 1) {
       const now = BASE_TIME + minute * MINUTE_MS
+      // Se mide antes de mimar: es lo que se ve al abrir la app
+      lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
       if (visits.has(minute)) {
         state = pet(state, now)
       }
-      lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
     }
 
     return lowest
@@ -796,7 +797,7 @@ describe('felicidad a 3 puntos por hora', () => {
     expect(getCurrentNeeds(state, empty + 24 * HOUR_MS).happiness).toBe(0)
   })
 
-  it('desde 100 tarda 25 h en ponerse triste (por debajo de 25)', () => {
+  it('desde 100 tarda 25 h 20 min en ponerse triste (por debajo de 25)', () => {
     const state = makeNeedsState()
     const sadAt = BASE_TIME + 25 * HOUR_MS + 20 * MINUTE_MS
 
