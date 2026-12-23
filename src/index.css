@@ -21,6 +21,26 @@
   --font-pixel-body: 'VT323', ui-monospace, monospace;
 }
 
+/*
+  Es un juego: tocar los textos para pasarlos no debe seleccionarlos ni abrir el
+  menú de copiar (en Safari pasa con dos toques rápidos o al dejar el dedo). Los
+  campos donde se escribe, como el nombre en Oak, sí se pueden seleccionar.
+*/
+@layer base {
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  input,
+  textarea {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+}
+
 @keyframes creature-breathe {
   0%,
   100% {
