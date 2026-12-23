@@ -788,10 +788,11 @@ describe('felicidad a 3 puntos por hora', () => {
 
     for (let minute = 0; minute <= days * 24 * 60; minute += 1) {
       const now = start + minute * MINUTE_MS
+      // Se mide antes de mimar: es lo que se ve al abrir la app
+      lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
       if (visits.has(minute)) {
         state = pet(state, now)
       }
-      lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
     }
 
     return lowest
@@ -1023,10 +1024,11 @@ describe('de 23:00 a 7:00 las necesidades bajan a la mitad', () => {
     for (let minute = 0; minute <= 7 * 24 * 60; minute += 1) {
       const now = start + minute * MINUTE_MS
       const hour = (minute % (24 * 60)) / 60
+      // Se mide antes de mimar: es lo que se ve al abrir la app
+      lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
       if (hour === 10 || hour === 22) {
         state = pet(state, now)
       }
-      lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
     }
 
     expect(lowest).toBeLessThan(LOW_NEED_THRESHOLD)
