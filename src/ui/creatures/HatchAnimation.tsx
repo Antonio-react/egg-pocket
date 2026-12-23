@@ -214,7 +214,7 @@ export function HatchAnimation({
           quedan en el suelo. Con la misma caja que la criatura, para que estén en
           el mismo sitio que luego en la casa. */}
       <div className="animate-hatch-eggshell pointer-events-none absolute bottom-0 left-1/2 z-20 -ml-20 h-40 w-40">
-        <EggshellBits species={species} />
+        <EggshellBits species={species} timeOfDay="night" />
       </div>
 
       {/* La criatura, de pie donde estaba la fogata: primero blanca y luego con sus colores */}

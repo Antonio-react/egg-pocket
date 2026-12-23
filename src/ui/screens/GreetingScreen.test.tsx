@@ -58,21 +58,32 @@ describe('GreetingScreen', () => {
   it('muestra a la criatura con el ánimo que tiene', () => {
     expect(renderGreeting(makeCreature())).toContain('charmander-happy')
     expect(renderGreeting(makeCreature({ satiety: 10 }))).toContain(
+      'charmander-hungry',
+    )
+    expect(renderGreeting(makeCreature({ happiness: 10 }))).toContain(
       'charmander-sad',
     )
     expect(renderGreeting(makeCreature({ hygiene: 10 }))).toContain(
       'charmander-dirty',
     )
-    const combined = renderGreeting(makeCreature({ satiety: 10, hygiene: 10 }))
-    expect(combined).toContain('charmander-sad-dirty')
-    expect(combined).toContain('data-accent="hungry"')
+    const hungryDirty = renderGreeting(
+      makeCreature({ satiety: 10, hygiene: 10 }),
+    )
+    expect(hungryDirty).toContain('charmander-hungry-dirty')
+    expect(hungryDirty).toContain('data-accent="hungry"')
+
+    const sadDirty = renderGreeting(
+      makeCreature({ satiety: 10, hygiene: 10, happiness: 10 }),
+    )
+    expect(sadDirty).toContain('charmander-sad-dirty')
+    expect(sadDirty).toContain('data-accent="hungry"')
   })
 
   it('calcula el ánimo en el instante `now`, no cuando se guardó', () => {
     const creature = makeCreature({ satiety: 25 })
 
     expect(renderGreeting(creature, NOW + GREETING_AFTER_MS)).toContain(
-      'charmander-sad',
+      'charmander-hungry',
     )
   })
 

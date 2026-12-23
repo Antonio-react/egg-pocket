@@ -553,7 +553,7 @@ describe('calculateMood y getCreaturePose', () => {
       hungry: true,
       unhappy: false,
     })
-    expect(getCreaturePose(hungryOnly)).toBe('sad')
+    expect(getCreaturePose(hungryOnly)).toBe('hungry')
 
     const unhappyOnly = calculateMood(
       makeNeeds({ satiety: 80, hygiene: 25, happiness: 24 }),
@@ -578,7 +578,7 @@ describe('calculateMood y getCreaturePose', () => {
     expect(getCreaturePose(both)).toBe('sad')
   })
 
-  it('indica dirty cuando solo higiene baja de 25 y sad-dirty cuando se combina con hambre o tristeza', () => {
+  it('indica dirty cuando solo higiene baja de 25, hungry-dirty con hambre y sad-dirty con falta de cariño', () => {
     const dirtyOnly = calculateMood(
       makeNeeds({ satiety: 90, hygiene: 24, happiness: 90 }),
     )
@@ -590,16 +590,16 @@ describe('calculateMood y getCreaturePose', () => {
     })
     expect(getCreaturePose(dirtyOnly)).toBe('dirty')
 
-    const sadAndDirty = calculateMood(
+    const hungryAndDirty = calculateMood(
       makeNeeds({ satiety: 10, hygiene: 24, happiness: 80 }),
     )
-    expect(sadAndDirty).toMatchObject({
+    expect(hungryAndDirty).toMatchObject({
       base: 'sad',
       dirty: true,
       hungry: true,
       unhappy: false,
     })
-    expect(getCreaturePose(sadAndDirty)).toBe('sad-dirty')
+    expect(getCreaturePose(hungryAndDirty)).toBe('hungry-dirty')
 
     const unhappyAndDirty = calculateMood(
       makeNeeds({ satiety: 80, hygiene: 24, happiness: 10 }),
@@ -611,6 +611,17 @@ describe('calculateMood y getCreaturePose', () => {
       unhappy: true,
     })
     expect(getCreaturePose(unhappyAndDirty)).toBe('sad-dirty')
+
+    const allLow = calculateMood(
+      makeNeeds({ satiety: 10, hygiene: 24, happiness: 10 }),
+    )
+    expect(allLow).toMatchObject({
+      base: 'sad',
+      dirty: true,
+      hungry: true,
+      unhappy: true,
+    })
+    expect(getCreaturePose(allLow)).toBe('sad-dirty')
   })
 
   it('duerme si energy <= 0 incluso con awakeAtNight, conservando suciedad, hambre y tristeza', () => {
@@ -650,7 +661,7 @@ describe('calculateMood y getCreaturePose', () => {
       energy: 5,
     })
     expect(dayPositiveEnergy.sleeping).toBe(false)
-    expect(getCreaturePose(dayPositiveEnergy)).toBe('sad')
+    expect(getCreaturePose(dayPositiveEnergy)).toBe('hungry')
   })
 
   it('resuelve peeking y peeking-dirty solo cuando está dormida', () => {
@@ -767,7 +778,7 @@ describe('escenario combinado de cuidados y paso del tiempo', () => {
       'normal',
     )
 
-    // 8 h 30 min desde t0: saciedad 24 (< 25) conservando los restos previos -> triste
+    // 8 h 30 min desde t0: saciedad 24 (< 25) conservando los restos previos -> hambrienta
     const t2 = t0 + 8 * HOUR_MS + 30 * MINUTE_MS
     expect(getCurrentNeeds(state, t2)).toEqual({
       satiety: 24,
@@ -775,7 +786,7 @@ describe('escenario combinado de cuidados y paso del tiempo', () => {
       happiness: 58,
     })
     expect(getCreaturePose(calculateMood(getCurrentNeeds(state, t2)))).toBe(
-      'sad',
+      'hungry',
     )
 
     // En t2: dos comidas y un mimo (58 + 24 = 82, conserva sus 6 min de resto: 504 min) -> contenta

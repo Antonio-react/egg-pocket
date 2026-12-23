@@ -301,7 +301,7 @@ export function calculateMood(
   }
 }
 
-/** Traduce un ánimo compuesto a una de las 9 poses visuales disponibles de la criatura. */
+/** Traduce un ánimo compuesto a una de las 11 poses visuales disponibles de la criatura. */
 export function getCreaturePose(mood: Mood): CreaturePose {
   if (mood.sleeping) {
     if (mood.peeking) {
@@ -310,8 +310,16 @@ export function getCreaturePose(mood: Mood): CreaturePose {
     return mood.dirty ? 'sleeping-dirty' : 'sleeping'
   }
 
+  if (mood.unhappy) {
+    return mood.dirty ? 'sad-dirty' : 'sad'
+  }
+
+  if (mood.hungry) {
+    return mood.dirty ? 'hungry-dirty' : 'hungry'
+  }
+
   if (mood.dirty) {
-    return mood.base === 'sad' ? 'sad-dirty' : 'dirty'
+    return 'dirty'
   }
 
   return mood.base
