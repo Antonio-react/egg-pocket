@@ -125,6 +125,13 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
   - Si la necesidad actual ya está en `100`, la acción no tiene efecto (no-op; en `pet` tampoco consume el enfriamiento de 30 minutos).
   - Si partía de `0` o alcanza `100`, su marca de tiempo se reinicia a `now` (sin retroceder si `now < marca`).
   - En el resto de casos, su marca de tiempo avanza en múltiplos exactos del intervalo (`marca + puntosPerdidos × intervalo`), conservando la fracción de tiempo restante hasta el siguiente punto.
+- **De noche, a la mitad (issue #87) [Propuesta]:** de 23:00 a 7:00 (hora local del móvil) las tres necesidades bajan a la mitad: saciedad 3, higiene 2 y felicidad 1,5 por hora. Una noche entera gasta lo mismo que 4 horas de día, y en un día entero la felicidad pierde 60 en vez de 72.
+  - Son 8 horas fijas todo el año, no la noche del paisaje: en invierno el paisaje está de noche 13 horas, se gastaría tan poco que el regalo de Oak bastaría y sería más fácil en invierno que en verano.
+  - Cuenta aunque la criatura esté despierta: solo depende de la hora, y estar despierta no se guarda en la partida.
+  - Cálculo en enteros: cada milisegundo de día vale 2 y cada uno de noche vale 1, y un punto se pierde al acumular `2 × intervalo`. El resto hasta el siguiente punto se guarda igual que de día, buscando el instante real en que se cumple, redondeado hacia arriba al milisegundo.
+  - La noche del cambio de hora dura lo que dura de verdad (7 horas en primavera y 9 en otoño en España), porque se calcula con la fecha local.
+  - En la página de pruebas, «Adelantar» echa hacia atrás las marcas de tiempo, así que cuenta como si ese tiempo hubiera pasado hasta ahora: a las 15:00, «Adelantar 12 horas» cuenta desde las 3:00, y de 3:00 a 7:00 baja a la mitad.
+  - Con la nube (#75), el servidor tendrá que saber la zona horaria del jugador para calcular lo mismo que el móvil.
 
 **Si se descuida (opción B elegida):** nunca muere. Por debajo de 25 en alguna necesidad se pone triste o sucia (cambia su expresión) y **no gana experiencia**.
 

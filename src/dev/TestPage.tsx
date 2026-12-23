@@ -183,6 +183,11 @@ export function TestPage({ repository }: TestPageProps) {
         las 22:00 en verano) la criatura duerme: se ve con la hora real del
         móvil. Estos botones cambian la partida guardada en este navegador.
       </p>
+      <p className="max-w-xl text-center text-xs">
+        De 23:00 a 7:00 las barras bajan a la mitad. «Adelantar» cuenta como si
+        ese tiempo hubiera pasado hasta ahora: a las 15:00, «Adelantar 12 horas»
+        cuenta desde las 3:00, así que de 3:00 a 7:00 bajan a la mitad.
+      </p>
     </main>
   )
 }

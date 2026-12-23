@@ -5,7 +5,9 @@ import { createInitialNeeds } from './needs.ts'
 import type { Creature, Needs } from './types.ts'
 import { GREETING_AFTER_MS } from './visit.ts'
 
-const NOW = 1_700_000_000_000
+// A las 12:00 (hora local), para que las horas fuera no caigan en la noche,
+// en la que las necesidades bajan a la mitad (de 23:00 a 7:00).
+const NOW = new Date(2026, 0, 15, 12, 0, 0, 0).getTime()
 
 function makeCreature(
   needs: Partial<Needs> = {},

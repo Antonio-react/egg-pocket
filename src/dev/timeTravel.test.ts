@@ -48,16 +48,61 @@ describe('advanceTime', () => {
     expect(egg && isHatched(egg, NOW)).toBe(true)
   })
 
-  it('con la criatura nacida, las necesidades bajan como si hubieran pasado esas horas', () => {
+  it('con la criatura nacida, las necesidades bajan como si hubieran pasado esas horas hasta ahora', () => {
     const born = hatchCreature(
       createCreature('c1', 'squirtle', NOW - HOUR),
       NOW,
     )
     const later = advanceTime(saveWith(born), 12 * HOUR).creature
 
-    expect(later && getCurrentNeeds(later.needs, NOW)).toEqual(
-      getCurrentNeeds(born.needs, NOW + 12 * HOUR),
+    // Igual que si hubiera nacido 12 horas antes y nadie la hubiera tocado hasta ahora
+    const bornEarlier = hatchCreature(
+      createCreature('c1', 'squirtle', NOW - 13 * HOUR),
+      NOW - 12 * HOUR,
     )
+    expect(later && getCurrentNeeds(later.needs, NOW)).toEqual(
+      getCurrentNeeds(bornEarlier.needs, NOW),
+    )
+  })
+
+  it('a las 15:00, «Adelantar 12 horas» cuenta desde las 3:00: de 3:00 a 7:00 a la mitad', () => {
+    const at15 = new Date(2026, 0, 15, 15, 0, 0, 0).getTime()
+    const born = hatchCreature(
+      createCreature('c1', 'squirtle', at15 - HOUR),
+      at15,
+    )
+    const later = advanceTime(
+      { ...saveWith(born), lastVisitAt: at15 },
+      12 * HOUR,
+    ).creature
+
+    // 4 h de noche (como 2 de día) + 8 h de día = 10 h: saciedad 75 - 60,
+    // higiene 49 - 40 y felicidad 100 - 30 (sin la noche serían 3, 1 y 64)
+    expect(later && getCurrentNeeds(later.needs, at15)).toEqual({
+      satiety: 15,
+      hygiene: 9,
+      happiness: 70,
+    })
+  })
+
+  it('adelantar unas horas de noche gasta menos que adelantar las mismas horas de día', () => {
+    const at7 = new Date(2026, 0, 15, 7, 0, 0, 0).getTime()
+    const at15 = new Date(2026, 0, 15, 15, 0, 0, 0).getTime()
+    const needsAfter4Hours = (now: number) => {
+      const born = hatchCreature(
+        createCreature('c1', 'squirtle', now - HOUR),
+        now,
+      )
+      const later = advanceTime(
+        { ...saveWith(born), lastVisitAt: now },
+        4 * HOUR,
+      ).creature
+      return later && getCurrentNeeds(later.needs, now)
+    }
+
+    // A las 7:00 cuenta de 3:00 a 7:00 (noche); a las 15:00, de 11:00 a 15:00 (día)
+    expect(needsAfter4Hours(at7)?.happiness).toBe(94)
+    expect(needsAfter4Hours(at15)?.happiness).toBe(88)
   })
 
   it('mueve la espera de Mimar y la energía', () => {

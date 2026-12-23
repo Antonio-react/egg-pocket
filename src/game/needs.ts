@@ -48,6 +48,99 @@ export const NEED_DECAY_INTERVAL_MS: Readonly<Needs> = {
   happiness: HOUR_MS / NEED_DECAY_PER_HOUR.happiness,
 }
 
+/** Hora local (0–23) a la que empieza la noche en la que las necesidades bajan más despacio. */
+export const NIGHT_DECAY_START_HOUR = 23
+
+/** Hora local (0–23) a la que termina esa noche y se vuelve a la velocidad normal. */
+export const NIGHT_DECAY_END_HOUR = 7
+
+/** De noche, el desgaste se divide entre este número: con 2, bajan a la mitad. */
+export const NIGHT_DECAY_DIVISOR = 2
+
+/**
+ * Peso de cada milisegundo al contar el desgaste: uno de día vale lo que
+ * `NIGHT_DECAY_DIVISOR` de noche. Así todo se cuenta en enteros, sin decimales.
+ */
+const DAY_WEIGHT = NIGHT_DECAY_DIVISOR
+const NIGHT_WEIGHT = 1
+
+function isNightDecayHour(hour: number): boolean {
+  return hour >= NIGHT_DECAY_START_HOUR || hour < NIGHT_DECAY_END_HOUR
+}
+
+/**
+ * Devuelve el peso del instante `time` y el siguiente cambio de día a noche (o
+ * al revés), según la hora local del dispositivo, como el paisaje. Se calcula
+ * con la fecha local para que los cambios de hora de primavera y otoño se
+ * respeten: esa noche dura lo que dura de verdad.
+ */
+function getDecaySegment(time: Timestamp): {
+  weight: number
+  endsAt: Timestamp
+} {
+  const date = new Date(time)
+  const hour = date.getHours()
+  const year = date.getFullYear()
+  const month = date.getMonth()
+  const day = date.getDate()
+
+  if (hour >= NIGHT_DECAY_START_HOUR) {
+    return {
+      weight: NIGHT_WEIGHT,
+      endsAt: new Date(year, month, day + 1, NIGHT_DECAY_END_HOUR).getTime(),
+    }
+  }
+  if (isNightDecayHour(hour)) {
+    return {
+      weight: NIGHT_WEIGHT,
+      endsAt: new Date(year, month, day, NIGHT_DECAY_END_HOUR).getTime(),
+    }
+  }
+  return {
+    weight: DAY_WEIGHT,
+    endsAt: new Date(year, month, day, NIGHT_DECAY_START_HOUR).getTime(),
+  }
+}
+
+/** Tiempo transcurrido entre `from` y `to` con su peso: el de noche cuenta a la mitad. */
+function getWeightedElapsed(from: Timestamp, to: Timestamp): number {
+  let weighted = 0
+  let time = from
+
+  while (time < to) {
+    const segment = getDecaySegment(time)
+    const segmentEnd = Math.min(segment.endsAt, to)
+    weighted += (segmentEnd - time) * segment.weight
+    time = segmentEnd
+  }
+
+  return weighted
+}
+
+/**
+ * Instante real en el que, desde `from`, se ha acumulado `weighted` tiempo con su
+ * peso. Es lo contrario de `getWeightedElapsed`: sirve para guardar el resto de
+ * tiempo hasta el siguiente punto. Redondea hacia arriba al milisegundo entero.
+ */
+function addWeightedTime(from: Timestamp, weighted: number): Timestamp {
+  let remaining = weighted
+  let time = from
+
+  while (remaining > 0) {
+    const segment = getDecaySegment(time)
+    const segmentWeighted = (segment.endsAt - time) * segment.weight
+
+    if (segmentWeighted >= remaining) {
+      return time + Math.ceil(remaining / segment.weight)
+    }
+
+    remaining -= segmentWeighted
+    time = segment.endsAt
+  }
+
+  return time
+}
+
 /** Puntos de saciedad que recupera la acción «Comer». */
 export const FEED_SATIETY_GAIN = 30
 
@@ -74,11 +167,15 @@ function decayNeed(
     return { current: base, pointsLost: 0 }
   }
 
-  if (elapsedMs >= base * intervalMs) {
+  // Aunque todo el rato fuera de noche, ya habría llegado a 0: no hace falta contar
+  if (elapsedMs >= base * intervalMs * NIGHT_DECAY_DIVISOR) {
     return { current: MIN_NEED, pointsLost: base }
   }
 
-  const pointsLost = Math.floor(elapsedMs / intervalMs)
+  const pointsLost = Math.min(
+    base,
+    Math.floor(getWeightedElapsed(updatedAt, now) / (intervalMs * DAY_WEIGHT)),
+  )
   return {
     current: clampNeed(base - pointsLost),
     pointsLost,
@@ -102,7 +199,7 @@ function applyNeedGain(
   const nextUpdatedAt =
     current === MIN_NEED || nextValue === MAX_NEED
       ? Math.max(updatedAt, now)
-      : updatedAt + pointsLost * intervalMs
+      : addWeightedTime(updatedAt, pointsLost * intervalMs * DAY_WEIGHT)
 
   return {
     value: nextValue,
