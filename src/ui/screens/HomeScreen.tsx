@@ -31,8 +31,6 @@ import {
   getEatStartMessage,
   PET_MESSAGE_GUIDE,
   PetInteraction,
-  preloadCareAssets,
-  preloadSpeciesAssets,
 } from '../creatures/index.ts'
 import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
@@ -72,23 +70,6 @@ export function HomeScreen({
   // Cuidado pulsado mientras dormía: espera a que acabe de abrir el ojo.
   const [wakingFor, setWakingFor] = useState<CareAction | null>(null)
   const [careMessage, setCareMessage] = useState('')
-
-  useEffect(() => {
-    // Todas las caras (dormida, ojo abierto, sucia…) y los cuidados, listas para
-    // pintarse. Se espera a que el navegador esté libre para no retrasar lo que
-    // ya se ve al abrir (paisaje y criatura).
-    const preload = () => {
-      preloadSpeciesAssets(creature.speciesId, creature.stage)
-      preloadCareAssets(creature.speciesId)
-    }
-    if (typeof window.requestIdleCallback === 'function') {
-      const id = window.requestIdleCallback(preload, { timeout: 1000 })
-      return () => window.cancelIdleCallback(id)
-    }
-    // Safari no tiene requestIdleCallback.
-    const id = window.setTimeout(preload, 300)
-    return () => window.clearTimeout(id)
-  }, [creature.speciesId, creature.stage])
 
   const needs = getCurrentNeeds(creature.needs, now)
   const energy = creature.energy.current
@@ -160,6 +141,7 @@ export function HomeScreen({
       energy,
       awakeUntil,
       peekUntil,
+      justHatched,
     })
     setAwakeUntil(plan.awakeUntil)
 

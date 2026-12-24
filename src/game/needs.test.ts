@@ -10,6 +10,9 @@ import {
   MIN_NEED,
   NEED_DECAY_INTERVAL_MS,
   NEED_DECAY_PER_HOUR,
+  NIGHT_DECAY_DIVISOR,
+  NIGHT_DECAY_END_HOUR,
+  NIGHT_DECAY_START_HOUR,
   PET_COOLDOWN_MS,
   PET_HAPPINESS_GAIN,
   applyCareAction,
@@ -28,7 +31,16 @@ import {
 
 const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
-const BASE_TIME = 1_700_000_000_000
+/**
+ * Las pruebas empiezan a las 8:00 (hora local) para que las de pocas horas no
+ * crucen la noche, en la que las necesidades bajan a la mitad (de 23:00 a 7:00).
+ */
+const BASE_TIME = new Date(2026, 0, 15, 8, 0, 0, 0).getTime()
+
+/** Instante local del 15 de enero de 2026 (día 15) o de los días siguientes. */
+function localTime(day: number, hour: number, minute = 0): number {
+  return new Date(2026, 0, day, hour, minute, 0, 0).getTime()
+}
 
 function makeNeedsState(overrides: Partial<NeedsState> = {}): NeedsState {
   return {
@@ -197,10 +209,11 @@ describe('getCurrentNeeds', () => {
     const state = makeNeedsState()
     const snapshot = structuredClone(state)
 
+    // 24 h desde las 8:00: 16 h de día y 8 h de noche a la mitad
     expect(getCurrentNeeds(state, BASE_TIME + 24 * HOUR_MS)).toEqual({
       satiety: 0,
-      hygiene: 4,
-      happiness: 28,
+      hygiene: 20,
+      happiness: 40,
     })
 
     const maxNeeds = getCurrentNeeds(state, Number.MAX_SAFE_INTEGER)
@@ -309,16 +322,16 @@ describe('marcas de tiempo independientes y conservación de resto (opción 1b)'
 
   it('reinicia a now la marca de tiempo cuando la necesidad partía de 0', () => {
     const state = makeNeedsState({ satiety: 100 })
-    const after19Hours = BASE_TIME + 19 * HOUR_MS
+    const afterOneDay = BASE_TIME + 24 * HOUR_MS
 
-    // Tras 19 h la saciedad lleva tiempo en 0; al comer sube a 30 y reinicia a after19Hours
-    const fed = feed(state, after19Hours)
+    // Tras un día la saciedad lleva tiempo en 0; al comer sube a 30 y reinicia a esa hora (8:00)
+    const fed = feed(state, afterOneDay)
     expect(fed.satiety).toBe(30)
-    expect(fed.satietyUpdatedAt).toBe(after19Hours)
+    expect(fed.satietyUpdatedAt).toBe(afterOneDay)
 
     // 1 min después sigue en 30 (no arrastra tiempo sobrante) y a los 10 min baja a 29
-    expect(getCurrentNeeds(fed, after19Hours + MINUTE_MS).satiety).toBe(30)
-    expect(getCurrentNeeds(fed, after19Hours + 10 * MINUTE_MS).satiety).toBe(29)
+    expect(getCurrentNeeds(fed, afterOneDay + MINUTE_MS).satiety).toBe(30)
+    expect(getCurrentNeeds(fed, afterOneDay + 10 * MINUTE_MS).satiety).toBe(29)
   })
 })
 
@@ -756,11 +769,16 @@ describe('getLowNeeds', () => {
 describe('felicidad a 3 puntos por hora', () => {
   /**
    * Simula varios días en los que solo se la mima, una vez por visita, a las
-   * horas dadas (contadas desde el inicio de cada día). Devuelve la felicidad
+   * horas locales dadas, desde las 0:00 del primer día. Devuelve la felicidad
    * más baja que ha tenido, mirándola cada minuto.
    */
   function lowestHappinessWithVisits(visitHours: number[], days: number) {
-    let state = makeNeedsState()
+    const start = localTime(15, 0)
+    let state = makeNeedsState({
+      satietyUpdatedAt: start,
+      hygieneUpdatedAt: start,
+      happinessUpdatedAt: start,
+    })
     let lowest = MAX_NEED
     const visits = new Set(
       Array.from({ length: days }, (_, day) =>
@@ -769,7 +787,7 @@ describe('felicidad a 3 puntos por hora', () => {
     )
 
     for (let minute = 0; minute <= days * 24 * 60; minute += 1) {
-      const now = BASE_TIME + minute * MINUTE_MS
+      const now = start + minute * MINUTE_MS
       // Se mide antes de mimar: es lo que se ve al abrir la app
       lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
       if (visits.has(minute)) {
@@ -780,26 +798,25 @@ describe('felicidad a 3 puntos por hora', () => {
     return lowest
   }
 
-  it('baja 1 punto cada 20 minutos: 3 por hora y 72 en un día', () => {
+  it('de día baja 1 punto cada 20 minutos: 3 por hora', () => {
     const state = makeNeedsState()
 
     expect(getCurrentNeeds(state, BASE_TIME + HOUR_MS).happiness).toBe(97)
     expect(getCurrentNeeds(state, BASE_TIME + 10 * HOUR_MS).happiness).toBe(70)
-    expect(getCurrentNeeds(state, BASE_TIME + 24 * HOUR_MS).happiness).toBe(28)
   })
 
-  it('desde 100 tarda 33 h 20 min en llegar a 0', () => {
+  it('desde 100 a las 8:00 llega a 0 al día siguiente a las 21:20, contando la noche a la mitad', () => {
     const state = makeNeedsState()
-    const empty = BASE_TIME + 33 * HOUR_MS + 20 * MINUTE_MS
+    const empty = localTime(16, 21, 20)
 
     expect(getCurrentNeeds(state, empty - 1).happiness).toBe(1)
     expect(getCurrentNeeds(state, empty).happiness).toBe(0)
     expect(getCurrentNeeds(state, empty + 24 * HOUR_MS).happiness).toBe(0)
   })
 
-  it('desde 100 tarda 25 h 20 min en ponerse triste (por debajo de 25)', () => {
+  it('desde 100 a las 8:00 se pone triste (por debajo de 25) al día siguiente a las 13:20', () => {
     const state = makeNeedsState()
-    const sadAt = BASE_TIME + 25 * HOUR_MS + 20 * MINUTE_MS
+    const sadAt = localTime(16, 13, 20)
 
     expect(getCurrentNeeds(state, sadAt - 1).happiness).toBe(LOW_NEED_THRESHOLD)
     expect(getCurrentNeeds(state, sadAt).happiness).toBe(LOW_NEED_THRESHOLD - 1)
@@ -835,6 +852,184 @@ describe('felicidad a 3 puntos por hora', () => {
 
   it('entrando solo 2 veces al día y mimándola, acaba triste', () => {
     const lowest = lowestHappinessWithVisits([8, 20], 7)
+
+    expect(lowest).toBeLessThan(LOW_NEED_THRESHOLD)
+  })
+})
+
+describe('de 23:00 a 7:00 las necesidades bajan a la mitad', () => {
+  function fullAt(time: number): NeedsState {
+    return makeNeedsState({
+      satietyUpdatedAt: time,
+      hygieneUpdatedAt: time,
+      happinessUpdatedAt: time,
+    })
+  }
+
+  it('la noche va de las 23:00 a las 7:00 y cuenta a la mitad', () => {
+    expect(NIGHT_DECAY_START_HOUR).toBe(23)
+    expect(NIGHT_DECAY_END_HOUR).toBe(7)
+    expect(NIGHT_DECAY_DIVISOR).toBe(2)
+  })
+
+  it('de día bajan a la velocidad normal', () => {
+    expect(
+      getCurrentNeeds(fullAt(localTime(15, 9)), localTime(15, 10)),
+    ).toEqual({ satiety: 94, hygiene: 96, happiness: 97 })
+  })
+
+  it('de noche, una hora gasta la mitad: 3 de saciedad, 2 de higiene y 1,5 de felicidad', () => {
+    expect(
+      getCurrentNeeds(fullAt(localTime(15, 23)), localTime(16, 1)),
+    ).toEqual({ satiety: 94, hygiene: 96, happiness: 97 })
+  })
+
+  it('una noche entera (8 horas) gasta lo mismo que 4 horas de día', () => {
+    const night = getCurrentNeeds(fullAt(localTime(15, 23)), localTime(16, 7))
+    const fourDayHours = getCurrentNeeds(
+      fullAt(localTime(15, 9)),
+      localTime(15, 13),
+    )
+
+    expect(night).toEqual({ satiety: 76, hygiene: 84, happiness: 88 })
+    expect(night).toEqual(fourDayHours)
+  })
+
+  it('en un día entero la felicidad pierde 60 en vez de 72', () => {
+    const state = fullAt(localTime(15, 7))
+
+    expect(getCurrentNeeds(state, localTime(16, 7))).toEqual({
+      satiety: 0,
+      hygiene: 20,
+      happiness: 40,
+    })
+  })
+
+  it('empieza a contar a la mitad justo a las 23:00', () => {
+    const state = fullAt(localTime(15, 23))
+
+    // 40 min de noche = 20 min de día: 1 punto de felicidad
+    expect(getCurrentNeeds(state, localTime(15, 23, 40) - 1).happiness).toBe(
+      100,
+    )
+    expect(getCurrentNeeds(state, localTime(15, 23, 40)).happiness).toBe(99)
+  })
+
+  it('vuelve a la velocidad normal justo a las 7:00', () => {
+    const state = fullAt(localTime(16, 7))
+
+    expect(getCurrentNeeds(state, localTime(16, 7, 20) - 1).happiness).toBe(100)
+    expect(getCurrentNeeds(state, localTime(16, 7, 20)).happiness).toBe(99)
+  })
+
+  it('si el rato cruza las 23:00, cuenta entero lo de antes y a la mitad lo de después', () => {
+    // 30 min de día + 30 min de noche = 45 min: 4 de saciedad y 2 de felicidad
+    expect(
+      getCurrentNeeds(fullAt(localTime(15, 22, 30)), localTime(15, 23, 30)),
+    ).toEqual({ satiety: 96, hygiene: 97, happiness: 98 })
+  })
+
+  it('si el rato cruza las 7:00, cuenta a la mitad lo de antes y entero lo de después', () => {
+    expect(
+      getCurrentNeeds(fullAt(localTime(16, 6, 30)), localTime(16, 7, 30)),
+    ).toEqual({ satiety: 96, hygiene: 97, happiness: 98 })
+  })
+
+  it('con la barra llena a las 23:00, tiene hambre a las 15:40 y no a las 11:30', () => {
+    const state = fullAt(localTime(15, 23))
+
+    // Sin la noche a la mitad, a las 11:30 ya tendría hambre; ahora le quedan 49
+    expect(getCurrentNeeds(state, localTime(16, 11, 30)).satiety).toBe(49)
+    expect(getCurrentNeeds(state, localTime(16, 15, 40) - 1).satiety).toBe(
+      LOW_NEED_THRESHOLD,
+    )
+    expect(getCurrentNeeds(state, localTime(16, 15, 40)).satiety).toBe(
+      LOW_NEED_THRESHOLD - 1,
+    )
+  })
+
+  it('varios días sin entrar: cada noche cuenta a la mitad y nunca baja de 0', () => {
+    const state = fullAt(localTime(15, 8))
+
+    // Felicidad: -45 (8 a 23) -12 (noche) = 43 a las 7:00; -36 (7 a 19) = 7
+    expect(getCurrentNeeds(state, localTime(16, 19)).happiness).toBe(7)
+    expect(getCurrentNeeds(state, localTime(18, 8))).toEqual({
+      satiety: 0,
+      hygiene: 0,
+      happiness: 0,
+    })
+  })
+
+  it('al comer de noche conserva el resto de tiempo hasta el siguiente punto', () => {
+    const state = makeNeedsState({
+      satiety: 50,
+      satietyUpdatedAt: localTime(15, 23),
+    })
+
+    // 30 min de noche = 15 de día: pierde 1 punto (usa 20 min reales) y le quedan 10
+    const fed = feed(state, localTime(15, 23, 30))
+    expect(fed.satiety).toBe(79)
+    expect(fed.satietyUpdatedAt).toBe(localTime(15, 23, 20))
+
+    expect(getCurrentNeeds(fed, localTime(15, 23, 40) - 1).satiety).toBe(79)
+    expect(getCurrentNeeds(fed, localTime(15, 23, 40)).satiety).toBe(78)
+  })
+
+  it('al mimar justo después de las 23:00 conserva el resto aunque cruce la frontera', () => {
+    const state = makeNeedsState({
+      happiness: 50,
+      happinessUpdatedAt: localTime(15, 22, 50),
+    })
+
+    // 10 min de día + 30 de noche = 25 min de día: pierde 1 punto, que se cumple a las 23:20
+    const petted = pet(state, localTime(15, 23, 30))
+    expect(petted.happiness).toBe(73)
+    expect(petted.happinessUpdatedAt).toBe(localTime(15, 23, 20))
+    expect(Number.isInteger(petted.happinessUpdatedAt)).toBe(true)
+  })
+
+  it('la noche del cambio de hora cuenta lo que dura de verdad (7 h en primavera en España)', () => {
+    const nightStart = new Date(2026, 2, 28, 23, 0, 0, 0).getTime()
+    const nightEnd = new Date(2026, 2, 29, 7, 0, 0, 0).getTime()
+    const realNightMs = nightEnd - nightStart
+    const expectedLost = Math.floor(
+      realNightMs / NIGHT_DECAY_DIVISOR / NEED_DECAY_INTERVAL_MS.happiness,
+    )
+
+    expect(getCurrentNeeds(fullAt(nightStart), nightEnd).happiness).toBe(
+      MAX_NEED - expectedLost,
+    )
+  })
+
+  it('cuenta igual aunque la criatura esté despierta: solo depende de la hora', () => {
+    const state = fullAt(localTime(15, 23))
+    const awake = calculateMood(getCurrentNeeds(state, localTime(16, 1)), {
+      isNight: true,
+      awakeAtNight: true,
+    })
+
+    expect(awake.sleeping).toBe(false)
+    expect(getCurrentNeeds(state, localTime(16, 1))).toEqual({
+      satiety: 94,
+      hygiene: 96,
+      happiness: 97,
+    })
+  })
+
+  it('aun así, entrando a las 10:00 y a las 22:00 con solo un mimo, acaba triste', () => {
+    const start = localTime(15, 0)
+    let state = fullAt(start)
+    let lowest = MAX_NEED
+
+    for (let minute = 0; minute <= 7 * 24 * 60; minute += 1) {
+      const now = start + minute * MINUTE_MS
+      const hour = (minute % (24 * 60)) / 60
+      // Se mide antes de mimar: es lo que se ve al abrir la app
+      lowest = Math.min(lowest, getCurrentNeeds(state, now).happiness)
+      if (hour === 10 || hour === 22) {
+        state = pet(state, now)
+      }
+    }
 
     expect(lowest).toBeLessThan(LOW_NEED_THRESHOLD)
   })

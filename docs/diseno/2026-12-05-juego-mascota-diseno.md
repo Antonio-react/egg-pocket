@@ -110,9 +110,9 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 | Higiene   | 4                         | **Limpiar:** vuelve a 100                                                  |
 | Felicidad | 3                         | **Mimar:** +24, gratis, una vez cada 30 min · **Minijuegos:** +15 cada uno |
 
-> **Por qué existe "Mimar":** los cuidados no deben depender de la energía. Si la felicidad solo subiera con minijuegos, mantenerla (baja 72 al día) costaría unos 5 de los 8 puntos de energía que se recargan al día, y esa energía también hace falta para combatir.
+> **Por qué existe "Mimar":** los cuidados no deben depender de la energía. Si la felicidad solo subiera con minijuegos, mantenerla (baja 60 al día, contando la noche a la mitad) costaría unos 4 de los 8 puntos de energía que se recargan al día, y esa energía también hace falta para combatir.
 
-> **Por qué 3 por hora y no 5 (issue #86):** con 5 por hora bajaba 120 al día y hacían falta 5 mimos diarios solo para mantenerla; entrando 3 veces al día estaba triste el 95 % del tiempo. Con 3 por hora (72 al día) se mantiene con 3 mimos o con 5 entrenos al día, y con 2 visitas sigue acabando triste, así que cuidarla sigue costando.
+> **Por qué 3 por hora y no 5 (issue #86):** con 5 por hora bajaba 120 al día y hacían falta 5 mimos diarios solo para mantenerla; entrando 3 veces al día estaba triste el 95 % del tiempo. Con 3 por hora (72 al día sin contar la noche a la mitad, 60 contándola) se mantiene con 3 mimos o con 4 entrenos al día, y con 2 visitas sigue acabando triste, así que cuidarla sigue costando.
 
 **Técnica:** no se usan temporizadores. Se guardan los valores y una marca de tiempo independiente por necesidad (`satietyUpdatedAt`, `hygieneUpdatedAt`, `happinessUpdatedAt`). Al leer, se calcula cuántos puntos completos han bajado desde la marca de tiempo de cada una:
 
@@ -125,6 +125,13 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
   - Si la necesidad actual ya está en `100`, la acción no tiene efecto (no-op; en `pet` tampoco consume el enfriamiento de 30 minutos).
   - Si partía de `0` o alcanza `100`, su marca de tiempo se reinicia a `now` (sin retroceder si `now < marca`).
   - En el resto de casos, su marca de tiempo avanza en múltiplos exactos del intervalo (`marca + puntosPerdidos × intervalo`), conservando la fracción de tiempo restante hasta el siguiente punto.
+- **De noche, a la mitad (issue #87) [Propuesta]:** de 23:00 a 7:00 (hora local del móvil) las tres necesidades bajan a la mitad: saciedad 3, higiene 2 y felicidad 1,5 por hora. Una noche entera gasta lo mismo que 4 horas de día, y en un día entero la felicidad pierde 60 en vez de 72.
+  - Son 8 horas fijas todo el año, no la noche del paisaje: en invierno el paisaje está de noche 13 horas, se gastaría tan poco que el regalo de Oak bastaría y sería más fácil en invierno que en verano.
+  - Cuenta aunque la criatura esté despierta: solo depende de la hora, y estar despierta no se guarda en la partida.
+  - Cálculo en enteros: cada milisegundo de día vale 2 y cada uno de noche vale 1, y un punto se pierde al acumular `2 × intervalo`. El resto hasta el siguiente punto se guarda igual que de día, buscando el instante real en que se cumple, redondeado hacia arriba al milisegundo.
+  - La noche del cambio de hora dura lo que dura de verdad (7 horas en primavera y 9 en otoño en España), porque se calcula con la fecha local.
+  - En la página de pruebas, «Adelantar» echa hacia atrás las marcas de tiempo, así que cuenta como si ese tiempo hubiera pasado hasta ahora: a las 15:00, «Adelantar 12 horas» cuenta desde las 3:00, y de 3:00 a 7:00 baja a la mitad.
+  - Con la nube (#75), el servidor tendrá que saber la zona horaria del jugador para calcular lo mismo que el móvil.
 
 **Si se descuida (opción B elegida):** nunca muere. Por debajo de 25 en alguna necesidad se pone triste o sucia (cambia su expresión) y **no gana experiencia**.
 
@@ -319,7 +326,7 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
   - Despertarla **no modifica ninguna barra** (evita subir felicidad tocándola sin parar).
   - Una vez despierta, si pasan **5 minutos** sin tocar nada (ni a ella ni los botones), vuelve a dormirse. Cada toque reinicia esa cuenta.
   - Que esté despierta no se guarda: si se cierra el juego de noche, al volver está dormida otra vez.
-  - **Excepción: el día que nace.** Después de la eclosión no se duerme mientras el jugador siga en el juego, aunque sea de noche. Si naciera de noche y se durmiera nada más llegar a casa, el jugador no podría jugar con ella hasta el día siguiente. Al volver a abrir el juego, ya sigue las reglas normales. No se guarda nada nuevo.
+  - **Excepción: el día que nace.** Después de la eclosión no se duerme mientras el jugador siga en el juego, aunque sea de noche. Si naciera de noche y se durmiera nada más llegar a casa, el jugador no podría jugar con ella hasta el día siguiente. Como está despierta, los cuidados empiezan en el momento, sin abrir un ojo antes. Al volver a abrir el juego, ya sigue las reglas normales. No se guarda nada nuevo.
   - Mientras no exista la tarea 2.1, nada gasta energía y empieza con 5, así que siempre se despierta al tocarla.
 - **Botones de cuidar (desde la tarea 1.8):** la energía limita los minijuegos y los combates, **nunca los cuidados**. «Comer», «Limpiar» y «Mimar» funcionan siempre, también de noche o sin energía (si estaba agotada y sus necesidades están bien, vuelve a dormirse al terminar el cuidado). «Comer» y «Limpiar» salen desactivados cuando su necesidad está al 100 %, porque no servirían de nada; solo se apagan, sin texto debajo, para que el botón no cambie de tamaño y el paisaje no salte. Mientras «Mimar» espera, el corazón sube y encoge un poco para que quepan los minutos debajo sin que el botón crezca: la barra de botones mide siempre lo mismo. «Mimar» **no se desactiva nunca por estar al 100 %**: mimarla siempre viene bien. Con la felicidad al 100 no suma nada ni empieza la espera, así que se puede mimar todas las veces que se quiera; por debajo de 100 suma +24 y espera sus 30 minutos.
 - **Animaciones de cuidar (#68):** durante «Comer», «Limpiar» y «Mimar», la barra inferior se sustituye por un cuadro retro de la misma altura (`CarePromptBar`), sin botón, que escribe la indicación letra a letra (`useTypewriter`) igual que los demás diálogos, sin desplazar el paisaje. Ninguna animación se puede saltar ni cancelar: la necesidad solo cambia al completar la animación. En «Limpiar» y «Mimar», la zona de la criatura recibe el foco automáticamente al empezar y responde también con teclado (`Space` / `Enter`). Todas respetan `prefers-reduced-motion`.

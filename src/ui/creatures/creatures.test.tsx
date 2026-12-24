@@ -727,6 +727,61 @@ describe('CleanInteraction y PetInteraction', () => {
       expect(visible).not.toContain('mask="url(')
     })
 
+    it('el recuadro del SVG contiene el látigo entero: de noche lleva un filtro y Safari corta lo que se sale', () => {
+      for (const [side, vine] of [
+        ['near', near],
+        ['far', far],
+      ] as const) {
+        const markup = renderToStaticMarkup(
+          <BulbasaurVine
+            vine={vine}
+            stage="hold"
+            side={side}
+            timeOfDay="night"
+          />,
+        )
+        const [x, y, width, height] = (
+          markup.match(/^<svg[^>]*viewBox="([^"]*)"/)?.[1] ?? ''
+        )
+          .split(' ')
+          .map(Number)
+        // Una curva nunca se sale de sus puntos; se suma el grosor del capullo.
+        const margin = 4
+        for (const d of [vine.ground, vine.hold, vine.holdSway]) {
+          const numbers = (d.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
+          const xs = numbers.filter((_, index) => index % 2 === 0)
+          const ys = numbers.filter((_, index) => index % 2 === 1)
+          expect(Math.min(...xs) - margin).toBeGreaterThanOrEqual(x)
+          expect(Math.max(...xs) + margin).toBeLessThanOrEqual(x + width)
+          expect(Math.min(...ys) - margin).toBeGreaterThanOrEqual(y)
+          expect(Math.max(...ys) + margin).toBeLessThanOrEqual(y + height)
+        }
+        // El recuadro crece lo mismo que el viewBox: el látigo no cambia de sitio ni de tamaño.
+        expect([x, y, width, height]).toEqual([-30, -30, 160, 160])
+        expect(markup).toMatch(
+          /^<svg[^>]*class="[^"]*-inset-\[30%\] h-\[160%\] w-\[160%\]/,
+        )
+      }
+    })
+    it('la cola del capullo cabe en el tramo recto del final: si es más larga, asoma como un pico en el doblez', () => {
+      const markup = renderToStaticMarkup(
+        <BulbasaurVine vine={far} stage="hold" side="far" />,
+      )
+      const refX = Number(markup.match(/refX="([^"]*)"/)?.[1])
+      const tailX = Number(
+        markup.match(/<marker[^>]*><path d="M (-?[\d.]+)/)?.[1],
+      )
+      const tailLength = refX - tailX
+      expect(tailLength).toBeGreaterThan(0)
+      for (const vine of [near, far]) {
+        for (const d of [vine.ground, vine.hold, vine.holdSway]) {
+          const [x1, y1, x2, y2] = (d.match(/-?\d+(\.\d+)?/g) ?? [])
+            .map(Number)
+            .slice(-4)
+          expect(tailLength).toBeLessThanOrEqual(Math.hypot(x2 - x1, y2 - y1))
+        }
+      }
+    })
     it('Bulbasaur coge la baya, la sube y después da tres bocados', () => {
       expect(getEatPhasesForSpecies('bulbasaur')).toEqual([
         'appear',

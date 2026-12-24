@@ -74,6 +74,8 @@ export function touchCreature({
 export interface CareStartInput extends TouchInput {
   /** Hasta cuándo tiene ya un ojo abierto por un toque anterior, o `null`. */
   peekUntil: Timestamp | null
+  /** Acaba de nacer en esta sesión: está despierta aunque sea de noche. */
+  justHatched?: boolean
 }
 
 export interface CareStartPlan extends TouchResult {
@@ -84,14 +86,19 @@ export interface CareStartPlan extends TouchResult {
 /**
  * Qué pasa al pulsar un cuidado (Comer, Limpiar o Mimar). Dormida: primero abre
  * un ojo, como al tocarla, y el cuidado empieza al acabar esos 2 segundos. Si ya
- * tenía el ojo abierto, espera a que termine. Despierta: empieza enseguida.
+ * tenía el ojo abierto, espera a que termine. Despierta: empieza enseguida, también
+ * la recién nacida, que no se duerme aunque sea de noche.
  * Los cuidados funcionan siempre: aunque no pueda quedarse despierta
  * (`awakeUntil` a `null`), se levanta para el cuidado y vuelve a dormirse al acabar.
  */
 export function planCareStart({
   peekUntil,
+  justHatched = false,
   ...touch
 }: CareStartInput): CareStartPlan {
+  if (justHatched) {
+    return { startAt: touch.now, peekUntil: null, awakeUntil: null }
+  }
   if (peekUntil !== null && touch.now < peekUntil) {
     return { startAt: peekUntil, peekUntil, awakeUntil: touch.awakeUntil }
   }

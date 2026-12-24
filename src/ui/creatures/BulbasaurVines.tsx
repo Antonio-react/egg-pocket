@@ -63,6 +63,10 @@ const HIDE_BEHIND_MAX_Y = 58
  * No se anima desde React fotograma a fotograma (en el móvil va a saltos): crecer y
  * replegarse es CSS (`stroke-dashoffset`), y subir la baya y ondular son animaciones
  * SVG (`<animate>` sobre `d`), que el navegador mueve solo, también en Safari.
+ *
+ * El SVG es un 30 % más grande que el dibujo por cada lado, porque el doblez del
+ * látigo de detrás se sale de él: de noche el SVG lleva un filtro, y Safari corta lo
+ * que queda fuera de su recuadro. El `viewBox` crece igual, así que no se mueve nada.
  */
 export function BulbasaurVine({
   vine,
@@ -102,10 +106,10 @@ export function BulbasaurVine({
   return (
     <svg
       ref={svgRef}
-      viewBox="0 0 100 100"
+      viewBox="-30 -30 160 160"
       aria-hidden="true"
       data-layer={`bulbasaur-vine-${side}`}
-      className={`pointer-events-none absolute inset-0 h-full w-full overflow-visible ${nightFilterClass}`.trim()}
+      className={`pointer-events-none absolute -inset-[30%] h-[160%] w-[160%] overflow-visible ${nightFilterClass}`.trim()}
     >
       <defs>
         {/*
@@ -129,7 +133,7 @@ export function BulbasaurVine({
         >
           {/* Relleno: empieza con el ancho del cuerpo del látigo, así no se nota dónde se une. */}
           <path
-            d="M -15 -1.3 L -12 -1.3 L -12 -1.62 C -9.5 -1.9, -7 -3.3, -3.5 -3.25 C -0.8 -3.2, 0.8 -1.7, 0.8 0 C 0.8 1.7, -0.8 3.2, -3.5 3.25 C -7 3.3, -9.5 1.9, -12 1.62 L -12 1.3 L -15 1.3 Z"
+            d="M -12.2 -1.3 L -12 -1.3 L -12 -1.62 C -9.5 -1.9, -7 -3.3, -3.5 -3.25 C -0.8 -3.2, 0.8 -1.7, 0.8 0 C 0.8 1.7, -0.8 3.2, -3.5 3.25 C -7 3.3, -9.5 1.9, -12 1.62 L -12 1.3 L -12.2 1.3 Z"
             fill={VINE_FILL}
           />
           {/*
