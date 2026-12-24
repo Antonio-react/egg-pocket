@@ -39,7 +39,7 @@ describe('TestPage', () => {
       'Empezar de cero',
       'Cerrar y abrir',
       '1 minuto',
-      // El corto solo se ve por debajo de 360 px; el largo, en el resto.
+      // El corto solo se ve por debajo de 375 px; el largo, en el resto.
       '10 min minutos',
       '1 hora',
       '4 horas',

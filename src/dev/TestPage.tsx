@@ -160,13 +160,13 @@ export function TestPage({ repository }: TestPageProps) {
                 change(jump.notice, (save) => advanceTime(save, jump.ms))
               }
             >
-              <span className={`text-xl ${jump.colorClass}`}>
+              <span className={`text-xl font-bold ${jump.colorClass}`}>
                 {jump.amount}
               </span>{' '}
               {'narrowUnit' in jump ? (
                 <>
-                  <span className="min-[360px]:hidden">{jump.narrowUnit}</span>
-                  <span className="hidden min-[360px]:inline">{jump.unit}</span>
+                  <span className="min-[375px]:hidden">{jump.narrowUnit}</span>
+                  <span className="hidden min-[375px]:inline">{jump.unit}</span>
                 </>
               ) : (
                 jump.unit
