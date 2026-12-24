@@ -141,6 +141,7 @@ export function HomeScreen({
   useEffect(() => {
     if (wakingFor === null || peekUntil === null) return
     const id = window.setTimeout(
+      justHatched,
       () => onAwake(wakingFor),
       Math.max(0, peekUntil - Date.now()),
     )

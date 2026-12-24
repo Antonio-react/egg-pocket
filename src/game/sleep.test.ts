@@ -169,6 +169,21 @@ describe('planCareStart', () => {
     })
   })
 
+  it('recién nacida de noche: está despierta, así que empieza enseguida, aunque la acaben de tocar', () => {
+    for (const peekUntil of [null, NIGHT + PEEK_DURATION_MS]) {
+      expect(
+        planCareStart({
+          now: NIGHT,
+          needs: FINE,
+          energy: 5,
+          awakeUntil: null,
+          peekUntil,
+          justHatched: true,
+        }),
+      ).toEqual({ startAt: NIGHT, peekUntil: null, awakeUntil: null })
+    }
+  })
+
   it('despierta de noche: empieza enseguida y reinicia sus 5 minutos', () => {
     const now = NIGHT + 60_000
     expect(
