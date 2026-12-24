@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useEffectEvent, useState } from 'react'
 import type { CareAction } from './game/types.ts'
 import { useGame } from './hooks/useGame.ts'
 import { UnsupportedVersionError } from './storage/SaveRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
+import { preloadGameAssets } from './ui/preload.ts'
 import { EggScreen } from './ui/screens/EggScreen.tsx'
 import { HatchIntroScreen } from './ui/screens/HatchIntroScreen.tsx'
 import { HomeScreen } from './ui/screens/HomeScreen.tsx'
@@ -22,6 +23,27 @@ export function App({ repository }: AppProps) {
   // sale con el cuadro de las barras abierto. Al volver al juego, directo a la casa.
   const [hatchIntroShown, setHatchIntroShown] = useState(false)
   const [justHatched, setJustHatched] = useState(false)
+
+  // Al abrir, al elegir huevo y al nacer: se adelantan las imágenes que vienen.
+  const isOpen = opened !== null
+  const loadedCreature = opened?.save.creature ?? null
+  const speciesId = loadedCreature?.speciesId
+  const stage = loadedCreature?.stage
+  const isEgg = Boolean(loadedCreature?.egg)
+  const preloadNext = useEffectEvent(() => preloadGameAssets(loadedCreature))
+  useEffect(() => {
+    if (!isOpen) return
+    // Se espera a que el navegador esté libre para no retrasar lo que ya se ve.
+    if (typeof window.requestIdleCallback === 'function') {
+      const id = window.requestIdleCallback(() => preloadNext(), {
+        timeout: 1000,
+      })
+      return () => window.cancelIdleCallback(id)
+    }
+    // Safari no tiene requestIdleCallback.
+    const id = window.setTimeout(() => preloadNext(), 300)
+    return () => window.clearTimeout(id)
+  }, [isOpen, speciesId, stage, isEgg])
 
   if (error !== null) {
     return (

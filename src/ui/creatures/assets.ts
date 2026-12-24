@@ -89,11 +89,13 @@ const preloadedImages = new Map<string, HTMLImageElement>()
  * por URL. Sin `decode`, un `<img decoding="async">` nuevo se queda un instante
  * en blanco mientras el navegador la prepara.
  */
-function preloadUrl(url: string): void {
+export function preloadUrl(url: string): void {
   if (typeof Image === 'undefined' || preloadedImages.has(url)) {
     return
   }
   const image = new Image()
+  // Lo que se está viendo pasa delante de lo que solo se adelanta.
+  image.fetchPriority = 'low'
   image.src = url
   preloadedImages.set(url, image)
   // Si falla, el `<img>` la cargará igualmente cuando haga falta.

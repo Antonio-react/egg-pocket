@@ -1,0 +1,86 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+
+/** Cada test empieza sin nada precargado, como al abrir el juego. */
+async function loadedBy(
+  ...creatures: Parameters<
+    (typeof import('./preload.ts'))['preloadGameAssets']
+  >[0][]
+): Promise<string[]> {
+  const urls: string[] = []
+  vi.stubGlobal(
+    'Image',
+    class {
+      set src(url: string) {
+        urls.push(url.replace(/^.*\//, '').replace(/\.webp.*$/, ''))
+      }
+      decode() {
+        return Promise.resolve()
+      }
+    },
+  )
+  const { preloadGameAssets } = await import('./preload.ts')
+  creatures.forEach(preloadGameAssets)
+  return urls
+}
+
+const EGG = { hatchAt: 0, lastWarmedAt: null }
+
+describe('preloadGameAssets', () => {
+  beforeEach(() => {
+    vi.resetModules()
+  })
+  afterEach(() => {
+    vi.unstubAllGlobals()
+  })
+
+  it('sin criatura adelanta a Oak, los tres huevos y la fogata, y nada más', async () => {
+    const urls = await loadedBy(null)
+
+    expect(urls).toEqual([
+      'oak',
+      'egg-bulbasaur',
+      'egg-charmander',
+      'egg-squirtle',
+      'campfire-lit-base',
+      'campfire-flame',
+      'campfire-unlit',
+    ])
+  })
+
+  it('con huevo adelanta la eclosión antes que la casa, y solo de su especie', async () => {
+    const urls = await loadedBy({ speciesId: 'charmander', stage: 1, egg: EGG })
+
+    expect(urls.slice(0, 4)).toEqual([
+      'charmander-day',
+      'charmander-lava',
+      'moon',
+      'moon-shadow',
+    ])
+    expect(urls.indexOf('charmander-normal')).toBeLessThan(
+      urls.indexOf('sponge'),
+    )
+    expect(urls).toContain('eggshell-charmander')
+    expect(urls).toContain('oak')
+    expect(urls.join()).not.toMatch(/bulbasaur|squirtle/)
+  })
+
+  it('ya nacida empieza por los cuidados y no pide el huevo ni la fogata', async () => {
+    const urls = await loadedBy({ speciesId: 'squirtle', stage: 1, egg: null })
+
+    expect(urls[0]).toBe('sponge')
+    expect(urls[1]).toBe('berry-squirtle-whole')
+    expect(urls).toContain('squirtle-sleeping')
+    expect(urls).toContain('oak')
+    expect(urls.join()).not.toMatch(/campfire|egg-squirtle/)
+  })
+
+  it('no pide ninguna imagen dos veces al avanzar la partida', async () => {
+    const urls = await loadedBy(
+      null,
+      { speciesId: 'bulbasaur', stage: 1, egg: EGG },
+      { speciesId: 'bulbasaur', stage: 1, egg: null },
+    )
+
+    expect(new Set(urls).size).toBe(urls.length)
+  })
+})
