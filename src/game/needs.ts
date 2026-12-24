@@ -31,7 +31,7 @@ export const INITIAL_NEEDS: Readonly<Needs> = {
   happiness: 100,
 }
 
-/** Puntos que baja cada necesidad por cada hora real transcurrida. */
+/** Puntos que baja cada necesidad por cada hora de día. De 23:00 a 7:00 baja la mitad. */
 export const NEED_DECAY_PER_HOUR: Readonly<Needs> = {
   satiety: 6,
   hygiene: 4,
@@ -41,7 +41,7 @@ export const NEED_DECAY_PER_HOUR: Readonly<Needs> = {
 const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
 
-/** Milisegundos necesarios para perder 1 punto completo en cada necesidad. */
+/** Milisegundos de día necesarios para perder 1 punto completo en cada necesidad. De 23:00 a 7:00 hace falta el doble. */
 export const NEED_DECAY_INTERVAL_MS: Readonly<Needs> = {
   satiety: HOUR_MS / NEED_DECAY_PER_HOUR.satiety,
   hygiene: HOUR_MS / NEED_DECAY_PER_HOUR.hygiene,

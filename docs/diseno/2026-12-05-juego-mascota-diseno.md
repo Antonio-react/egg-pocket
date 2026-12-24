@@ -110,9 +110,9 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 | Higiene   | 4                         | **Limpiar:** vuelve a 100                                                  |
 | Felicidad | 3                         | **Mimar:** +24, gratis, una vez cada 30 min · **Minijuegos:** +15 cada uno |
 
-> **Por qué existe "Mimar":** los cuidados no deben depender de la energía. Si la felicidad solo subiera con minijuegos, mantenerla (baja 72 al día) costaría unos 5 de los 8 puntos de energía que se recargan al día, y esa energía también hace falta para combatir.
+> **Por qué existe "Mimar":** los cuidados no deben depender de la energía. Si la felicidad solo subiera con minijuegos, mantenerla (baja 60 al día, contando la noche a la mitad) costaría unos 4 de los 8 puntos de energía que se recargan al día, y esa energía también hace falta para combatir.
 
-> **Por qué 3 por hora y no 5 (issue #86):** con 5 por hora bajaba 120 al día y hacían falta 5 mimos diarios solo para mantenerla; entrando 3 veces al día estaba triste el 95 % del tiempo. Con 3 por hora (72 al día) se mantiene con 3 mimos o con 5 entrenos al día, y con 2 visitas sigue acabando triste, así que cuidarla sigue costando.
+> **Por qué 3 por hora y no 5 (issue #86):** con 5 por hora bajaba 120 al día y hacían falta 5 mimos diarios solo para mantenerla; entrando 3 veces al día estaba triste el 95 % del tiempo. Con 3 por hora (72 al día sin contar la noche a la mitad, 60 contándola) se mantiene con 3 mimos o con 4 entrenos al día, y con 2 visitas sigue acabando triste, así que cuidarla sigue costando.
 
 **Técnica:** no se usan temporizadores. Se guardan los valores y una marca de tiempo independiente por necesidad (`satietyUpdatedAt`, `hygieneUpdatedAt`, `happinessUpdatedAt`). Al leer, se calcula cuántos puntos completos han bajado desde la marca de tiempo de cada una:
 
