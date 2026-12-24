@@ -7,25 +7,25 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## Raíz
 
-| Ruta                                               | Estado    | Para qué                                                                 |
-| -------------------------------------------------- | --------- | ------------------------------------------------------------------------ |
-| `AGENTS.md`                                        | ✅        | Reglas comunes para IA y personas                                        |
-| `CLAUDE.md`                                        | ✅        | Importa `AGENTS.md` (Claude Code lee este archivo)                       |
-| `PROJECT_STRUCTURE.md`                             | ✅        | Este mapa                                                                |
-| `docs/diseno/`                                     | ✅        | Documentos de diseño. Fuente de verdad de las mecánicas                  |
-| `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅        | Configuración del proyecto                                               |
-| `index.html`                                       | ✅        | Punto de entrada de Vite                                                 |
-| `README.md`                                        | ✅        | Presentación del proyecto                                                |
-| `package-lock.json`                                | ✅        | Versiones exactas de las dependencias (lo usa `npm ci`)                  |
-| `.gitignore`                                       | ✅        | Archivos que Git ignora (`node_modules`, `dist`, `.env`...)              |
-| `.gitattributes`                                   | ✅        | Reglas de Git para los finales de línea                                  |
-| `.oxlintrc.json`                                   | ✅        | Configuración del linter (oxlint)                                        |
-| `.prettierrc`                                      | ✅        | Configuración de Prettier                                                |
-| `.prettierignore`                                  | ✅        | Archivos que Prettier no formatea                                        |
-| `wrangler.jsonc`                                   | ✅        | Configuración de Cloudflare Workers (assets estáticos y previews por PR) |
-| `.github/workflows/ci.yml`                         | ✅        | CI: formato, lint, tipos y build en cada PR y push a `main`              |
-| `public/`                                          | 🕐 Fase 1 | Iconos y manifest de la PWA (tarea 1.10)                                 |
-| `public/_headers`                                  | ✅        | Cloudflare: el móvil guarda `/assets/` sin volver a preguntar            |
+| Ruta                                               | Estado | Para qué                                                                                                                                 |
+| -------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                                        | ✅     | Reglas comunes para IA y personas                                                                                                        |
+| `CLAUDE.md`                                        | ✅     | Importa `AGENTS.md` (Claude Code lee este archivo)                                                                                       |
+| `PROJECT_STRUCTURE.md`                             | ✅     | Este mapa                                                                                                                                |
+| `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                                                  |
+| `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                                               |
+| `index.html`                                       | ✅     | Punto de entrada de Vite                                                                                                                 |
+| `README.md`                                        | ✅     | Presentación del proyecto                                                                                                                |
+| `package-lock.json`                                | ✅     | Versiones exactas de las dependencias (lo usa `npm ci`)                                                                                  |
+| `.gitignore`                                       | ✅     | Archivos que Git ignora (`node_modules`, `dist`, `.env`...)                                                                              |
+| `.gitattributes`                                   | ✅     | Reglas de Git para los finales de línea                                                                                                  |
+| `.oxlintrc.json`                                   | ✅     | Configuración del linter (oxlint)                                                                                                        |
+| `.prettierrc`                                      | ✅     | Configuración de Prettier                                                                                                                |
+| `.prettierignore`                                  | ✅     | Archivos que Prettier no formatea                                                                                                        |
+| `wrangler.jsonc`                                   | ✅     | Configuración de Cloudflare Workers (assets estáticos y previews por PR)                                                                 |
+| `.github/workflows/ci.yml`                         | ✅     | CI: formato, lint, tipos y build en cada PR y push a `main`                                                                              |
+| `public/`                                          | ✅     | Iconos de la PWA (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`). Manifest pendiente (tarea 1.10, #15) |
+| `public/_headers`                                  | ✅     | Cloudflare: el móvil guarda `/assets/` sin volver a preguntar                                                                            |
 
 ## `src/` — entrada de la aplicación
 
@@ -36,7 +36,7 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 | `Gallery.tsx` | ✅     | Galería provisional de sprites y componentes (`/?galeria`)                                                                                                                                                                                                                                                                                                            |
 | `dev/`        | ✅     | Página de pruebas (`/?pruebas`, `TestPage.tsx`): el juego en un móvil con botones para empezar de cero, adelantar el tiempo (`timeTravel.ts`), verlo de día, de tarde o de noche a cualquier hora (`testClock.ts`) y quitar la espera de Mimar. Cambia la partida guardada en ese navegador. Tests en `timeTravel.test.ts`, `testClock.test.ts` y `TestPage.test.tsx` |
 | `index.css`   | ✅     | Estilos globales e importación de Tailwind. `fonts.test.ts` comprueba que las fuentes se piden al abrir (`index.html`) y que nunca se ve otra letra mientras llegan                                                                                                                                                                                                   |
-| `assets/`     | ✅     | Imágenes estáticas (`backgrounds/`: paisajes diurnos, lava y luna en WebP; `creatures/`: sprites WebP estilo anime; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL)                                                                                                                                                               |
+| `assets/`     | ✅     | Imágenes estáticas (`backgrounds/`: paisajes diurnos, lava y luna en WebP; `creatures/`: sprites WebP estilo anime; `icons/`: originales `1024×1024` del icono del juego — iPhone y Android `maskable`; `oak/`: profesor Oak) y fuentes locales (`fonts/`: `Press Start 2P` y `VT323`, OFL)                                                                           |
 
 ## `src/game/` — lógica del juego (TypeScript puro)
 
