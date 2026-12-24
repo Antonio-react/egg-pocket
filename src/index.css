@@ -1,11 +1,15 @@
 @import 'tailwindcss';
 
+/*
+ * `block`: mientras carga la letra del juego, el texto espera en vez de salir un
+ * momento con otra. index.html la pide nada más abrir, para que tarde lo mínimo.
+ */
 @font-face {
   font-family: 'Press Start 2P';
   src: url('./assets/fonts/PressStart2P-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @font-face {
@@ -13,7 +17,7 @@
   src: url('./assets/fonts/VT323-Regular.woff2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: swap;
+  font-display: block;
 }
 
 @theme {
