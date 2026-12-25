@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SaveRepository } from '../storage/SaveRepository.ts'
+import { getTestGameUrl } from './testGame.ts'
 import { TestPage } from './TestPage.tsx'
 
 const repository: SaveRepository = {
@@ -60,6 +61,15 @@ describe('TestPage', () => {
     expect(html).toMatch(/data-selected="false"[^>]*>Día</)
     expect(html).toMatch(/data-selected="true"[^>]*>Tarde</)
     expect(html).toMatch(/data-selected="false"[^>]*>Noche</)
-    expect(html).toContain('src="/"')
+    expect(html).toContain(`src="${getTestGameUrl(null)}"`)
+  })
+
+  it('explica que la partida del juego no se toca', () => {
+    vi.stubGlobal('window', { innerWidth: 1024 })
+    const html = renderToStaticMarkup(<TestPage repository={repository} />)
+
+    expect(html.replace(/\s+/g, ' ')).toContain(
+      'cambian solo la partida de pruebas: la de tu juego no se toca.',
+    )
   })
 })

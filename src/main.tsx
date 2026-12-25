@@ -8,12 +8,16 @@ import {
   parseTestMoment,
   TEST_MOMENT_PARAM,
 } from './dev/testClock.ts'
+import { getSaveKey } from './dev/testGame.ts'
 import { TestPage } from './dev/TestPage.tsx'
 import { Gallery } from './Gallery.tsx'
 import { createLocalRepository } from './storage/localRepository.ts'
 
 const query = new URLSearchParams(window.location.search)
-const localRepository = createLocalRepository(window.localStorage)
+const localRepository = createLocalRepository(
+  window.localStorage,
+  getSaveKey(query),
+)
 let repository = localRepository
 
 // Solo dentro de la página de pruebas: el juego cree que es otro momento del día.
