@@ -48,7 +48,7 @@ export function App({ repository }: AppProps) {
   if (error !== null) {
     return (
       <main
-        className={`font-pixel-body grid min-h-dvh place-items-center p-6 text-center text-[24px] text-[#fcf8e8] ${SCREEN_BACKGROUND_CLASS}`}
+        className={`font-pixel-body fixed inset-0 grid place-items-center p-6 text-center text-[24px] text-[#fcf8e8] ${SCREEN_BACKGROUND_CLASS}`}
       >
         <p role="alert">
           {error instanceof UnsupportedVersionError
@@ -62,7 +62,7 @@ export function App({ repository }: AppProps) {
   if (opened === null) {
     return (
       <main
-        className={`min-h-dvh ${SCREEN_BACKGROUND_CLASS}`}
+        className={`fixed inset-0 ${SCREEN_BACKGROUND_CLASS}`}
         aria-busy="true"
       />
     )
