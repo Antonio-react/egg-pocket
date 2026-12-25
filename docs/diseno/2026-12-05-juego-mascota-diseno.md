@@ -64,26 +64,42 @@ Juego de mascota virtual para el móvil, con criaturas, que mezcla los cuidados 
 
 Nombres definitivos mientras solo juguemos los dos.
 
-| Tipo   | Especie    | Línea evolutiva (nv. 1 / 15 / 30)   | Concepto                                                                             |
-| ------ | ---------- | ----------------------------------- | ------------------------------------------------------------------------------------ |
-| Planta | Bulbasaur  | Bulbasaur → Ivysaur → Venusaur      | Criatura cuadrúpeda verde azulada con un bulbo vegetal en el lomo que crece con ella |
-| Fuego  | Charmander | Charmander → Charmeleon → Charizard | Pequeño lagarto bípedo naranja con una llama viva ardiendo en la punta de la cola    |
-| Agua   | Squirtle   | Squirtle → Wartortle → Blastoise    | Pequeña tortuga azul bípeda con caparazón marrón resistente y cola en espiral        |
+| Tipo   | Especie    | Línea evolutiva (nv. 1 / 16 / 36 / 70)                 | Concepto                                                                             |
+| ------ | ---------- | ------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Planta | Bulbasaur  | Bulbasaur → Ivysaur → Venusaur → Mega-Venusaur         | Criatura cuadrúpeda verde azulada con un bulbo vegetal en el lomo que crece con ella |
+| Fuego  | Charmander | Charmander → Charmeleon → Charizard → Mega-Charizard X | Pequeño lagarto bípedo naranja con una llama viva ardiendo en la punta de la cola    |
+| Agua   | Squirtle   | Squirtle → Wartortle → Blastoise → Mega-Blastoise      | Pequeña tortuga azul bípeda con caparazón marrón resistente y cola en espiral        |
 
-**Estadísticas base y crecimiento por nivel [Propuesta]:**
+**Estadísticas base (#36):** las de los juegos. Allí el ataque y la defensa se separan en normal y especial; aquí es la media de los dos.
 
-| Especie    | Arquetipo              | Base (PS / Atq / Def / Vel) | Suma base | Crecimiento/nivel (PS / Atq / Def / Vel) | Suma crecimiento |
-| ---------- | ---------------------- | --------------------------- | --------- | ---------------------------------------- | ---------------- |
-| Bulbasaur  | Equilibrado (más PS)   | 32 / 23 / 24 / 21           | 100       | +4 / +3 / +3 / +2                        | +12              |
-| Charmander | Ofensivo y rápido      | 26 / 28 / 19 / 27           | 100       | +3 / +4 / +2 / +3                        | +12              |
-| Squirtle   | Defensivo y resistente | 30 / 21 / 29 / 20           | 100       | +4 / +2 / +4 / +2                        | +12              |
+| Especie          | Fase    | PS  | Ataque | Defensa | Velocidad |
+| ---------------- | ------- | --- | ------ | ------- | --------- |
+| Bulbasaur        | Bebé    | 45  | 57     | 57      | 45        |
+| Charmander       | Bebé    | 39  | 56     | 47      | 65        |
+| Squirtle         | Bebé    | 44  | 49     | 65      | 43        |
+| Ivysaur          | Juvenil | 60  | 71     | 72      | 60        |
+| Charmeleon       | Juvenil | 58  | 72     | 62      | 80        |
+| Wartortle        | Juvenil | 59  | 64     | 80      | 58        |
+| Venusaur         | Adulta  | 80  | 91     | 92      | 80        |
+| Charizard        | Adulta  | 78  | 97     | 82      | 100       |
+| Blastoise        | Adulta  | 79  | 84     | 103     | 78        |
+| Mega-Venusaur    | Mega    | 80  | 111    | 122     | 80        |
+| Mega-Charizard X | Mega    | 78  | 130    | 98      | 100       |
+| Mega-Blastoise   | Mega    | 79  | 119    | 118     | 78        |
 
-> Calibradas para que los puntos de entrenamiento (máximo 50 por estadística) marquen una diferencia real incluso a nivel 50. Se ajustarán probando en las fases 2 y 3.
+**Lo que sube cada nivel [Propuesta]:** lo que diga la fórmula de los juegos con la especie de ese momento, sin decimales.
 
-- Cada una tiene **3 fases**: bebé, juvenil y adulta.
+- PS: `2 × base × nivel / 100 + nivel + 10`.
+- Las demás: `2 × base × nivel / 100 + 5`.
+
+> **Por qué las de los juegos:** con las anteriores, en las simulaciones, el de fuego perdía incluso cuando tenía ventaja de tipo. `src/game/data/species.ts` todavía tiene las antiguas: se cambian en la #20.
+
+- Cada una tiene **4 fases**: bebé, juvenil, adulta y mega. La mega es para siempre.
+- **Un solo tipo por criatura,** el de su familia, también al evolucionar.
 - **Triángulo de tipos:** planta > agua > fuego > planta.
   - Daño a un tipo débil ×1,5.
   - Daño a un tipo resistente ×0,67.
+  - Si el ataque es del mismo tipo que quien lo usa, otro ×1,5.
 
 ### 5.2 Huevo
 
@@ -104,13 +120,13 @@ Nombres definitivos mientras solo juguemos los dos.
 
 Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté cerrada**.
 
-| Necesidad | Baja por hora [Propuesta] | Se recupera con                                                            |
-| --------- | ------------------------- | -------------------------------------------------------------------------- |
-| Saciedad  | 6                         | **Comer:** +30                                                             |
-| Higiene   | 4                         | **Limpiar:** vuelve a 100                                                  |
-| Felicidad | 3                         | **Mimar:** +24, gratis, una vez cada 30 min · **Minijuegos:** +15 cada uno |
+| Necesidad | Baja por hora [Propuesta] | Se recupera con                                                                                        |
+| --------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Saciedad  | 6                         | **Comer:** +30                                                                                         |
+| Higiene   | 4                         | **Limpiar:** vuelve a 100                                                                              |
+| Felicidad | 3                         | **Mimar:** +24, gratis, una vez cada 30 min · **Minijuegos y combates:** +15 cada uno, ganes o pierdas |
 
-> **Por qué existe "Mimar":** los cuidados no deben depender de la energía. Si la felicidad solo subiera con minijuegos, mantenerla (baja 60 al día, contando la noche a la mitad) costaría unos 4 de los 8 puntos de energía que se recargan al día, y esa energía también hace falta para combatir.
+> **Por qué existe "Mimar":** los cuidados no deben depender de la energía. Si la felicidad solo subiera con minijuegos, mantenerla (baja 60 al día, contando la noche a la mitad) costaría unos 4 de los 12 puntos de energía que se recargan al día, y esa energía también hace falta para combatir.
 
 > **Por qué 3 por hora y no 5 (issue #86):** con 5 por hora bajaba 120 al día y hacían falta 5 mimos diarios solo para mantenerla; entrando 3 veces al día estaba triste el 95 % del tiempo. Con 3 por hora (72 al día sin contar la noche a la mitad, 60 contándola) se mantiene con 3 mimos o con 4 entrenos al día, y con 2 visitas sigue acabando triste, así que cuidarla sigue costando.
 
@@ -133,12 +149,20 @@ valorActual = max(0, valorGuardado − floor(tiempoTranscurrido / intervaloPorPu
   - En la página de pruebas, «Adelantar» echa hacia atrás las marcas de tiempo, así que cuenta como si ese tiempo hubiera pasado hasta ahora: a las 15:00, «Adelantar 12 horas» cuenta desde las 3:00, y de 3:00 a 7:00 baja a la mitad.
   - Con la nube (#75), el servidor tendrá que saber la zona horaria del jugador para calcular lo mismo que el móvil.
 
-**Si se descuida (opción B elegida):** nunca muere. Por debajo de 25 en alguna necesidad se pone triste o sucia (cambia su expresión) y **no gana experiencia**.
+**Si se descuida (opción B elegida):** nunca muere. Por debajo de 25 en alguna necesidad se pone triste, hambrienta o sucia (cambia su expresión), y eso limita lo que puede hacer (#18):
+
+| Qué le pasa                               | Entrenar                  | Combatir                |
+| ----------------------------------------- | ------------------------- | ----------------------- |
+| **Con hambre o sucia** (por debajo de 25) | No, hasta que la cuides   | No, hasta que la cuides |
+| **Triste** (por debajo de 25)             | Sí, porque jugar la anima | No, hasta que se anime  |
+
+- El minijuego de las bayas (#83) no se bloquea nunca, para que siempre se pueda conseguir comida.
+- **La felicidad se suma al terminar la partida, antes de mirar el multiplicador** (5.5). Así, con 24 termina con 39 y la partida cuenta.
 
 **Umbrales visuales de higiene [Propuesta]:** son dos umbrales distintos y separados del cálculo del ánimo:
 
 - `hygiene < 50`: aviso visual suave de suciedad en la interfaz (barra e indicador en el panel).
-- `hygiene < 25`: aviso visual intenso, la criatura se ve sucia (se combina con otros estados) y multiplicador `×0` de experiencia.
+- `hygiene < 25`: aviso visual intenso, la criatura se ve sucia (se combina con otros estados) y no puede entrenar ni combatir hasta que se limpie.
 
 **Ánimo compuesto y estados que se juntan:** `calculateMood(needs, options)` devuelve un estado compuesto que permite distinguir al instante qué necesita la criatura aunque coincidan varias carencias o esté dormida:
 
@@ -173,28 +197,61 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
 
 - Máximo **5 puntos de energía** [Propuesta].
 - Cada minijuego o combate iniciado **gasta 1**.
-- Se recupera **1 punto cada 3 horas** [Propuesta]: de 0 a 5 en 15 horas.
+- Se recupera **1 punto cada 2 horas** (#18): de 0 a 5 en 10 horas.
+
+  > **Por qué 2 horas y no 3:** con 3, entrar tres veces al día no servía de nada, porque no daba tiempo a recuperar energía. Con 2, entrando dos veces al día se llega al nivel 100 en los mismos 106 días, y entrando tres, en 81.
+
 - **Sin energía**, la criatura está cansada y duerme aunque sea de día (estado visual de dormir). Dormir no gasta energía: conserva la que tenga y sigue recuperando al mismo ritmo.
 - Usa la **misma técnica que las necesidades**: valor + `energyUpdatedAt`. No depende de la medianoche ni de la zona horaria.
 - En los combates asíncronos **solo gasta energía quien ataca**. Que te reten no te cuesta nada.
 
 ### 5.5 Experiencia, niveles y evolución
 
-- **Fuentes de experiencia [Propuesta]:**
-  - Minijuego: de 20 a 40 según la puntuación.
-  - Combate ganado: 50.
-  - Combate perdido: 15.
+- **Fuentes de experiencia (#18):** dependen de cómo juegues, en proporción y sin escalones.
+
+  | Partida           | Experiencia | Qué cuenta                     |
+  | ----------------- | ----------- | ------------------------------ |
+  | Ganar un combate  | De 40 a 70  | Los PS que te quedan           |
+  | Minijuego         | De 20 a 40  | La puntuación, sobre la máxima |
+  | Perder un combate | De 10 a 20  | Los PS que le quitas al rival  |
+
+- **Las 2 primeras partidas del día dan el doble,** sean minijuegos o combates.
 - **Los cuidados no dan experiencia**, pero la multiplican:
 
 | Estado                     | Multiplicador |
 | -------------------------- | ------------- |
-| Alguna necesidad < 25      | ×0            |
+| Felicidad < 25 al terminar | ×0            |
 | Normal                     | ×1            |
 | Todas las necesidades > 70 | ×1,5          |
 
-- **Niveles:** del 1 al 50. Curva: `xpToNextLevel(n) = round(20 × n^1,5)` [Propuesta, se ajustará probando].
-- **Evolución:** a juvenil en el nivel 15 y a adulta en el nivel 30 [Propuesta].
-- **Estadísticas:** PS, ataque, defensa y velocidad. Crecen con el nivel según una base por especie, más los puntos de entrenamiento de los minijuegos (ver 5.7 y 5.8).
+- **Niveles (#22):** del 1 al 100. Pasar del nivel `n` al siguiente cuesta `100 + 8 × n`.
+- **Evolución (#22):** a juvenil en el nivel 16, a adulta en el 36 y a mega en el 70, igual para las tres especies.
+- **Al evolucionar, cada estadística sube su porcentaje de los juegos,** aplicado a lo que tenga en ese momento, con lo entrenado incluido:
+
+  | Evolución                    | Nivel | PS    | Ataque | Defensa | Velocidad |
+  | ---------------------------- | ----- | ----- | ------ | ------- | --------- |
+  | Bulbasaur a Ivysaur          | 16    | +33 % | +25 %  | +26 %   | +33 %     |
+  | Charmander a Charmeleon      | 16    | +49 % | +29 %  | +32 %   | +23 %     |
+  | Squirtle a Wartortle         | 16    | +34 % | +31 %  | +23 %   | +35 %     |
+  | Ivysaur a Venusaur           | 36    | +33 % | +28 %  | +28 %   | +33 %     |
+  | Charmeleon a Charizard       | 36    | +34 % | +35 %  | +32 %   | +25 %     |
+  | Wartortle a Blastoise        | 36    | +34 % | +31 %  | +29 %   | +34 %     |
+  | Venusaur a Mega-Venusaur     | 70    | Igual | +22 %  | +33 %   | Igual     |
+  | Charizard a Mega-Charizard X | 70    | Igual | +34 %  | +20 %   | Igual     |
+  | Blastoise a Mega-Blastoise   | 70    | Igual | +42 %  | +15 %   | Igual     |
+
+  Los PS de la mega se revisan al probar los combates (#36).
+
+- **Premios del tramo final (#22),** sin ventaja en combate:
+  - **Nivel 80:** un paisaje nuevo a elegir y marco plateado para el nombre.
+  - **Nivel 90:** corona, un baile especial al mimarla y una tarjeta con su huella para compartir.
+  - **Nivel 100:** estilo _shiny_, marco dorado y visita de Oak con un diploma y un huevo de oro para la vitrina (5.15).
+- **Estado de forma en el nivel 100 (#18):** como ya no se sube de nivel, entrenar da una pequeña ventaja en los combates, hasta un máximo.
+  - Baja muy despacio, tras unos días sin entrenar.
+  - Solo quita esa ventaja: nunca baja el nivel ni las estadísticas, ni pelea peor de lo normal.
+  - Con alguna necesidad por debajo de 25 queda en pausa, y vuelve al cuidarla.
+  - Los números se deciden al probar los combates (#36).
+- **Estadísticas:** PS, ataque, defensa y velocidad. Crecen con el nivel según una base por especie, más el extra por entrenar (ver 5.7).
 
 ### 5.6 Movimientos
 
@@ -206,33 +263,44 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
 
 **Cada minijuego entrena una estadística concreta.** Así cada jugador configura a su criatura como quiere: dos criaturas de la misma especie pueden acabar muy distintas (una rápida y frágil, otra lenta y resistente).
 
-- Habrá **un minijuego por estadística**: PS, ataque, defensa y velocidad.
+- Habrá **un minijuego por estadística**, y cada uno se llama como lo que mejora: Vida, Ataque, Defensa y Velocidad (#89).
 - **Los minijuegos concretos están pendientes de diseñar.** Cada partida debería durar menos de un minuto.
-- Cada partida da:
-  - **Experiencia** (de 20 a 40 según la puntuación).
-  - **Puntos de entrenamiento** en su estadística (de 1 a 3 según la puntuación) [Propuesta].
-- Además habrá **un minijuego general** que sube todas las estadísticas un poco, pero es **menos eficiente** [Propuesta]:
+- Además habrá **un minijuego general**, que reparte lo ganado entre las cuatro.
 
-  | Minijuego  | Puntos por partida             | Total máximo |
-  | ---------- | ------------------------------ | ------------ |
-  | Específico | 1 a 3 en una estadística       | 3            |
-  | General    | 0,25 a 0,5 en cada estadística | 2            |
+**Las barras (#18).** Hay una barra total y una por estadística, siempre con puntos de experiencia:
 
-  Especializarse es lo más rápido para destacar; el general es cómodo y equilibrado, pero más lento.
+| Partida                      | Barra total | Barras de estadística        |
+| ---------------------------- | ----------- | ---------------------------- |
+| Minijuego de una estadística | Todo        | Todo, en la suya             |
+| Minijuego general            | Todo        | Una cuarta parte en cada una |
+| Combate                      | Todo        | Nada                         |
 
-- El multiplicador de bienestar (×0 / ×1 / ×1,5) se aplica también a los puntos de entrenamiento.
-- **Sin decimales:** internamente los puntos se guardan como **enteros en cuartos** (1 punto = 4 unidades), igual que los precios se guardan en céntimos. Así se evitan errores de coma flotante (`0.1 + 0.2 !== 0.3`). Se dividen entre 4 solo al mostrarlos.
-- Los puntos de entrenamiento se **suman** a las estadísticas base de la especie y a su crecimiento por nivel.
+Por ejemplo, con 40 puntos en el general van 40 a la total y 10 a cada estadística.
 
-### 5.8 Límites del entrenamiento (tope blando)
+- **Al subir de nivel suben las cuatro estadísticas,** y a cada una se le suma un **extra** según los puntos de su barra. Después, esas cuatro barras vuelven a cero y la total sigue con lo que haya sobrado.
+- El juego dice cuánto ha subido cada una, y se puede mirar antes de jugar cuánto va a subir.
+- El multiplicador de bienestar (5.5) se aplica igual a todas las barras.
+- **Sin decimales:** los puntos se guardan como **enteros en cuartos** (1 punto = 4 unidades), igual que los precios se guardan en céntimos. Así se evitan errores de coma flotante (`0.1 + 0.2 !== 0.3`). Se dividen entre 4 solo al mostrarlos.
 
-| Regla                           | Valor [Propuesta]                              | Objetivo                                                                                  |
-| ------------------------------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| Hasta 100 puntos en total       | Coste normal                                   | Que el progreso se note                                                                   |
-| A partir de 100 puntos en total | Cada punto cuesta cada vez más (×2, ×3, ×4...) | Que siempre haya algo por lo que esforzarse, pero cada vez más despacio                   |
-| Máximo por estadística          | 50                                             | Que nunca se puedan tener las 4 al máximo, para mantener la personalidad de cada criatura |
+**Cómo se desbloquean (#89).** Lo que se abre ya no se vuelve a cerrar:
 
-**Por qué un tope blando y no uno duro:** con un tope duro, al llegar a 100 el entrenamiento deja de tener sentido. Sin el máximo por estadística, con tiempo suficiente todas las criaturas acabarían iguales y un amigo que empezara más tarde no podría alcanzar a los demás.
+| Qué                         | Cuándo                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------- |
+| Minijuego general y bayas   | Desde el principio                                                                 |
+| Los otros cuatro minijuegos | De uno en uno: el siguiente, al jugar 3 partidas **al último abierto** (no a otro) |
+| Combates de entrenamiento   | En el nivel 5                                                                      |
+| Combates entre usuarios     | Al ganar 3 combates de entrenamiento                                               |
+
+Lo bloqueado lleva un candado que se puede pulsar y explica qué falta. Al desbloquear cada minijuego, un texto corto dice para qué sirve.
+
+### 5.8 Límites del entrenamiento
+
+**Pendiente (#19).** Las barras sustituyen a los puntos de entrenamiento de antes, y con ellos al tope de 100 puntos y al máximo de 50 por estadística. Falta decidir cuánto vale el extra de cada nivel. Tiene que cumplir dos cosas:
+
+- **Que entrenar sirva hasta el final,** no solo los primeros días.
+- **Que no se puedan tener las cuatro al máximo,** para que cada criatura tenga su personalidad.
+
+Como referencia, en los juegos entrenar da como mucho 63 puntos en una estadística y 127 entre todas al llegar al nivel 100.
 
 ### 5.9 Combate
 
@@ -240,7 +308,10 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
 - **Motor determinista:** una función pura `resolveTurn(state, actions, rng) → newState`.
   - El azar (precisión, críticos) sale de un **generador aleatorio con semilla**.
   - Con la misma semilla y las mismas acciones el resultado es siempre idéntico, así que el servidor puede repetir un combate y validarlo.
-- **Máximo de 30 turnos.** Si se llega al límite, gana quien tenga más porcentaje de PS.
+- **Uno contra uno, hasta que cae uno** (#36). No hay límite de turnos ni empates.
+- **Acierto:** cada movimiento tiene el suyo, como en los juegos. Con un 100 % no falla nunca. Nunca hay dos fallos seguidos ni más de dos por combate.
+- **Críticos [Propuesta]:** al azar e igual de probables para todos: 1 de cada 10, con un 50 % más de daño.
+- **Rivales de la máquina (#32):** para empezar, las tres especies que ya tenemos y sus evoluciones.
 - **Modos:**
   1. Contra la máquina (Fase 3): un rival de nivel parecido.
   2. **Asíncrono contra un amigo (Fase 4):** luchas contra una copia de su criatura, controlada por la máquina.
@@ -334,6 +405,13 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
   - **Limpiar:** aparece una esponja de baño con espuma en estilo anime (`sponge.webp`). Solo cuenta frotar **encima de la criatura** (pasar el dedo por una esquina vacía no suma progreso). Al frotar, la capa sucia se borra por donde pasa la esponja, salen burbujas de espuma y la espuma va cubriendo la esponja hasta completarla. Si la limpieza se queda a medias de noche, no se redibuja el barro mientras no termine. También se puede limpiar con higiene entre 25 y 99 (p. ej. al nacer con 49 y los restos de cáscara, que se atenúan y desaparecen al terminar). Al acabar, la higiene sube a 100, la criatura sonríe unos 2 segundos (incluso si sigue teniendo hambre), salen destellos azul-blancos y el mensaje dice «¡Ha quedado reluciente!».
   - **Mimar:** una luz suave se mueve sobre la cabeza indicando dónde acariciar. Al arrastrar el dedo, la luz sigue al dedo, la criatura se inclina hacia él y salen corazones; si está limpia, cierra los ojos sonriendo (incluso si tiene hambre, y al terminar vuelve a su cara de hambre con la manzana), y si está sucia, conserva su aspecto sucio. A la tercera caricia termina con un arco de corazones durante unos 2 segundos, «¡Qué feliz está {criatura}!» (con el nombre de cada criatura) y +24 de felicidad (si no estaba ya en 100).
 
+### 5.15 Vitrina de recuerdos
+
+- Está en la casa **desde que nace** (#22 y #95), con el trozo de cáscara como primer recuerdo, y tiene un apartado para ella sola.
+- Se va llenando durante todo el juego: la primera evolución, el primer combate ganado, rachas de cuidados, minijuegos…
+- **Lo que falta también se ve,** apagado, con qué es y cómo conseguirlo.
+- La lista completa se decide en la #95.
+
 ## 6. Arquitectura
 
 ### 6.1 Estructura de carpetas [Propuesta]
@@ -390,6 +468,22 @@ Cada criatura es un componente de React que muestra su sprite WebP con fondo tra
 ```
 
 Cada bebé cuenta con **11 sprites** según su pose (`happy`, `normal`, `sad`, `hungry`, `dirty`, `sad-dirty`, `hungry-dirty`, `sleeping`, `sleeping-dirty`, `peeking`, `peeking-dirty`), precargados por especie, más la esponja anime para «Limpiar», los 3 sprites de restos de cáscara anime (mostrados a tamaño mediano `×1,35`), las 3 bayas (con versión mordida y último trozo para Meloc) y las poses de «Comer» por especie (morder/masticar en Bulbasaur; primer y segundo mordisco más masticado en Charmander y Squirtle; y sus equivalentes sucios más sonrisa final sucia), acentos superpuestos combinables (destellos, «zzz» y bocadillo con manzana), llama de la cola de Charmander animada (también durante «Comer») y movimiento por CSS. Los huevos tienen un diseño propio por especie sobre una fogata encendida por capas o apagada. Todas las animaciones se hacen con CSS y respetan `prefers-reduced-motion`.
+
+**Tamaño en la casa (#25),** en porcentaje del ancho de la pantalla y con los pies siempre a la misma altura:
+
+| Bebé | Juvenil | Adulta | Mega |
+| ---- | ------- | ------ | ---- |
+| 43 % | 50 %    | 80 %   | 80 % |
+
+**Tamaño en los combates (#33):** se mantiene el orden real de alturas, pero suavizado con la raíz cuadrada para que las pequeñas se vean bien. Venusaur es el 100 %:
+
+| Familia | Bebé | Juvenil | Adulta | Mega  |
+| ------- | ---- | ------- | ------ | ----- |
+| Planta  | 59 % | 71 %    | 100 %  | 110 % |
+| Fuego   | 55 % | 74 %    | 92 %   | 92 %  |
+| Agua    | 50 % | 71 %    | 89 %   | 89 %  |
+
+El tamaño no da ventaja: solo cambia lo que se ve.
 
 ### 6.4 Guardado
 
@@ -486,20 +580,20 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 #### Fase 2 — Entrenar y evolucionar
 
-| #    | Parte                    | Qué es                                                                  | Capa     | Escribe / revisa |
-| ---- | ------------------------ | ----------------------------------------------------------------------- | -------- | ---------------- |
-| 2.1  | Energía                  | Gasto, recarga con el tiempo y estado de cansancio, con tests           | Lógica   | Autor / Amigo    |
-| 2.2  | Experiencia y niveles    | Curva de niveles y multiplicador de bienestar, con tests                | Lógica   | Autor / Amigo    |
-| 2.3  | Puntos de entrenamiento  | Puntos en cuartos, tope blando y máximo por estadística, con tests      | Lógica   | Autor / Amigo    |
-| 2.4  | Estadísticas finales     | Cálculo con especie + nivel + puntos, con tests                         | Lógica   | Autor / Amigo    |
-| 2.5  | Movimientos              | Datos de movimientos, aprender por nivel y elegir cuál olvidar          | Lógica   | Autor / Amigo    |
-| 2.6  | Evolución                | Cuándo y cómo cambia de fase, con tests                                 | Lógica   | Autor / Amigo    |
-| 2.7  | Diseño de los minijuegos | Definir en papel los 5 minijuegos: mecánica, duración, puntuación       | Diseño   | Juntos           |
-| 2.8  | Minijuegos               | Los 5 minijuegos jugables (se pueden repartir entre los dos)            | Interfaz | Amigo / Autor    |
-| 2.9  | WebP juvenil y adulto    | 6 diseños nuevos con sus ánimos                                         | Interfaz | Amigo / Autor    |
-| 2.10 | Pantallas de progreso    | Energía y cansancio, nivel, aprender movimiento, animación de evolución | Interfaz | Amigo / Autor    |
-| 2.11 | Unirlo todo              | Ampliar `useGame` con todo lo nuevo                                     | Las dos  | Juntos           |
-| 2.12 | Probar y equilibrar      | Jugar y ajustar los números (desgaste, energía, experiencia)            | —        | Juntos           |
+| #    | Parte                    | Qué es                                                                   | Capa     | Escribe / revisa |
+| ---- | ------------------------ | ------------------------------------------------------------------------ | -------- | ---------------- |
+| 2.1  | Energía                  | Gasto, recarga con el tiempo y estado de cansancio, con tests            | Lógica   | Autor / Amigo    |
+| 2.2  | Experiencia y niveles    | Curva de niveles y multiplicador de bienestar, con tests                 | Lógica   | Autor / Amigo    |
+| 2.3  | Puntos de entrenamiento  | Barras por estadística (en cuartos) y extra al subir de nivel, con tests | Lógica   | Autor / Amigo    |
+| 2.4  | Estadísticas finales     | Cálculo con especie + nivel + puntos, con tests                          | Lógica   | Autor / Amigo    |
+| 2.5  | Movimientos              | Datos de movimientos, aprender por nivel y elegir cuál olvidar           | Lógica   | Autor / Amigo    |
+| 2.6  | Evolución                | Cuándo y cómo cambia de fase, con tests                                  | Lógica   | Autor / Amigo    |
+| 2.7  | Diseño de los minijuegos | Definir en papel los 5 minijuegos: mecánica, duración, puntuación        | Diseño   | Juntos           |
+| 2.8  | Minijuegos               | Los 5 minijuegos jugables (se pueden repartir entre los dos)             | Interfaz | Amigo / Autor    |
+| 2.9  | WebP juvenil y adulto    | 6 diseños nuevos con sus ánimos                                          | Interfaz | Amigo / Autor    |
+| 2.10 | Pantallas de progreso    | Energía y cansancio, nivel, aprender movimiento, animación de evolución  | Interfaz | Amigo / Autor    |
+| 2.11 | Unirlo todo              | Ampliar `useGame` con todo lo nuevo                                      | Las dos  | Juntos           |
+| 2.12 | Probar y equilibrar      | Jugar y ajustar los números (desgaste, energía, experiencia)             | —        | Juntos           |
 
 #### Fase 3 — Combatir
 
@@ -581,7 +675,8 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 1. Nombre definitivo del juego (temporal: **EggPocket**, repositorio `egg-pocket`).
 2. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en WebP (1.6).
 3. Diseñar los 5 minijuegos (uno por estadística y uno general).
-4. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
+4. Cuánto vale el extra por entrenar (#19), los movimientos (#21) y los números del estado de forma (5.5).
+5. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
 
    |                                     | Privado                                            | Público                              |
    | ----------------------------------- | -------------------------------------------------- | ------------------------------------ |
@@ -599,4 +694,5 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 **Para quien construya (ajustable sin cambiar el diseño):**
 
 - Valores exactos de desgaste, energía, experiencia y estadísticas (se equilibran probando).
+- Al programar la #18: a qué hora empieza el día para las 2 partidas con el doble, y cómo se redondea al aplicar ×1,5.
 - Diseño visual de las pantallas.
