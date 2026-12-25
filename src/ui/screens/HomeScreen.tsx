@@ -17,7 +17,8 @@ import type {
   Creature as CreatureData,
   Timestamp,
 } from '../../game/types.ts'
-import { HabitatBackground } from '../backgrounds/index.ts'
+import { useThemeColor } from '../../hooks/useThemeColor.ts'
+import { HabitatBackground, SKY_TOP_COLORS } from '../backgrounds/index.ts'
 import {
   CareActionBar,
   CarePromptBar,
@@ -32,7 +33,7 @@ import {
   PET_MESSAGE_GUIDE,
   PetInteraction,
 } from '../creatures/index.ts'
-import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
+import { BOTTOM_BAR_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
 export interface HomeScreenProps {
   creature: CreatureData
@@ -83,6 +84,7 @@ export function HomeScreen({
     sleepTime &&
     ((wakingFor === null && isAsleep(now, energy, awakeUntil)) || peeking)
   const timeOfDay = getTimeOfDay(now)
+  useThemeColor(SKY_TOP_COLORS[creature.speciesId][timeOfDay])
   const mood = calculateMood(needs, {
     isNight: sleepTime,
     awakeAtNight: !sleeping,
@@ -229,7 +231,7 @@ export function HomeScreen({
         now={now}
         className="min-h-0 flex-1"
       >
-        <div className="flex h-full flex-col justify-between p-3">
+        <div className="flex h-full flex-col justify-between p-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
           <div>
             <StatusPanel
               name={creature.nickname}
@@ -258,7 +260,7 @@ export function HomeScreen({
           </div>
         </div>
       </HabitatBackground>
-      <div className="grid shrink-0 p-4">
+      <div className={`grid shrink-0 ${BOTTOM_BAR_CLASS}`}>
         <div
           className={`col-start-1 row-start-1 ${
             activeCare !== null ? 'invisible pointer-events-none' : ''

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import html from '../index.html?raw'
 import manifestText from '../public/manifest.webmanifest?raw'
+import css from './index.css?raw'
+import { SCREEN_BACKGROUND_CLASS } from './ui/screens/metadata.ts'
 
 interface ManifestIcon {
   src: string
@@ -147,5 +149,52 @@ describe('instalar el juego como app', () => {
     expect(attribute('name="theme-color"', 'content')).toBe(
       manifest.theme_color,
     )
+  })
+})
+
+/**
+ * En el iPhone la franja de la hora no hace caso a `theme-color`: copia el fondo
+ * del marco del juego o el de la página (#107). Los tres tienen que ser iguales.
+ */
+describe('color de la franja de arriba', () => {
+  it('el fondo de la página es el de la barra', () => {
+    const body = css.match(/\n {2}body \{([^}]*)\}/)?.[1] ?? ''
+
+    expect(body).toContain(`background-color: ${manifest.theme_color};`)
+  })
+
+  it('el fondo de las pantallas es el de la barra', () => {
+    expect(SCREEN_BACKGROUND_CLASS).toBe(`bg-[${manifest.theme_color}]`)
+  })
+})
+
+describe('el juego por debajo de la hora en el iPhone', () => {
+  const viewport = attribute('name="viewport"', 'content')
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? ''
+
+  /** El `viewport` que queda al abrir la página en ese móvil. */
+  function viewportWith(standalone: boolean | undefined): string | undefined {
+    const meta = { content: viewport }
+    // oxlint-disable-next-line no-new-func
+    new Function('navigator', 'document', script)(
+      { standalone },
+      { querySelector: () => meta },
+    )
+    return meta.content
+  }
+
+  it('pide la franja transparente', () => {
+    expect(attribute('name="apple-mobile-web-app-capable"', 'content')).toBe(
+      'yes',
+    )
+    expect(
+      attribute('name="apple-mobile-web-app-status-bar-style"', 'content'),
+    ).toBe('black-translucent')
+  })
+
+  it('ocupa toda la pantalla solo en el iPhone con la app instalada', () => {
+    expect(viewportWith(true)).toBe(`${viewport}, viewport-fit=cover`)
+    expect(viewportWith(false)).toBe(viewport)
+    expect(viewportWith(undefined)).toBe(viewport)
   })
 })

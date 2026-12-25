@@ -4,7 +4,7 @@ import charmanderLava from '../../assets/backgrounds/charmander-lava.webp'
 import moon from '../../assets/backgrounds/moon.webp'
 import moonShadow from '../../assets/backgrounds/moon-shadow.webp'
 import squirtleDay from '../../assets/backgrounds/squirtle-day.webp'
-import type { SpeciesId } from '../../game/types.ts'
+import type { SpeciesId, TimeOfDay } from '../../game/types.ts'
 
 /** Fondos diurnos en WebP por especie (la tarde y la noche se tiñen por CSS). */
 export const BACKGROUND_ASSETS: Readonly<Record<SpeciesId, string>> = {
@@ -18,6 +18,18 @@ export const SKY_COLORS: Readonly<Record<SpeciesId, string>> = {
   bulbasaur: '#7bc8f1',
   charmander: '#379ce7',
   squirtle: '#70baeb',
+}
+
+/**
+ * El color del borde de arriba del cielo, ya con el filtro y el tinte de cada momento.
+ * Medidos en pantalla: si cambian `SKY_COLORS`, los filtros o los tintes, se vuelven a medir.
+ */
+export const SKY_TOP_COLORS: Readonly<
+  Record<SpeciesId, Readonly<Record<TimeOfDay, string>>>
+> = {
+  bulbasaur: { day: '#7bc8f1', afternoon: '#769ebf', night: '#141d3a' },
+  charmander: { day: '#379ce7', afternoon: '#4682b4', night: '#0e1838' },
+  squirtle: { day: '#70baeb', afternoon: '#6e96bb', night: '#131c39' },
 }
 
 /** Color de la última fila de cada paisaje: prolonga el suelo por debajo del dibujo. */

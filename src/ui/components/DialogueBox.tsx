@@ -14,6 +14,12 @@ export interface DialogueBoxProps {
 }
 
 /**
+ * Recoge los toques de toda la pantalla menos los 8 px de arriba: el iPhone mira ahí
+ * para elegir el color de la franja de la hora, y tiene que encontrar el marco del juego.
+ */
+const TAP_ANYWHERE_CLASS = 'after:fixed after:inset-0 after:top-2'
+
+/**
  * Caja de diálogo estilo Pokémon clásico con borde oscuro y marco interior beige.
  * Si recibe `onClick`, actúa como botón táctil y muestra por defecto el triángulo para avanzar.
  */
@@ -66,7 +72,7 @@ export function DialogueBox({
         type="button"
         onClick={isDone ? onClick : finish}
         aria-label={ariaLabel}
-        className={`min-h-11 cursor-pointer text-left transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${tapAnywhere ? 'after:fixed after:inset-0' : ''} ${baseClass}`}
+        className={`min-h-11 cursor-pointer text-left transition motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500 ${tapAnywhere ? TAP_ANYWHERE_CLASS : ''} ${baseClass}`}
       >
         <span className="block">{content}</span>
         {indicator}
@@ -79,7 +85,7 @@ export function DialogueBox({
       role="status"
       aria-live="polite"
       onClick={isDone ? undefined : finish}
-      className={`${tapAnywhere && !isDone ? 'after:fixed after:inset-0' : ''} ${baseClass}`.trim()}
+      className={`${tapAnywhere && !isDone ? TAP_ANYWHERE_CLASS : ''} ${baseClass}`.trim()}
     >
       <div>{content}</div>
       {indicator}

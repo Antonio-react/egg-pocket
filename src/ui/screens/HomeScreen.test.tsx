@@ -4,6 +4,7 @@ import { createCreature, hatchCreature } from '../../game/creature.ts'
 import { HATCH_DURATION_MS } from '../../game/egg.ts'
 import type { Creature } from '../../game/types.ts'
 import { HomeScreen } from './HomeScreen.tsx'
+import { BOTTOM_BAR_CLASS } from './metadata.ts'
 
 /** Hora local del 18 de diciembre de 2026. */
 function at(hour: number): number {
@@ -43,6 +44,16 @@ describe('HomeScreen', () => {
     expect(markup).toContain('Comer')
     expect(markup).toContain('Limpiar')
     expect(markup).toContain('Mimar')
+  })
+
+  it('con la app instalada, los botones no quedan pegados al borde de abajo', () => {
+    expect(renderHome(newborn(DAY), DAY)).toContain(BOTTOM_BAR_CLASS)
+  })
+
+  it('el cuadro del nombre queda por debajo de la hora del iPhone', () => {
+    expect(renderHome(newborn(DAY), DAY)).toContain(
+      'pt-[calc(0.75rem+env(safe-area-inset-top))]',
+    )
   })
 
   it('el cuadro sale abierto justo después de la eclosión y cerrado si no', () => {

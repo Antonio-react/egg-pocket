@@ -179,7 +179,7 @@ export function HabitatBackground({
 
           <div
             data-testid="moon-slot"
-            className="pointer-events-none absolute top-[8%] right-[8%]"
+            className="pointer-events-none absolute top-[calc(8%+env(safe-area-inset-top))] right-[8%]"
           >
             <Moon phase={resolvedMoonPhase} className="h-12 w-12" />
           </div>

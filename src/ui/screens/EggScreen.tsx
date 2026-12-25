@@ -15,11 +15,12 @@ import {
 } from '../../game/eggMessage.ts'
 import { getSpecies } from '../../game/data/species.ts'
 import type { EggState, SpeciesId, Timestamp } from '../../game/types.ts'
-import { HabitatBackground } from '../backgrounds/index.ts'
+import { useThemeColor } from '../../hooks/useThemeColor.ts'
+import { HabitatBackground, SKY_TOP_COLORS } from '../backgrounds/index.ts'
 import { ActionButton, DialogueBox, DialogueSlot } from '../components/index.ts'
 import { formatClock } from '../components/metadata.ts'
 import { Egg, HatchAnimation, type HatchStage } from '../creatures/index.ts'
-import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
+import { BOTTOM_BAR_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
 export interface EggScreenProps {
   species: SpeciesId
@@ -57,6 +58,7 @@ export function EggScreen({
   // por si quiere quedarse un rato mirando a su criatura.
   const [hatchDone, setHatchDone] = useState(false)
   const warmHintShown = warmHintTap > 0
+  useThemeColor(SKY_TOP_COLORS[species].night)
 
   useEffect(() => {
     if (warmHintTap === 0) return
@@ -117,16 +119,17 @@ export function EggScreen({
   // Con la flecha, el toque vale en toda la pantalla: por encima del paisaje.
   const bottom = (
     <div
-      className={`relative flex flex-col gap-3 p-4 ${hatchDone ? 'z-20' : ''}`}
+      className={`relative flex flex-col gap-3 ${BOTTOM_BAR_CLASS} ${hatchDone ? 'z-20' : ''}`}
     >
       {/* Sobre el suelo, el cuadro se apoya junto a la cuenta: el hueco que sobra es más suelo. */}
       <DialogueSlot reserve={allMessages} align="bottom">
         {!hatched && dialogue}
       </DialogueSlot>
-      {/* Al eclosionar se esconden, pero guardan su sitio para que el huevo no se mueva. */}
+      {/* Al eclosionar se esconden, pero guardan su sitio para que el huevo no se mueva.
+          El margen centra «Dar calor» a la altura de los botones de la casa, más altos. */}
       <div
         aria-hidden={hatched || undefined}
-        className={`flex flex-col gap-3 ${hatched ? 'invisible' : ''}`}
+        className={`mb-4 flex flex-col gap-3 max-[374px]:mb-5 ${hatched ? 'invisible' : ''}`}
       >
         <p className="font-pixel-body text-center text-[22px] leading-none text-[#c9cbe0] tabular-nums">
           Nacerá en{' '}
@@ -149,7 +152,11 @@ export function EggScreen({
         />
       </div>
       {/* Con el huevo listo ya no queda nada debajo: el cuadro baja al fondo. */}
-      {hatched && <div className="absolute inset-x-4 bottom-4">{dialogue}</div>}
+      {hatched && (
+        <div className="absolute inset-x-4 bottom-[max(1rem,calc(env(safe-area-inset-bottom)+2px))]">
+          {dialogue}
+        </div>
+      )}
     </div>
   )
 

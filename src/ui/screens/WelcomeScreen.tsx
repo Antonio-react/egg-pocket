@@ -1,7 +1,11 @@
 import { useState } from 'react'
 import { normalizePlayerName } from '../../game/playerName.ts'
 import { DialogueBox } from '../components/index.ts'
-import { OAK_PANEL_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
+import {
+  BOTTOM_BAR_CLASS,
+  OAK_PANEL_CLASS,
+  SCREEN_BACKGROUND_CLASS,
+} from './metadata.ts'
 import { OakScene } from './OakScene.tsx'
 import { PlayerNameForm } from './PlayerNameForm.tsx'
 
@@ -31,7 +35,13 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
       className={`mx-auto flex h-full w-full max-w-md flex-col ${SCREEN_BACKGROUND_CLASS}`}
     >
       <OakScene />
-      <div className={isLastStep ? 'flex flex-col gap-4 p-4' : OAK_PANEL_CLASS}>
+      <div
+        className={
+          isLastStep
+            ? `flex flex-col gap-4 ${BOTTOM_BAR_CLASS}`
+            : OAK_PANEL_CLASS
+        }
+      >
         <DialogueBox
           tapAnywhere
           onClick={isLastStep ? undefined : () => setStep(step + 1)}
