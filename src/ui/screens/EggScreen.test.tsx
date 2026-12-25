@@ -10,6 +10,7 @@ import type { EggState } from '../../game/types.ts'
 // El CSS como texto, para comprobar las animaciones.
 import css from '../../index.css?raw'
 import { EggScreen } from './EggScreen.tsx'
+import eggScreenSource from './EggScreen.tsx?raw'
 import { BOTTOM_BAR_CLASS } from './metadata.ts'
 
 const NOW = 1_700_000_000_000
@@ -317,6 +318,17 @@ describe('EggScreen', () => {
 
     expect(markup).toContain('aria-label="Abrir el huevo"')
     expect(markup).toContain('alt="Fogata apagada"')
+  })
+
+  // Solo sale al tocar el huevo, así que aquí se mira en el código dónde está.
+  it('el destello va en la parte de abajo, fuera del paisaje y detrás del cuadro', () => {
+    const bottom =
+      eggScreenSource.match(/const bottom = \(([\s\S]*?)\n {2}\)\n/)?.[1] ?? ''
+
+    expect(bottom).toMatch(/\{hatching && \(\s*<div[^>]*animate-hatch-flash/)
+    expect(bottom.indexOf('animate-hatch-flash')).toBeLessThan(
+      bottom.indexOf('<DialogueSlot'),
+    )
   })
 
   it('el huevo no se puede tocar antes de la hora', () => {

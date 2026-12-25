@@ -121,6 +121,15 @@ export function EggScreen({
     <div
       className={`relative flex flex-col gap-3 ${BOTTOM_BAR_CLASS} ${hatchDone ? 'z-20' : ''}`}
     >
+      {/* Destello de la eclosión: cubre la pantalla un instante, por detrás del cuadro.
+          Va aquí y no en el paisaje, que recorta lo que se sale: Safari cortaba el
+          destello ahí y el suelo se quedaba oscuro. */}
+      {hatching && (
+        <div
+          aria-hidden="true"
+          className="animate-hatch-flash pointer-events-none fixed inset-0 bg-white opacity-0"
+        />
+      )}
       {/* Sobre el suelo, el cuadro se apoya junto a la cuenta: el hueco que sobra es más suelo. */}
       <DialogueSlot reserve={allMessages} align="bottom">
         {!hatched && dialogue}

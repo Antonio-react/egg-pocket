@@ -5,6 +5,13 @@ import type { SaveRepository } from '../../storage/SaveRepository.ts'
 import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 import { ScreenFrame } from './ScreenFrame.tsx'
 
+const keyboard = vi.hoisted(() => ({
+  area: null as { top: number; height: number } | null,
+}))
+vi.mock('../../hooks/useVisibleArea.ts', () => ({
+  useVisibleArea: () => keyboard.area,
+}))
+
 /** Las clases de cada etiqueta que envuelve el contenido, de fuera adentro. */
 function frameClasses(html: string): string[][] {
   return [...html.matchAll(/class="([^"]*)"/g)].map((match) =>
@@ -30,8 +37,9 @@ describe('alto de la pantalla', () => {
       renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
     )
 
-    expect(frames).toHaveLength(3)
-    frames.slice(0, 2).forEach(expectWindowHeight)
+    // Solo las dos capas del marco: sin sombra detrás de la hora.
+    expect(frames).toHaveLength(2)
+    frames.forEach(expectWindowHeight)
   })
 
   it('nunca es más alto que la zona visible', () => {
@@ -50,13 +58,27 @@ describe('alto de la pantalla', () => {
     expect(frames[1]).toContain('[@media(display-mode:standalone)]:max-h-none')
   })
 
-  it('la sombra de la hora mide 0 si no hay nada encima del juego y no estorba al tocar', () => {
+  // El iPhone no cuenta la franja de la hora en `inset-0`: faltaban 62 px abajo (#107).
+  const IPHONE =
+    '[@media(display-mode:standalone)]:supports-[-webkit-touch-callout:none]:'
+
+  it('en el iPhone instalado llega hasta el final de la pantalla, con los velos', () => {
     const frames = frameClasses(
       renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
     )
 
-    expect(frames[2]).toContain('h-[calc(env(safe-area-inset-top)*1.25)]')
-    expect(frames[2]).toContain('pointer-events-none')
+    expect(frames[1]).toContain(`${IPHONE}min-h-screen`)
+    // Así los `fixed` de dentro (fundido, destello) miden lo mismo que el juego.
+    expect(frames[1]).toContain(`${IPHONE}transform-[translateZ(0)]`)
+  })
+
+  it('con el teclado abierto manda el hueco que deja, también en el iPhone', () => {
+    keyboard.area = { top: 0, height: 560 }
+    const html = renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>)
+    keyboard.area = null
+
+    expect(html).toContain('height:560px')
+    expect(html).not.toContain('min-h-screen')
   })
 
   it('todo el marco lleva el fondo del juego, que es el que copia el iPhone arriba', () => {
