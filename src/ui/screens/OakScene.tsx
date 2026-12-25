@@ -12,8 +12,10 @@ const STAGE_CLASS =
 /**
  * Alto de Oak al fondo: lo que queda libre encima de los huevos. Ellos ocupan un
  * 30 % del escenario más unos 68 px del nombre, la flecha y el hueco con el círculo.
+ * En el iPhone instalado también se resta la franja de la hora, que va por encima.
  */
-const BACK_HEIGHT_CLASS = '[--oak-back:calc(64cqh-62px)]'
+const BACK_HEIGHT_CLASS =
+  '[--oak-back:calc(64cqh-62px-env(safe-area-inset-top)*0.96)]'
 
 /**
  * Centra a Oak con su plataforma: el mismo espacio encima de su cabeza que debajo de
