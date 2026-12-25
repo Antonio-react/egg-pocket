@@ -49,11 +49,13 @@ function isNewerVersion(value: unknown): boolean {
   )
 }
 
+/** `key` es el nombre con el que se guarda: cada nombre es una partida distinta. */
 export function createLocalRepository(
   storage: Pick<Storage, 'getItem' | 'setItem'>,
+  key = SAVE_KEY,
 ): SaveRepository {
   function readStored(): unknown {
-    const text = storage.getItem(SAVE_KEY)
+    const text = storage.getItem(key)
     const data = text === null ? null : parseJson(text)
 
     if (isNewerVersion(data)) {
@@ -73,7 +75,7 @@ export function createLocalRepository(
     async save(data) {
       // Otra pestaña ya actualizada puede haber guardado con un formato más nuevo.
       readStored()
-      storage.setItem(SAVE_KEY, JSON.stringify(data))
+      storage.setItem(key, JSON.stringify(data))
     },
   }
 }

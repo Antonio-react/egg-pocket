@@ -6,7 +6,8 @@ import {
   RETRO_BUTTON_ENABLED_CLASS,
   RETRO_FRAME_CLASS,
 } from '../ui/components/metadata.ts'
-import { getNextMoment, TEST_MOMENT_PARAM, TEST_MOMENTS } from './testClock.ts'
+import { getNextMoment, TEST_MOMENTS } from './testClock.ts'
+import { getTestGameUrl } from './testGame.ts'
 import { advanceTime, clearPetCooldown } from './timeTravel.ts'
 
 const MINUTE_MS = 60 * 1000
@@ -99,7 +100,7 @@ export interface TestPageProps {
 /**
  * Página de pruebas (`?pruebas`): el juego dentro de un móvil, con botones para
  * adelantar el tiempo, verlo de día, de tarde o de noche y revisar cada pantalla sin
- * esperar. Cambia la partida guardada en este navegador.
+ * esperar. Usa su propia partida: la del juego no se toca.
  */
 export function TestPage({ repository }: TestPageProps) {
   // En un móvil de verdad, el juego ocupa todo el ancho; en el ordenador, un móvil de 375.
@@ -230,7 +231,7 @@ export function TestPage({ repository }: TestPageProps) {
       <iframe
         key={round}
         title="El juego"
-        src={moment === null ? '/' : `/?${TEST_MOMENT_PARAM}=${moment}`}
+        src={getTestGameUrl(moment)}
         className={
           size
             ? 'box-content rounded-[28px] border-8 border-[#191b29] bg-[#2b2b2e]'
@@ -244,8 +245,8 @@ export function TestPage({ repository }: TestPageProps) {
         De noche (desde las 19:00 en invierno, las 21:00 en primavera y otoño y
         las 22:00 en verano) la criatura duerme. El botón «Día · Tarde · Noche»
         cambia el momento sin tocar las barras; al recargar esta página vuelve
-        la hora real. Los demás botones cambian la partida guardada en este
-        navegador.
+        la hora real. Los demás botones cambian solo la partida de pruebas: la
+        de tu juego no se toca.
       </p>
       <p className="max-w-xl text-center text-xs">
         De 23:00 a 7:00 las barras bajan a la mitad. Los botones de minutos y

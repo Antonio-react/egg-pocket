@@ -57,6 +57,42 @@ function makeCreature(overrides: Partial<Creature> = {}): Creature {
   }
 }
 
+describe('dónde se guarda', () => {
+  it('la partida del juego conserva su nombre: cambiarlo borraría las que ya existen', async () => {
+    const storage = createFakeStorage()
+
+    await createLocalRepository(storage).save(NEW_GAME)
+
+    expect(storage.getItem('egg-pocket:save')).toBe(JSON.stringify(NEW_GAME))
+  })
+
+  it('dos partidas con nombres distintos no se tocan', async () => {
+    const storage = createFakeStorage()
+    const game = createLocalRepository(storage)
+    const other = createLocalRepository(storage, 'otra-partida')
+    const mine: SaveData = { ...NEW_GAME, creature: makeCreature() }
+    const theirs: SaveData = { ...NEW_GAME, playerName: 'Oak' }
+
+    await game.save(mine)
+    expect(await other.load()).toEqual(NEW_GAME)
+
+    await other.save(theirs)
+    expect(await game.load()).toEqual(mine)
+    expect(await other.load()).toEqual(theirs)
+  })
+
+  it('una versión posterior en otra partida no impide guardar esta', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, NEWER_SAVE)
+    const other = createLocalRepository(storage, 'otra-partida')
+
+    await other.save(NEW_GAME)
+
+    expect(await other.load()).toEqual(NEW_GAME)
+    expect(storage.getItem(SAVE_KEY)).toBe(NEWER_SAVE)
+  })
+})
+
 describe('load', () => {
   it('devuelve una partida nueva si no hay nada guardado', async () => {
     const repository = createLocalRepository(createFakeStorage())
