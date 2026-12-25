@@ -34,11 +34,15 @@
   /*
     Solo en el iPhone con la app instalada. Todo el juego es `fixed` y eso no da alto
     a la página: acababa 62 px antes que la pantalla y el iPhone cortaba ahí el juego.
+    Al medir más, se podía arrastrar con el dedo y asomaba el fondo: `touch-action` lo
+    impide (deja ampliar con dos dedos) y `overscroll-behavior` quita el rebote.
   */
   @media (display-mode: standalone) {
     @supports (-webkit-touch-callout: none) {
       html {
         min-height: 100vh;
+        touch-action: pinch-zoom;
+        overscroll-behavior: none;
       }
     }
   }

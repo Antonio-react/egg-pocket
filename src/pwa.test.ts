@@ -176,6 +176,14 @@ describe('el juego por debajo de la hora en el iPhone', () => {
     )
   })
 
+  // Al medir más, el iPhone dejaba arrastrar la página y asomaba el fondo.
+  it('la página no se arrastra con el dedo, pero se puede ampliar', () => {
+    const html = css.match(/html \{([^}]*min-height: 100vh;[^}]*)\}/)?.[1] ?? ''
+
+    expect(html).toContain('touch-action: pinch-zoom;')
+    expect(html).toContain('overscroll-behavior: none;')
+  })
+
   const viewport = attribute('name="viewport"', 'content')
   const script = html.match(/<script>([\s\S]*?)<\/script>/)?.[1] ?? ''
 
