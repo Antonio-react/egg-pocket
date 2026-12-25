@@ -40,12 +40,6 @@ export function ScreenFrame({ children }: ScreenFrameProps) {
       >
         {children}
       </div>
-      {/* Sombra detrás de la hora, que en el iPhone sale en blanco: sin ella no se lee
-          con Oak ni de día. Donde no hay nada encima del juego, mide 0. */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none fixed inset-x-0 top-0 z-40 mx-auto h-[calc(env(safe-area-inset-top)*1.25)] max-w-md bg-linear-to-b from-black/25 to-transparent"
-      />
     </div>
   )
 }

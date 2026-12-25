@@ -37,8 +37,9 @@ describe('alto de la pantalla', () => {
       renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
     )
 
-    expect(frames).toHaveLength(3)
-    frames.slice(0, 2).forEach(expectWindowHeight)
+    // Solo las dos capas del marco: sin sombra detrás de la hora.
+    expect(frames).toHaveLength(2)
+    frames.forEach(expectWindowHeight)
   })
 
   it('nunca es más alto que la zona visible', () => {
@@ -78,15 +79,6 @@ describe('alto de la pantalla', () => {
 
     expect(html).toContain('height:560px')
     expect(html).not.toContain('min-h-screen')
-  })
-
-  it('la sombra de la hora mide 0 si no hay nada encima del juego y no estorba al tocar', () => {
-    const frames = frameClasses(
-      renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
-    )
-
-    expect(frames[2]).toContain('h-[calc(env(safe-area-inset-top)*1.25)]')
-    expect(frames[2]).toContain('pointer-events-none')
   })
 
   it('todo el marco lleva el fondo del juego, que es el que copia el iPhone arriba', () => {
