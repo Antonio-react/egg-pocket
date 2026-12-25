@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useThemeColor } from '../../hooks/useThemeColor.ts'
 import oak from '../../assets/oak/oak.webp'
 
 const LAB_BACKGROUND_CLASS =
@@ -11,8 +12,10 @@ const STAGE_CLASS =
 /**
  * Alto de Oak al fondo: lo que queda libre encima de los huevos. Ellos ocupan un
  * 30 % del escenario más unos 68 px del nombre, la flecha y el hueco con el círculo.
+ * En el iPhone instalado también se resta la franja de la hora, que va por encima.
  */
-const BACK_HEIGHT_CLASS = '[--oak-back:calc(64cqh-62px)]'
+const BACK_HEIGHT_CLASS =
+  '[--oak-back:calc(64cqh-62px-env(safe-area-inset-top)*0.96)]'
 
 /**
  * Centra a Oak con su plataforma: el mismo espacio encima de su cabeza que debajo de
@@ -47,8 +50,13 @@ export interface OakSceneProps {
   oakPosition?: OakPosition
 }
 
+/** El color de arriba de `LAB_BACKGROUND_CLASS`. */
+export const LAB_TOP_COLOR = '#d3e6e1'
+
 /** Escenario del laboratorio con el profesor Oak; encima se coloca lo que pida cada pantalla. */
 export function OakScene({ children, oakPosition = 'center' }: OakSceneProps) {
+  useThemeColor(LAB_TOP_COLOR)
+
   return (
     <div
       className={`relative min-h-0 flex-1 overflow-hidden @container-size ${LAB_BACKGROUND_CLASS}`}

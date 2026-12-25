@@ -2,6 +2,7 @@ export {
   BACKGROUND_ASSETS,
   getBackgroundAsset,
   getLavaOverlayAsset,
+  SKY_TOP_COLORS,
 } from './assets.ts'
 export {
   HabitatBackground,

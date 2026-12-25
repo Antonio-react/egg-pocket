@@ -1,0 +1,76 @@
+import { renderToStaticMarkup } from 'react-dom/server'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { createCreature, hatchCreature } from '../../game/creature.ts'
+import { createEgg, HATCH_DURATION_MS } from '../../game/egg.ts'
+import type { SpeciesId } from '../../game/types.ts'
+import { SKY_COLORS, SKY_TOP_COLORS } from '../backgrounds/assets.ts'
+import { EggScreen } from './EggScreen.tsx'
+import { HomeScreen } from './HomeScreen.tsx'
+import oakSource from './OakScene.tsx?raw'
+import { LAB_TOP_COLOR, OakScene } from './OakScene.tsx'
+
+const useThemeColor = vi.hoisted(() => vi.fn<(color: string) => void>())
+vi.mock('../../hooks/useThemeColor.ts', () => ({ useThemeColor }))
+
+const SPECIES: SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
+
+/** Hora local del 18 de diciembre de 2026: a las 17 es por la tarde. */
+function at(hour: number): number {
+  return new Date(2026, 11, 18, hour).getTime()
+}
+
+describe('color de la franja de la hora en Android', () => {
+  beforeEach(() => useThemeColor.mockClear())
+
+  it.each(SPECIES)('en la casa de %s sigue al cielo de cada momento', (id) => {
+    for (const [hour, moment] of [
+      [12, 'day'],
+      [17, 'afternoon'],
+      [23, 'night'],
+    ] as const) {
+      const now = at(hour)
+      const creature = hatchCreature(
+        createCreature('c1', id, now - HATCH_DURATION_MS),
+        now,
+      )
+      renderToStaticMarkup(
+        <HomeScreen
+          creature={creature}
+          now={now}
+          justHatched={false}
+          onCareAction={() => {}}
+        />,
+      )
+
+      expect(useThemeColor).toHaveBeenLastCalledWith(SKY_TOP_COLORS[id][moment])
+    }
+  })
+
+  it.each(SPECIES)('con el huevo de %s siempre es de noche', (id) => {
+    const now = at(12)
+    renderToStaticMarkup(
+      <EggScreen
+        species={id}
+        egg={createEgg(now)}
+        now={now}
+        onWarm={() => {}}
+        onHatch={() => {}}
+      />,
+    )
+
+    expect(useThemeColor).toHaveBeenLastCalledWith(SKY_TOP_COLORS[id].night)
+  })
+
+  it('con Oak es el color de arriba de su laboratorio', () => {
+    renderToStaticMarkup(<OakScene />)
+
+    expect(useThemeColor).toHaveBeenLastCalledWith(LAB_TOP_COLOR)
+    expect(oakSource).toContain(`bg-[linear-gradient(${LAB_TOP_COLOR},`)
+  })
+
+  it('de día no hay filtro: es el color del cielo tal cual', () => {
+    for (const id of SPECIES) {
+      expect(SKY_TOP_COLORS[id].day).toBe(SKY_COLORS[id])
+    }
+  })
+})

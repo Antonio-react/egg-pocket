@@ -6,9 +6,11 @@ export interface VisibleArea {
   height: number
 }
 
+/** Ningún teclado mide menos; lo que falte por debajo de esto es una barra del móvil. */
+const MIN_KEYBOARD_HEIGHT = 100
+
 /**
- * Trozo de la pantalla que no tapa el teclado del móvil, o `null` si todavía no
- * ha cambiado.
+ * Trozo de la pantalla que no tapa el teclado del móvil, o `null` si no hay teclado.
  *
  * En iPhone, el teclado no encoge la página: la tapa y desplaza lo que se ve.
  * Por eso hace falta saber dónde empieza la zona visible, además de su alto.
@@ -38,6 +40,14 @@ export function useVisibleArea(): VisibleArea | null {
         window.scrollTo(0, 0)
       }
       lastHeight = viewport.height
+
+      // Sin teclado mandan los bordes de la ventana: con la app instalada, el iPhone
+      // no cuenta aquí la franja de la hora y sobraría un hueco abajo.
+      const hidden = document.documentElement.clientHeight - height
+      if (top === 0 && hidden < MIN_KEYBOARD_HEIGHT) {
+        setArea(null)
+        return
+      }
 
       setArea((current) =>
         current?.top === top && current.height === height

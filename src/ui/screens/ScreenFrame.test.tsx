@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
 import { App } from '../../App.tsx'
 import type { SaveRepository } from '../../storage/SaveRepository.ts'
+import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 import { ScreenFrame } from './ScreenFrame.tsx'
 
 /** Las clases de cada etiqueta que envuelve el contenido, de fuera adentro. */
@@ -29,8 +30,8 @@ describe('alto de la pantalla', () => {
       renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
     )
 
-    expect(frames).toHaveLength(2)
-    frames.forEach(expectWindowHeight)
+    expect(frames).toHaveLength(3)
+    frames.slice(0, 2).forEach(expectWindowHeight)
   })
 
   it('nunca es más alto que la zona visible', () => {
@@ -39,6 +40,33 @@ describe('alto de la pantalla', () => {
     )
 
     expect(frames[1]).toContain('max-h-dvh')
+  })
+
+  it('instalada no usa el tope: en el iPhone dejaría un hueco abajo', () => {
+    const frames = frameClasses(
+      renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
+    )
+
+    expect(frames[1]).toContain('[@media(display-mode:standalone)]:max-h-none')
+  })
+
+  it('la sombra de la hora mide 0 si no hay nada encima del juego y no estorba al tocar', () => {
+    const frames = frameClasses(
+      renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
+    )
+
+    expect(frames[2]).toContain('h-[calc(env(safe-area-inset-top)*1.25)]')
+    expect(frames[2]).toContain('pointer-events-none')
+  })
+
+  it('todo el marco lleva el fondo del juego, que es el que copia el iPhone arriba', () => {
+    const frames = frameClasses(
+      renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
+    )
+
+    frames
+      .slice(0, 2)
+      .forEach((classes) => expect(classes).toContain(SCREEN_BACKGROUND_CLASS))
   })
 
   it('la pantalla de carga también se ajusta a la ventana', () => {

@@ -10,6 +10,7 @@ import type { EggState } from '../../game/types.ts'
 // El CSS como texto, para comprobar las animaciones.
 import css from '../../index.css?raw'
 import { EggScreen } from './EggScreen.tsx'
+import { BOTTOM_BAR_CLASS } from './metadata.ts'
 
 const NOW = 1_700_000_000_000
 
@@ -46,6 +47,23 @@ describe('EggScreen', () => {
     expect(markup).toContain(EGG_COLD_MESSAGE)
     expect(markup).toContain('Dar calor')
     expect(markup).not.toContain('disabled')
+  })
+
+  it('con la app instalada, «Dar calor» no queda pegado al borde de abajo', () => {
+    expect(renderEgg(createEgg(NOW))).toContain(BOTTOM_BAR_CLASS)
+  })
+
+  // El hueco de abajo sale solo del margen común: así acaba donde los de la casa.
+  it('«Dar calor» acaba a la misma altura que los botones de la casa', () => {
+    expect(renderEgg(createEgg(NOW))).toMatch(
+      /class="flex flex-col gap-3 *"><p[^>]*>Nacerá en/,
+    )
+  })
+
+  it('con el huevo listo, el cuadro de abajo sube lo mismo que el botón', () => {
+    const markup = renderEgg(createEgg(NOW), NOW + 2 * 60 * 60_000)
+
+    expect(markup).toContain('bottom-[calc(1rem+env(safe-area-inset-bottom))]')
   })
 
   it('los cuadros de texto se ajustan a su frase, sin alto fijo', () => {
@@ -289,7 +307,7 @@ describe('EggScreen', () => {
       /aria-hidden="true" class="[^"]*invisible[^"]*"><p[^>]*>Nacerá en/,
     )
     // Ya no queda nada debajo: el cuadro baja al fondo.
-    expect(markup).toContain('absolute inset-x-4 bottom-4')
+    expect(markup).toContain('absolute inset-x-4 bottom-[calc(1rem+')
   })
 
   it('al llegar la hora el fuego se apaga, aunque le quedaran minutos, para que no se queme al nacer', () => {

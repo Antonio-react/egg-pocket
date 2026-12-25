@@ -4,7 +4,7 @@ import { getEggChoiceMessage } from '../../game/eggChoice.ts'
 import type { SpeciesId } from '../../game/types.ts'
 import { ActionButton, DialogueBox, DialogueSlot } from '../components/index.ts'
 import { EggPicker } from './EggPicker.tsx'
-import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
+import { BOTTOM_BAR_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 import { OakScene } from './OakScene.tsx'
 
 export interface ChooseEggScreenProps {
@@ -38,7 +38,7 @@ export function ChooseEggScreen({
           <EggPicker selected={selected} onSelect={setSelected} />
         </div>
       </div>
-      <div className="flex flex-col gap-4 p-4">
+      <div className={`flex flex-col gap-4 ${BOTTOM_BAR_CLASS}`}>
         {/* El hueco mide lo que la frase más larga: el botón no se mueve al elegir. */}
         <DialogueSlot reserve={allMessages}>
           <DialogueBox className="min-h-0!" tapAnywhere>

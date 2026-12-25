@@ -451,3 +451,19 @@ describe('ActionButton, CareActionButton y CareActionBar', () => {
     expect(fullHappiness).not.toContain('disabled=""')
   })
 })
+
+describe('tocar en toda la pantalla para pasar el texto', () => {
+  // El iPhone mira a 4 px del borde de arriba para elegir el color de la franja (#107).
+  it.each([
+    ['con botón', () => {}],
+    ['mientras se escribe', undefined],
+  ])('%s, deja libre el borde de arriba', (_, onClick) => {
+    const markup = renderToStaticMarkup(
+      <DialogueBox tapAnywhere onClick={onClick}>
+        Hola
+      </DialogueBox>,
+    )
+
+    expect(markup).toContain('after:fixed after:inset-0 after:top-2')
+  })
+})

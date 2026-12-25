@@ -44,4 +44,10 @@ describe('OakScene', () => {
 
     expect(markup).toMatch(/<img[^>]*h-\(--oak-back\)/)
   })
+
+  it('con los huevos, encoge lo que ocupa la hora del iPhone para que no le tape la cabeza', () => {
+    expect(renderToStaticMarkup(<OakScene oakPosition="back" />)).toContain(
+      '[--oak-back:calc(64cqh-62px-env(safe-area-inset-top)*0.96)]',
+    )
+  })
 })

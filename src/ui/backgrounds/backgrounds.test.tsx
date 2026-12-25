@@ -136,7 +136,7 @@ describe('HabitatBackground', () => {
       <HabitatBackground species="squirtle" timeOfDay="night" />,
     )
 
-    expect(html).toContain('top-[8%] right-[8%]')
+    expect(html).toContain('top-[calc(8%+env(safe-area-inset-top))] right-[8%]')
     expect(html).not.toContain('transition-moon-position')
   })
 
