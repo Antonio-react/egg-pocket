@@ -134,6 +134,15 @@ describe('instalar el juego como app', () => {
     expect(pngSize('/apple-touch-icon.png')).toBe('180x180')
   })
 
+  // Sin este enlace, el navegador pide /favicon.ico, que no existe: recibe la
+  // página del juego y pone un icono genérico.
+  it('la pestaña del navegador enlaza uno de los iconos del juego', () => {
+    const href = attribute('rel="icon"', 'href') ?? ''
+    expect(href).toBe('/icon-192.png')
+    expect(attribute('rel="icon"', 'type')).toBe('image/png')
+    expect(attribute('rel="icon"', 'sizes')).toBe(pngSize(href))
+  })
+
   it('el color de la barra es el mismo en la página y en el manifest', () => {
     expect(attribute('name="theme-color"', 'content')).toBe(
       manifest.theme_color,
