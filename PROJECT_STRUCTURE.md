@@ -7,25 +7,26 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## Raíz
 
-| Ruta                                               | Estado | Para qué                                                                                                                                 |
-| -------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `AGENTS.md`                                        | ✅     | Reglas comunes para IA y personas                                                                                                        |
-| `CLAUDE.md`                                        | ✅     | Importa `AGENTS.md` (Claude Code lee este archivo)                                                                                       |
-| `PROJECT_STRUCTURE.md`                             | ✅     | Este mapa                                                                                                                                |
-| `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                                                  |
-| `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                                               |
-| `index.html`                                       | ✅     | Punto de entrada de Vite                                                                                                                 |
-| `README.md`                                        | ✅     | Presentación del proyecto                                                                                                                |
-| `package-lock.json`                                | ✅     | Versiones exactas de las dependencias (lo usa `npm ci`)                                                                                  |
-| `.gitignore`                                       | ✅     | Archivos que Git ignora (`node_modules`, `dist`, `.env`...)                                                                              |
-| `.gitattributes`                                   | ✅     | Reglas de Git para los finales de línea                                                                                                  |
-| `.oxlintrc.json`                                   | ✅     | Configuración del linter (oxlint)                                                                                                        |
-| `.prettierrc`                                      | ✅     | Configuración de Prettier                                                                                                                |
-| `.prettierignore`                                  | ✅     | Archivos que Prettier no formatea                                                                                                        |
-| `wrangler.jsonc`                                   | ✅     | Configuración de Cloudflare Workers (assets estáticos y previews por PR)                                                                 |
-| `.github/workflows/ci.yml`                         | ✅     | CI: formato, lint, tipos y build en cada PR y push a `main`                                                                              |
-| `public/`                                          | ✅     | Iconos de la PWA (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`). Manifest pendiente (tarea 1.10, #15) |
-| `public/_headers`                                  | ✅     | Cloudflare: el móvil guarda `/assets/` sin volver a preguntar                                                                            |
+| Ruta                                               | Estado | Para qué                                                                                                         |
+| -------------------------------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                                        | ✅     | Reglas comunes para IA y personas                                                                                |
+| `CLAUDE.md`                                        | ✅     | Importa `AGENTS.md` (Claude Code lee este archivo)                                                               |
+| `PROJECT_STRUCTURE.md`                             | ✅     | Este mapa                                                                                                        |
+| `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                          |
+| `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                       |
+| `index.html`                                       | ✅     | Punto de entrada de Vite. Enlaza el manifest, el icono del iPhone y el color de la barra                         |
+| `README.md`                                        | ✅     | Presentación del proyecto                                                                                        |
+| `package-lock.json`                                | ✅     | Versiones exactas de las dependencias (lo usa `npm ci`)                                                          |
+| `.gitignore`                                       | ✅     | Archivos que Git ignora (`node_modules`, `dist`, `.env`...)                                                      |
+| `.gitattributes`                                   | ✅     | Reglas de Git para los finales de línea                                                                          |
+| `.oxlintrc.json`                                   | ✅     | Configuración del linter (oxlint)                                                                                |
+| `.prettierrc`                                      | ✅     | Configuración de Prettier                                                                                        |
+| `.prettierignore`                                  | ✅     | Archivos que Prettier no formatea                                                                                |
+| `wrangler.jsonc`                                   | ✅     | Configuración de Cloudflare Workers (assets estáticos y previews por PR)                                         |
+| `.github/workflows/ci.yml`                         | ✅     | CI: formato, lint, tipos y build en cada PR y push a `main`                                                      |
+| `public/`                                          | ✅     | Iconos de la PWA (`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`)               |
+| `public/manifest.webmanifest`                      | ✅     | PWA: nombre, iconos, colores y cómo se abre al instalarla. `src/pwa.test.ts` lo comprueba junto con `index.html` |
+| `public/_headers`                                  | ✅     | Cloudflare: el móvil guarda `/assets/` sin volver a preguntar                                                    |
 
 ## `src/` — entrada de la aplicación
 

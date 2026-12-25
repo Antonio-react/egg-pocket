@@ -1,0 +1,142 @@
+import { describe, expect, it } from 'vitest'
+import html from '../index.html?raw'
+import manifestText from '../public/manifest.webmanifest?raw'
+
+interface ManifestIcon {
+  src: string
+  sizes: string
+  type: string
+  purpose: string
+}
+
+interface Manifest {
+  name: string
+  short_name: string
+  lang: string
+  id: string
+  start_url: string
+  scope: string
+  display: string
+  orientation: string
+  background_color: string
+  theme_color: string
+  icons: ManifestIcon[]
+}
+
+const manifest = JSON.parse(manifestText) as Manifest
+
+/** Los PNG de `public/`, como texto en base64, con la ruta que usa la web. */
+const pngs = new Map(
+  Object.entries(
+    import.meta.glob<string>('../public/*.png', {
+      query: '?inline',
+      import: 'default',
+      eager: true,
+    }),
+  ).map(([path, dataUrl]) => [path.replace('../public', ''), dataUrl]),
+)
+
+function pngBytes(src: string): DataView {
+  const dataUrl = pngs.get(src)
+  if (!dataUrl) throw new Error(`No existe public${src}`)
+  const bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), (char) =>
+    char.charCodeAt(0),
+  )
+  return new DataView(bytes.buffer)
+}
+
+/** Ancho y alto de verdad: van en los bytes 16 a 23 de cualquier PNG. */
+function pngSize(src: string): string {
+  const bytes = pngBytes(src)
+  return `${bytes.getUint32(16)}x${bytes.getUint32(20)}`
+}
+
+/** El valor de un atributo en la única etiqueta que contiene `marker`. */
+function attribute(marker: string, name: string): string | undefined {
+  const tags = [...html.matchAll(/<(?:link|meta)\b[^>]*>/g)]
+    .map((match) => match[0])
+    .filter((tag) => tag.includes(marker))
+  expect(tags).toHaveLength(1)
+  return tags[0].match(new RegExp(`${name}="([^"]*)"`))?.[1]
+}
+
+describe('instalar el juego como app', () => {
+  it('se llama EggPocket y está en español', () => {
+    expect(manifest.name).toBe('EggPocket')
+    expect(manifest.short_name).toBe('EggPocket')
+    expect(manifest.lang).toBe('es')
+  })
+
+  it('se abre en la página principal y sin la barra del navegador', () => {
+    expect(manifest.id).toBe('/')
+    expect(manifest.start_url).toBe('/')
+    expect(manifest.scope).toBe('/')
+    expect(manifest.display).toBe('standalone')
+  })
+
+  it('se queda en vertical, como todas las pantallas', () => {
+    expect(manifest.orientation).toBe('portrait')
+  })
+
+  it('los colores llevan la almohadilla: sin ella, el móvil los ignora', () => {
+    expect(manifest.background_color).toMatch(/^#[0-9a-f]{6}$/i)
+    expect(manifest.theme_color).toMatch(/^#[0-9a-f]{6}$/i)
+  })
+
+  it('los iconos existen y miden lo que dicen', () => {
+    for (const icon of manifest.icons) {
+      expect(icon.type).toBe('image/png')
+      expect(pngSize(icon.src), icon.src).toBe(icon.sizes)
+    }
+  })
+
+  it('hay iconos normales de 192 y 512, y uno que Android puede recortar', () => {
+    const sizesFor = (purpose: string) =>
+      manifest.icons
+        .filter((icon) => icon.purpose === purpose)
+        .map((icon) => icon.sizes)
+
+    expect(sizesFor('any')).toEqual(['192x192', '512x512'])
+    expect(sizesFor('maskable')).toEqual(['512x512'])
+  })
+
+  it('el que se recorta es el que tiene el huevo más pequeño', () => {
+    for (const icon of manifest.icons) {
+      expect(icon.purpose === 'maskable', icon.src).toBe(
+        icon.src.includes('maskable'),
+      )
+    }
+  })
+
+  it('ningún icono es transparente: el móvil rellenaría el hueco', () => {
+    expect(pngs.size).toBeGreaterThan(0)
+    for (const src of pngs.keys()) {
+      // Byte 25: tipo de color. El 2 es RGB, sin canal de transparencia.
+      expect(pngBytes(src).getUint8(25), src).toBe(2)
+    }
+  })
+
+  it('no sobra ningún icono en public/', () => {
+    const used = [
+      ...manifest.icons.map((icon) => icon.src),
+      attribute('rel="apple-touch-icon"', 'href'),
+    ]
+    expect([...pngs.keys()].sort()).toEqual(used.sort())
+  })
+
+  it('la página enlaza el manifest', () => {
+    expect(attribute('rel="manifest"', 'href')).toBe('/manifest.webmanifest')
+  })
+
+  it('la página enlaza el icono del iPhone, de 180 x 180', () => {
+    const href = attribute('rel="apple-touch-icon"', 'href')
+    expect(href).toBe('/apple-touch-icon.png')
+    expect(pngSize('/apple-touch-icon.png')).toBe('180x180')
+  })
+
+  it('el color de la barra es el mismo en la página y en el manifest', () => {
+    expect(attribute('name="theme-color"', 'content')).toBe(
+      manifest.theme_color,
+    )
+  })
+})
