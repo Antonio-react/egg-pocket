@@ -20,13 +20,17 @@ describe('HatchAnimation', () => {
     expect(markup).toContain('animate-hatch-eggshell')
   })
 
-  it('tiene el huevo que tiembla y se raja, el halo y el destello', () => {
+  it('tiene el huevo que tiembla y se raja, y el halo', () => {
     const markup = renderHatch()
 
     expect(markup).toContain('animate-hatch-egg')
     expect(markup).toContain('animate-hatch-crack-line')
     expect(markup).toContain('animate-hatch-halo')
-    expect(markup).toContain('animate-hatch-flash')
+  })
+
+  // Va dentro del paisaje, que recorta lo que se sale: Safari cortaba ahí el destello.
+  it('no lleva el destello: lo pone la pantalla, para que cubra también el suelo', () => {
+    expect(renderHatch()).not.toContain('animate-hatch-flash')
   })
 
   it('saca a la criatura de pie y con su dibujo normal, la de recién nacida', () => {

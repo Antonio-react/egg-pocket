@@ -274,12 +274,6 @@ export function HatchAnimation({
           }
         />
       ))}
-
-      {/* Destello que cubre la pantalla un instante */}
-      <div
-        aria-hidden="true"
-        className="animate-hatch-flash pointer-events-none fixed inset-0 z-50 bg-white opacity-0"
-      />
     </div>
   )
 }
