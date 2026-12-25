@@ -53,18 +53,17 @@ describe('EggScreen', () => {
     expect(renderEgg(createEgg(NOW))).toContain(BOTTOM_BAR_CLASS)
   })
 
-  it('«Dar calor» queda centrado a la altura de los botones de la casa', () => {
-    expect(renderEgg(createEgg(NOW))).toContain(
-      'mb-4 flex flex-col gap-3 max-[374px]:mb-5',
+  // El hueco de abajo sale solo del margen común: así acaba donde los de la casa.
+  it('«Dar calor» acaba a la misma altura que los botones de la casa', () => {
+    expect(renderEgg(createEgg(NOW))).toMatch(
+      /class="flex flex-col gap-3 *"><p[^>]*>Nacerá en/,
     )
   })
 
   it('con el huevo listo, el cuadro de abajo sube lo mismo que el botón', () => {
     const markup = renderEgg(createEgg(NOW), NOW + 2 * 60 * 60_000)
 
-    expect(markup).toContain(
-      'bottom-[max(1rem,calc(env(safe-area-inset-bottom)+2px))]',
-    )
+    expect(markup).toContain('bottom-[calc(1rem+env(safe-area-inset-bottom))]')
   })
 
   it('los cuadros de texto se ajustan a su frase, sin alto fijo', () => {
@@ -308,7 +307,7 @@ describe('EggScreen', () => {
       /aria-hidden="true" class="[^"]*invisible[^"]*"><p[^>]*>Nacerá en/,
     )
     // Ya no queda nada debajo: el cuadro baja al fondo.
-    expect(markup).toContain('absolute inset-x-4 bottom-[max(1rem,')
+    expect(markup).toContain('absolute inset-x-4 bottom-[calc(1rem+')
   })
 
   it('al llegar la hora el fuego se apaga, aunque le quedaran minutos, para que no se queme al nacer', () => {

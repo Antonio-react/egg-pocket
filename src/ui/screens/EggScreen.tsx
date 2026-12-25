@@ -125,11 +125,10 @@ export function EggScreen({
       <DialogueSlot reserve={allMessages} align="bottom">
         {!hatched && dialogue}
       </DialogueSlot>
-      {/* Al eclosionar se esconden, pero guardan su sitio para que el huevo no se mueva.
-          El margen centra «Dar calor» a la altura de los botones de la casa, más altos. */}
+      {/* Al eclosionar se esconden, pero guardan su sitio para que el huevo no se mueva. */}
       <div
         aria-hidden={hatched || undefined}
-        className={`mb-4 flex flex-col gap-3 max-[374px]:mb-5 ${hatched ? 'invisible' : ''}`}
+        className={`flex flex-col gap-3 ${hatched ? 'invisible' : ''}`}
       >
         <p className="font-pixel-body text-center text-[22px] leading-none text-[#c9cbe0] tabular-nums">
           Nacerá en{' '}
@@ -153,7 +152,7 @@ export function EggScreen({
       </div>
       {/* Con el huevo listo ya no queda nada debajo: el cuadro baja al fondo. */}
       {hatched && (
-        <div className="absolute inset-x-4 bottom-[max(1rem,calc(env(safe-area-inset-bottom)+2px))]">
+        <div className="absolute inset-x-4 bottom-[calc(1rem+env(safe-area-inset-bottom))]">
           {dialogue}
         </div>
       )}

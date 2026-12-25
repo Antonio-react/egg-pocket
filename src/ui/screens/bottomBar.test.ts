@@ -8,14 +8,17 @@ const sources = import.meta.glob<string>('./*Screen.tsx', {
 })
 
 describe('margen de abajo en las pantallas', () => {
-  it('deja sitio para la raya del iPhone, y si no la hay son los 16 px de siempre', () => {
+  it('en el iPhone deja libres la raya y las esquinas redondeadas; si no, los 16 px de siempre', () => {
     expect(BOTTOM_BAR_CLASS).toBe(
-      'p-4 pb-[max(1rem,calc(env(safe-area-inset-bottom)+2px))]',
+      'p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]',
     )
   })
 
-  it('el panel de Oak lleva el mismo margen', () => {
-    expect(OAK_PANEL_CLASS).toContain(BOTTOM_BAR_CLASS)
+  // «Toca para seguir» ya queda alto: solo hace falta librar la raya.
+  it('el panel donde Oak habla se queda como estaba', () => {
+    expect(OAK_PANEL_CLASS).toContain(
+      'p-4 pb-[max(1rem,calc(env(safe-area-inset-bottom)+2px))]',
+    )
   })
 
   // Con `p-4` a secas, los botones quedarían debajo de la raya (#107).
