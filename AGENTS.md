@@ -66,8 +66,10 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   | **Si no coincide** | Sale una mancha: gris con el gris, blanca sin nada | Se nota el corte con el cielo   |
   - **Pantalla nueva:** llama a `useThemeColor(color)` (`src/hooks/useThemeColor.ts`) con el color de la parte de arriba de su fondo. Pone los dos sitios a la vez. Si no se llama, se queda el color de la pantalla anterior.
   - **Fondo nuevo o cambiado:** se ponen sus **tres colores de arriba (día, tarde y noche)** en `SKY_TOP_COLORS` (`src/ui/backgrounds/assets.ts`). Se miden en la pantalla, con el tono de la tarde y de la noche ya puesto; no cambian solos al cambiar el dibujo.
-  - **En el iPhone, el difuminado no se puede quitar.** No se pone una sombra ni una capa propia detrás de la hora, porque se suma a la suya, ni nada importante arriba del todo: se ve borroso hasta unos 40 px por debajo de la franja de la hora.
-  - **Cuadros y textos de arriba:** empiezan donde acaba lo borroso, como el cuadro de la casa: `pt-[calc(0.75rem+env(safe-area-inset-top)*1.4)]`. En Android `safe-area-inset-top` vale 0, así que se quedan en su sitio.
+  - **En el iPhone, el difuminado no se puede quitar.** No se pone una sombra ni una capa propia detrás de la hora, porque se suma a la suya.
+  - **Dónde acaba el difuminado:** en un iPhone 17 Pro Max, a **98 px** desde arriba del todo. La franja de la hora acaba antes, a 62 px. Entre medias todo se ve borroso, así que ahí solo va el fondo.
+  - **Cuadros y textos de arriba:** empiezan justo donde acaba el difuminado, como el cuadro de la casa: `pt-[calc(0.75rem+env(safe-area-inset-top)*1.4)]`. No se ponen los 98 px a mano, porque `safe-area-inset-top` es lo que mide la franja de la hora en cada iPhone. En Android vale 0, así que se quedan en su sitio.
+  - **Pendiente, antes de publicar el juego para más gente:** solo está medido en el 17 Pro Max. Hay que mirar en otros iPhone (con isla, con muesca y con botón de inicio) si el cuadro de la casa y la cabeza de Oak salen nítidos, y ajustar el cálculo si hace falta.
   - **El iPhone pone la hora negra o blanca** según lo claro que sea el color.
   - **Cómo se comprueba:** en móviles de verdad con la app instalada. En la página de pruebas no sale, y el Chrome del ordenador no imita el difuminado del iPhone.
 
