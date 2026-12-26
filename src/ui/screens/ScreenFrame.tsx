@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { useVisibleArea } from '../../hooks/useVisibleArea.ts'
-import { SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
 /**
  * Solo en el iPhone con la app instalada: allí `inset-0` no cuenta la franja de la
@@ -31,11 +30,9 @@ export function ScreenFrame({ children }: ScreenFrameProps) {
   const area = useVisibleArea()
 
   return (
-    <div
-      className={`fixed inset-0 mx-auto w-full max-w-md ${SCREEN_BACKGROUND_CLASS}`}
-    >
+    <div className={`fixed inset-0 mx-auto w-full max-w-md bg-[#ffff00]`}>
       <div
-        className={`fixed inset-0 mx-auto max-h-dvh w-full max-w-md [@media(display-mode:standalone)]:max-h-none ${area === null ? IPHONE_FULL_HEIGHT_CLASS : ''} ${SCREEN_BACKGROUND_CLASS}`}
+        className={`fixed inset-0 mx-auto max-h-dvh w-full max-w-md [@media(display-mode:standalone)]:max-h-none ${area === null ? IPHONE_FULL_HEIGHT_CLASS : ''} bg-[#ff00ff]`}
         style={area ?? undefined}
       >
         {children}
