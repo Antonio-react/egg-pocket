@@ -16,7 +16,7 @@ const STAGE_WIDTH_CLASS = 'w-[min(100cqw,76.7cqh)]'
  * empiece por debajo; donde ya cabe, o sin esa franja, no cambia nada.
  */
 const BELOW_CLOCK_CLASS =
-  '[--clock:calc(env(safe-area-inset-top)*1.3)] [--stage:min(100cqh,130.4cqw,(100cqh-var(--clock))*1.15)] h-(--stage) bottom-[min(50cqh-0.445*var(--stage),100cqh-var(--clock)-0.85*var(--stage))]'
+  '[--clock:calc(env(safe-area-inset-top)*1.3)] [--stage:min(100cqh,130.4cqw,(100cqh-var(--clock))*1.15)] w-[min(100cqw,76.7cqh,(100cqh-var(--clock))*0.882)] bottom-[min(50cqh-0.445*var(--stage),100cqh-var(--clock)-0.85*var(--stage))]'
 
 /**
  * Alto de Oak al fondo: lo que queda libre encima de los huevos. Ellos ocupan un

@@ -33,4 +33,13 @@ describe('color de la franja de la hora', () => {
       iphone: '#70baeb',
     })
   })
+
+  it('al cambiar de pantalla, cambia en los dos', () => {
+    colorsAfter('#d3e6e1')
+
+    expect(colorsAfter('#141d3a')).toEqual({
+      android: '#141d3a',
+      iphone: '#141d3a',
+    })
+  })
 })

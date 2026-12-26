@@ -58,6 +58,9 @@ describe('OakScene', () => {
 
     expect(markup).toContain('[--clock:calc(env(safe-area-inset-top)*1.3)]')
     expect(markup).toContain('(100cqh-var(--clock))*1.15')
+    expect(markup).toContain(
+      'w-[min(100cqw,76.7cqh,(100cqh-var(--clock))*0.882)]',
+    )
     expect(markup).toContain('100cqh-var(--clock)-0.85*var(--stage)')
     expect(
       renderToStaticMarkup(<OakScene oakPosition="right" />),

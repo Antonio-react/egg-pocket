@@ -23,9 +23,6 @@ export interface ScreenFrameProps {
  * con la app instalada, `dvh` cuenta la barra del sistema al recargar y lo de abajo
  * queda tapado. Aquí solo sirve de tope, y con la app instalada no hace falta: el
  * iPhone no cuenta en `dvh` la franja de la hora y sobraría un hueco abajo.
- *
- * Las dos capas llevan el fondo: el iPhone pinta la franja de la hora con el color
- * del marco y, si no tiene, copia el de la primera pantalla y ya no lo cambia.
  */
 export function ScreenFrame({ children }: ScreenFrameProps) {
   const area = useVisibleArea()

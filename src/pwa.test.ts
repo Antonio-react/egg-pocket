@@ -153,8 +153,8 @@ describe('instalar el juego como app', () => {
 })
 
 /**
- * En el iPhone la franja de la hora no hace caso a `theme-color`: copia el fondo
- * del marco del juego o el de la página (#107). Los tres tienen que ser iguales.
+ * En el iPhone la franja de la hora no hace caso a `theme-color`: se tiñe con el
+ * fondo de la página. El gris es el de partida, hasta que cada pantalla da el suyo.
  */
 describe('color de la franja de arriba', () => {
   it('el fondo de la página es el de la barra', () => {
