@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it, vi } from 'vitest'
+import { focusWithoutScroll } from './focusWithoutScroll.ts'
 import { PlayerNameForm } from './PlayerNameForm.tsx'
 
 function renderForm(value: string): string {
@@ -48,5 +49,17 @@ describe('PlayerNameForm', () => {
 
     submit('Antonio')
     expect(onSubmit).toHaveBeenCalledOnce()
+  })
+
+  it('al tocar el campo, el iPhone no desplaza la página', () => {
+    const form = PlayerNameForm({
+      value: '',
+      onChange: () => {},
+      onSubmit: () => {},
+    })
+    const [row] = form.props.children
+    const [input] = row.props.children
+
+    expect(input.props.onTouchEnd).toBe(focusWithoutScroll)
   })
 })
