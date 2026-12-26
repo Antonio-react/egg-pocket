@@ -97,7 +97,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `useSave.ts`        | ✅     | Carga la partida al abrir el juego y la guarda cuando cambia            |
 | `useNow.ts`         | ✅     | Hora actual que se refresca cada segundo para redibujar                 |
 | `useTypewriter.ts`  | ✅     | Escribe un texto letra a letra                                          |
-| `useThemeColor.ts`  | ✅     | Color de la franja de la hora en Android: el de lo que hay justo debajo |
+| `useThemeColor.ts`  | ✅     | Franja de la hora del color de lo que hay debajo (Android y iPhone app) |
 | `useVisibleArea.ts` | ✅     | Zona de la pantalla que no tapa el teclado del móvil                    |
 | `useGame.ts`        | ✅     | Aplica las acciones del jugador con `src/game/` y las guarda            |
 

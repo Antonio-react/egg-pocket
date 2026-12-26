@@ -50,4 +50,17 @@ describe('OakScene', () => {
       '[--oak-back:calc(64cqh-62px-env(safe-area-inset-top)*0.96)]',
     )
   })
+
+  // Con el teclado abierto, la cabeza quedaba detrás de la cámara del iPhone. Sin la
+  // franja de la hora (Android, navegador) `--clock` es 0 y Oak se queda como estaba.
+  it('en el centro, baja y encoge lo que ocupa la hora del iPhone', () => {
+    const markup = renderToStaticMarkup(<OakScene />)
+
+    expect(markup).toContain('[--clock:calc(env(safe-area-inset-top)*1.3)]')
+    expect(markup).toContain('(100cqh-var(--clock))*1.15')
+    expect(markup).toContain('100cqh-var(--clock)-0.85*var(--stage)')
+    expect(
+      renderToStaticMarkup(<OakScene oakPosition="right" />),
+    ).not.toContain('--clock')
+  })
 })

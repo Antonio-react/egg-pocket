@@ -33,7 +33,7 @@ import {
   PET_MESSAGE_GUIDE,
   PetInteraction,
 } from '../creatures/index.ts'
-import { BOTTOM_BAR_CLASS } from './metadata.ts'
+import { BOTTOM_BAR_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
 export interface HomeScreenProps {
   creature: CreatureData
@@ -223,7 +223,7 @@ export function HomeScreen({
 
   return (
     <main
-      className={`mx-auto flex h-full w-full max-w-md flex-col bg-[#00ff00]`}
+      className={`mx-auto flex h-full w-full max-w-md flex-col ${SCREEN_BACKGROUND_CLASS}`}
     >
       <HabitatBackground
         species={creature.speciesId}
