@@ -32,10 +32,10 @@ export function ScreenFrame({ children }: ScreenFrameProps) {
 
   return (
     <div
-      className={`fixed inset-0 mx-auto w-full max-w-md ${SCREEN_BACKGROUND_CLASS} [@media(display-mode:standalone)]:supports-[-webkit-touch-callout:none]:bg-transparent`}
+      className={`fixed inset-0 mx-auto w-full max-w-md ${SCREEN_BACKGROUND_CLASS}`}
     >
       <div
-        className={`fixed inset-0 mx-auto max-h-dvh w-full max-w-md [@media(display-mode:standalone)]:max-h-none ${area === null ? IPHONE_FULL_HEIGHT_CLASS : ''} ${SCREEN_BACKGROUND_CLASS} [@media(display-mode:standalone)]:supports-[-webkit-touch-callout:none]:bg-transparent`}
+        className={`fixed inset-0 mx-auto max-h-dvh w-full max-w-md [@media(display-mode:standalone)]:max-h-none ${area === null ? IPHONE_FULL_HEIGHT_CLASS : ''} ${SCREEN_BACKGROUND_CLASS}`}
         style={area ?? undefined}
       >
         {children}
