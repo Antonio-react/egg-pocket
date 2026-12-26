@@ -21,6 +21,13 @@ describe('margen de abajo en las pantallas', () => {
     )
   })
 
+  // Sin sumarlo, en el iPhone no cabían 3 líneas y Oak subía al cambiar de frase.
+  it('el alto reservado para Oak cuenta el margen de abajo del iPhone', () => {
+    expect(OAK_PANEL_CLASS).toContain(
+      ' min-h-[calc(11.5rem+max(1rem,env(safe-area-inset-bottom)+2px))]',
+    )
+  })
+
   // Con `p-4` a secas, los botones quedarían debajo de la raya (#107).
   it.each(Object.entries(sources))('%s usa el margen común', (_, source) => {
     expect(source).toMatch(/BOTTOM_BAR_CLASS|OAK_PANEL_CLASS/)

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { normalizePlayerName } from '../../game/playerName.ts'
-import { DialogueBox } from '../components/index.ts'
+import { DialogueBox, DialogueSlot } from '../components/index.ts'
 import {
   BOTTOM_BAR_CLASS,
   OAK_PANEL_CLASS,
@@ -42,12 +42,16 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
             : OAK_PANEL_CLASS
         }
       >
-        <DialogueBox
-          tapAnywhere
-          onClick={isLastStep ? undefined : () => setStep(step + 1)}
-        >
-          {MESSAGES[step]}
-        </DialogueBox>
+        {/* El hueco mide lo que la frase más larga: «Toca para seguir» no se mueve. */}
+        <DialogueSlot reserve={isLastStep ? [] : MESSAGES.slice(0, -1)}>
+          <DialogueBox
+            className="min-h-0!"
+            tapAnywhere
+            onClick={isLastStep ? undefined : () => setStep(step + 1)}
+          >
+            {MESSAGES[step]}
+          </DialogueBox>
+        </DialogueSlot>
         {isLastStep ? (
           <PlayerNameForm
             value={name}

@@ -24,4 +24,10 @@ describe('WelcomeScreen', () => {
 
     expect(markup).not.toContain('<input')
   })
+
+  it('guarda el hueco de la frase más larga, para que nada se mueva al pasar', () => {
+    const markup = renderToStaticMarkup(<WelcomeScreen onComplete={() => {}} />)
+
+    expect(markup).toContain('He encontrado unos huevos muy especiales.')
+  })
 })

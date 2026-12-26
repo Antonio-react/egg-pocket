@@ -13,6 +13,7 @@ export const BOTTOM_BAR_CLASS =
  * Alto reservado para la parte de abajo cuando Oak solo habla: un cuadro de 3
  * líneas (4 en pantallas estrechas) y «Toca para seguir». Si la frase es más
  * corta, el cuadro encoge y sobra hueco debajo, pero Oak no cambia de tamaño.
+ * El margen de abajo va aparte: en el iPhone es mayor y las 3 líneas no cabrían.
  */
 export const OAK_PANEL_CLASS =
-  'flex min-h-[12.5rem] shrink-0 flex-col gap-4 p-4 pb-[max(1rem,calc(env(safe-area-inset-bottom)+2px))] max-[374px]:min-h-[14.25rem]'
+  'flex min-h-[calc(11.5rem+max(1rem,env(safe-area-inset-bottom)+2px))] shrink-0 flex-col gap-4 p-4 pb-[max(1rem,calc(env(safe-area-inset-bottom)+2px))] max-[374px]:min-h-[calc(13.25rem+max(1rem,env(safe-area-inset-bottom)+2px))]'
