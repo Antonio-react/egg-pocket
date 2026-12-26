@@ -175,6 +175,18 @@ describe('color de la franja de arriba', () => {
   })
 })
 
+describe('sin pull-to-refresh al deslizar hacia abajo', () => {
+  it('impide el rebote y la recarga en toda la página sin bloquear el scroll', () => {
+    const htmlRule = css.match(/\n {2}html \{([^}]*)\}/)?.[1] ?? ''
+    const bodyRule = css.match(/\n {2}body \{([^}]*)\}/)?.[1] ?? ''
+
+    expect(htmlRule).toContain('overscroll-behavior: none;')
+    // No se pone `touch-action` aquí para mantener el scroll en `/?pruebas` y `/?galeria`.
+    expect(htmlRule).not.toContain('touch-action')
+    expect(bodyRule).toContain('overscroll-behavior: none;')
+  })
+})
+
 describe('el juego por debajo de la hora en el iPhone', () => {
   // Sin esto la página acaba 62 px antes que la pantalla y el iPhone corta el juego ahí.
   it('la página mide la pantalla entera, solo con la app instalada', () => {
@@ -188,7 +200,6 @@ describe('el juego por debajo de la hora en el iPhone', () => {
     const html = css.match(/html \{([^}]*min-height: 100vh;[^}]*)\}/)?.[1] ?? ''
 
     expect(html).toContain('touch-action: pinch-zoom;')
-    expect(html).toContain('overscroll-behavior: none;')
   })
 
   const viewport = attribute('name="viewport"', 'content')

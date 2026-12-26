@@ -28,8 +28,11 @@ export function ScreenFrame({ children }: ScreenFrameProps) {
   const area = useVisibleArea()
 
   return (
+    // `touch-pinch-zoom` impide que arrastrar con un dedo dispare el pull-to-refresh
+    // (sobre todo en Safari), dejando ampliar con dos dedos. No afecta a `/?pruebas`
+    // ni a `/?galeria`, que no usan `ScreenFrame`.
     <div
-      className={`fixed inset-0 mx-auto w-full max-w-md ${SCREEN_BACKGROUND_CLASS}`}
+      className={`fixed inset-0 mx-auto w-full max-w-md touch-pinch-zoom ${SCREEN_BACKGROUND_CLASS}`}
     >
       <div
         className={`fixed inset-0 mx-auto max-h-dvh w-full max-w-md [@media(display-mode:standalone)]:max-h-none ${area === null ? IPHONE_FULL_HEIGHT_CLASS : ''} ${SCREEN_BACKGROUND_CLASS}`}

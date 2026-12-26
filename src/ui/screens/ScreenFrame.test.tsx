@@ -91,6 +91,14 @@ describe('alto de la pantalla', () => {
       .forEach((classes) => expect(classes).toContain(SCREEN_BACKGROUND_CLASS))
   })
 
+  it('impide arrastrar la pantalla del juego con un dedo, pero deja ampliar', () => {
+    const frames = frameClasses(
+      renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
+    )
+
+    expect(frames[0]).toContain('touch-pinch-zoom')
+  })
+
   it('la pantalla de carga también se ajusta a la ventana', () => {
     vi.stubGlobal('window', {})
     const repository: SaveRepository = {
