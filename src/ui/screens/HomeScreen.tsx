@@ -231,7 +231,7 @@ export function HomeScreen({
         now={now}
         className="min-h-0 flex-1"
       >
-        <div className="flex h-full flex-col justify-between p-3 pt-[calc(0.75rem+env(safe-area-inset-top))]">
+        <div className="flex h-full flex-col justify-between p-3 pt-[calc(0.75rem+env(safe-area-inset-top)*1.4)]">
           <div>
             <StatusPanel
               name={creature.nickname}
