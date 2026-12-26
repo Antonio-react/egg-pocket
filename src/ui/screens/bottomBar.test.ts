@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { BOTTOM_BAR_CLASS, OAK_PANEL_CLASS } from './metadata.ts'
+import {
+  BOTTOM_BAR_CLASS,
+  NAME_PANEL_SLOT_CLASS,
+  OAK_PANEL_CLASS,
+  WELCOME_PANEL_HEIGHT_CLASS,
+} from './metadata.ts'
 
 const sources = import.meta.glob<string>('./*Screen.tsx', {
   query: '?raw',
@@ -22,10 +27,21 @@ describe('margen de abajo en las pantallas', () => {
   })
 
   // Sin sumarlo, en el iPhone no cabían 3 líneas y Oak subía al cambiar de frase.
-  it('el alto reservado para Oak cuenta el margen de abajo del iPhone', () => {
-    expect(OAK_PANEL_CLASS).toContain(
-      ' min-h-[calc(11.5rem+max(1rem,env(safe-area-inset-bottom)+2px))]',
+  it('el alto reservado en la bienvenida cuenta el margen de abajo del iPhone', () => {
+    expect(WELCOME_PANEL_HEIGHT_CLASS).toContain(
+      'min-h-[calc(11.5rem+max(1rem,env(safe-area-inset-bottom)+2px))]',
     )
+  })
+
+  it('al pedir el nombre se guarda el mismo alto, para que Oak no se mueva', () => {
+    const heights = [
+      ...WELCOME_PANEL_HEIGHT_CLASS.matchAll(/min-h-(\[\S+\])/g),
+    ].map(([, height]) => `:h-${height}`)
+
+    expect(heights).toHaveLength(2)
+    for (const height of heights) {
+      expect(NAME_PANEL_SLOT_CLASS).toContain(height)
+    }
   })
 
   // Con `p-4` a secas, los botones quedarían debajo de la raya (#107).
