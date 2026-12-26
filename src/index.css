@@ -60,12 +60,13 @@
 
   /*
     Solo en el iPhone con la app instalada: tiñe la franja de la hora con este fondo.
-    Con el gris se veía oscura; lleva el color de cada pantalla (`useThemeColor`).
+    Con el gris se veía oscura y sin color, blanca: lleva el de cada pantalla
+    (`useThemeColor`). Según lo claro que sea, el móvil pone la hora negra o blanca.
   */
   @media (display-mode: standalone) {
     @supports (-webkit-touch-callout: none) {
       body {
-        background-color: transparent;
+        background-color: var(--iphone-clock-color, #2b2b2e);
       }
     }
   }

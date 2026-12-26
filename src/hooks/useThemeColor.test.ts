@@ -2,25 +2,25 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyThemeColor } from './useThemeColor.ts'
 
 /** Pone los colores en una página falsa y dice cuál ve cada móvil. */
-function colorsAfter(...args: Parameters<typeof applyThemeColor>) {
+function colorsAfter(color: string) {
   const colors = { android: '', iphone: '' }
   vi.stubGlobal('document', {
     querySelector: (selector: string) =>
       selector === 'meta[name="theme-color"]'
         ? {
-            setAttribute: (_: string, color: string) =>
-              (colors.android = color),
+            setAttribute: (_: string, value: string) =>
+              (colors.android = value),
           }
         : null,
     documentElement: {
       style: {
-        setProperty: (name: string, color: string) => {
-          if (name === '--iphone-clock-color') colors.iphone = color
+        setProperty: (name: string, value: string) => {
+          if (name === '--iphone-clock-color') colors.iphone = value
         },
       },
     },
   })
-  applyThemeColor(...args)
+  applyThemeColor(color)
   return colors
 }
 
@@ -31,13 +31,6 @@ describe('color de la franja de la hora', () => {
     expect(colorsAfter('#70baeb')).toEqual({
       android: '#70baeb',
       iphone: '#70baeb',
-    })
-  })
-
-  it('el iPhone puede llevar otro sin cambiar el de Android', () => {
-    expect(colorsAfter('#d3e6e1', '#486666')).toEqual({
-      android: '#d3e6e1',
-      iphone: '#486666',
     })
   })
 })

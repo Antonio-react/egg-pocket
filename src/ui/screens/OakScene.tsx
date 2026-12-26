@@ -62,12 +62,9 @@ export interface OakSceneProps {
 /** El color de arriba de `LAB_BACKGROUND_CLASS`. */
 export const LAB_TOP_COLOR = '#d3e6e1'
 
-/** En el iPhone la hora sale en blanco y con el verde claro no se leería. */
-export const LAB_IPHONE_COLOR = '#486666'
-
 /** Escenario del laboratorio con el profesor Oak; encima se coloca lo que pida cada pantalla. */
 export function OakScene({ children, oakPosition = 'center' }: OakSceneProps) {
-  useThemeColor(LAB_TOP_COLOR, LAB_IPHONE_COLOR)
+  useThemeColor(LAB_TOP_COLOR)
 
   return (
     <div

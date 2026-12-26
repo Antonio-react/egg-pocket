@@ -7,11 +7,9 @@ import { SKY_COLORS, SKY_TOP_COLORS } from '../backgrounds/assets.ts'
 import { EggScreen } from './EggScreen.tsx'
 import { HomeScreen } from './HomeScreen.tsx'
 import oakSource from './OakScene.tsx?raw'
-import { LAB_IPHONE_COLOR, LAB_TOP_COLOR, OakScene } from './OakScene.tsx'
+import { LAB_TOP_COLOR, OakScene } from './OakScene.tsx'
 
-const useThemeColor = vi.hoisted(() =>
-  vi.fn<(color: string, iphoneColor?: string) => void>(),
-)
+const useThemeColor = vi.hoisted(() => vi.fn<(color: string) => void>())
 vi.mock('../../hooks/useThemeColor.ts', () => ({ useThemeColor }))
 
 const SPECIES: SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
@@ -66,10 +64,7 @@ describe('color de la franja de la hora en Android', () => {
   it('con Oak es el color de arriba de su laboratorio', () => {
     renderToStaticMarkup(<OakScene />)
 
-    expect(useThemeColor).toHaveBeenLastCalledWith(
-      LAB_TOP_COLOR,
-      LAB_IPHONE_COLOR,
-    )
+    expect(useThemeColor).toHaveBeenLastCalledWith(LAB_TOP_COLOR)
     expect(oakSource).toContain(`bg-[linear-gradient(${LAB_TOP_COLOR},`)
   })
 

@@ -1,14 +1,11 @@
 import { useEffect } from 'react'
 
 /** Pone el color en los dos sitios de donde lo coge cada móvil. */
-export function applyThemeColor(color: string, iphoneColor = color) {
+export function applyThemeColor(color: string) {
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', color)
-  document.documentElement.style.setProperty(
-    '--iphone-clock-color',
-    iphoneColor,
-  )
+  document.documentElement.style.setProperty('--iphone-clock-color', color)
 }
 
 /**
@@ -17,6 +14,6 @@ export function applyThemeColor(color: string, iphoneColor = color) {
  * instalado, el paisaje pasa de verdad por debajo de la hora, pero el móvil lo
  * difumina y lo tiñe con el fondo de la página (ver `index.css`).
  */
-export function useThemeColor(color: string, iphoneColor = color) {
-  useEffect(() => applyThemeColor(color, iphoneColor), [color, iphoneColor])
+export function useThemeColor(color: string) {
+  useEffect(() => applyThemeColor(color), [color])
 }
