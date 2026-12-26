@@ -31,3 +31,10 @@ export const WELCOME_PANEL_HEIGHT_CLASS =
  */
 export const NAME_PANEL_SLOT_CLASS =
   'relative flex shrink-0 flex-col justify-end [@container(max-aspect-ratio:5/7)]:h-[calc(11.5rem+max(1rem,env(safe-area-inset-bottom)+2px))] max-[374px]:[@container(max-aspect-ratio:5/7)]:h-[calc(13.25rem+max(1rem,env(safe-area-inset-bottom)+2px))]'
+
+/**
+ * Con el teclado abierto, la raya del iPhone queda debajo de él: bastan los 16 px de
+ * siempre y Oak gana ese sitio. En los demás móviles ya son 16.
+ */
+export const NAME_PANEL_KEYBOARD_CLASS =
+  '[@container(min-aspect-ratio:5/7)]:pb-4!'

@@ -3,6 +3,7 @@ import { normalizePlayerName } from '../../game/playerName.ts'
 import { DialogueBox, DialogueSlot } from '../components/index.ts'
 import {
   BOTTOM_BAR_CLASS,
+  NAME_PANEL_KEYBOARD_CLASS,
   NAME_PANEL_SLOT_CLASS,
   OAK_PANEL_CLASS,
   SCREEN_BACKGROUND_CLASS,
@@ -41,7 +42,7 @@ export function WelcomeScreen({ onComplete }: WelcomeScreenProps) {
         <div
           className={
             isLastStep
-              ? `flex min-h-full shrink-0 flex-col gap-4 ${SCREEN_BACKGROUND_CLASS} ${BOTTOM_BAR_CLASS}`
+              ? `flex min-h-full shrink-0 flex-col gap-4 ${SCREEN_BACKGROUND_CLASS} ${BOTTOM_BAR_CLASS} ${NAME_PANEL_KEYBOARD_CLASS}`
               : `${OAK_PANEL_CLASS} ${WELCOME_PANEL_HEIGHT_CLASS}`
           }
         >

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   BOTTOM_BAR_CLASS,
+  NAME_PANEL_KEYBOARD_CLASS,
   NAME_PANEL_SLOT_CLASS,
   OAK_PANEL_CLASS,
   WELCOME_PANEL_HEIGHT_CLASS,
@@ -42,6 +43,15 @@ describe('margen de abajo en las pantallas', () => {
     for (const height of heights) {
       expect(NAME_PANEL_SLOT_CLASS).toContain(height)
     }
+  })
+
+  it('solo con el teclado abierto se quita el margen de la raya', () => {
+    expect(NAME_PANEL_KEYBOARD_CLASS).toBe(
+      '[@container(min-aspect-ratio:5/7)]:pb-4!',
+    )
+    expect(sources['./WelcomeScreen.tsx']).toContain(
+      '${BOTTOM_BAR_CLASS} ${NAME_PANEL_KEYBOARD_CLASS}',
+    )
   })
 
   // Con `p-4` a secas, los botones quedarían debajo de la raya (#107).
