@@ -87,7 +87,7 @@ Nombres definitivos mientras solo juguemos los dos.
 | Mega-Charizard X | Mega    | 78  | 130    | 98      | 100       |
 | Mega-Blastoise   | Mega    | 79  | 119    | 118     | 78        |
 
-**Lo que sube cada nivel [Propuesta]:** lo que diga la fórmula de los juegos con la especie de ese momento, sin decimales.
+**Cuánto vale cada estadística en un nivel [Propuesta]:** lo que diga la fórmula de los juegos, sin decimales y **siempre con la base de la fase bebé**. Da el **valor total** en ese nivel, sin contar lo entrenado (5.7) ni las evoluciones (5.5). Lo que sube al pasar de nivel es la diferencia con el nivel anterior.
 
 - PS: `2 × base × nivel / 100 + nivel + 10`.
 - Las demás: `2 × base × nivel / 100 + 5`.
@@ -96,10 +96,10 @@ Nombres definitivos mientras solo juguemos los dos.
 
 - Cada una tiene **4 fases**: bebé, juvenil, adulta y mega. La mega es para siempre.
 - **Un solo tipo por criatura,** el de su familia, también al evolucionar.
-- **Triángulo de tipos:** planta > agua > fuego > planta.
-  - Daño a un tipo débil ×1,5.
-  - Daño a un tipo resistente ×0,67.
-  - Si el ataque es del mismo tipo que quien lo usa, otro ×1,5.
+- **Triángulo de tipos:** planta > agua > fuego > planta. Cuenta el **tipo del ataque**, no el de quien lo usa.
+  - Si el rival es débil a ese tipo de ataque, ×1,5.
+  - Si lo resiste, ×0,67.
+  - Si el ataque es del mismo tipo que quien lo usa, otro ×1,5. Con las dos cosas a la vez, ×2,25: por ejemplo, Charmander con un ataque de fuego contra Bulbasaur.
 
 ### 5.2 Huevo
 
@@ -216,6 +216,9 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
   | Perder un combate | De 10 a 20  | Los PS que le quitas al rival  |
 
 - **Las 2 primeras partidas del día dan el doble,** sean minijuegos o combates.
+  - Se dobla todo lo que dé la partida: la barra total y, en los minijuegos, también las de estadística (5.7).
+  - Se multiplica con el bienestar: 30 puntos son 60 con el doble y 90 si además está bien cuidada (×1,5).
+  - El día empieza a las **6:00**. Así, quien juega de noche no gasta el doble de dos días seguidos.
 - **Los cuidados no dan experiencia**, pero la multiplican:
 
 | Estado                     | Multiplicador |
@@ -239,8 +242,10 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
   | Venusaur a Mega-Venusaur     | 70    | Igual | +22 %  | +33 %   | Igual     |
   | Charizard a Mega-Charizard X | 70    | Igual | +34 %  | +20 %   | Igual     |
   | Blastoise a Mega-Blastoise   | 70    | Igual | +42 %  | +15 %   | Igual     |
-
-  Los PS de la mega se revisan al probar los combates (#36).
+  - **Ejemplo:** Bulbasaur llega al nivel 16 con 23 de ataque y, al evolucionar, sube un 25 %: pasa a 28.
+  - **Se cuenta una sola vez.** Los porcentajes ya salen de comparar las bases de cada fase (5.1), así que la fórmula no usa la base de la fase nueva. Las de juvenil, adulta y mega solo sirven para sacar esta tabla.
+  - **Cómo se calcula sin guardarlo:** (fórmula con la base de bebé + lo entrenado) × el porcentaje de cada evolución que ya tenga. Los decimales se quitan al final. Así, lo que sube después con cada nivel también lleva el porcentaje.
+  - **Los PS** quedan más altos que en los juegos: 53 en vez de 45 para Ivysaur en el nivel 16. Se revisan al probar los combates, junto con los de la mega (#36).
 
 - **Premios del tramo final (#22),** sin ventaja en combate:
   - **Nivel 80:** un paisaje nuevo a elegir y marco plateado para el nombre.
@@ -278,8 +283,8 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
 Por ejemplo, con 40 puntos en el general van 40 a la total y 10 a cada estadística.
 
 - **Al subir de nivel suben las cuatro estadísticas,** y a cada una se le suma un **extra** según los puntos de su barra. Después, esas cuatro barras vuelven a cero y la total sigue con lo que haya sobrado.
-- El juego dice cuánto ha subido cada una, y se puede mirar antes de jugar cuánto va a subir.
-- El multiplicador de bienestar (5.5) se aplica igual a todas las barras.
+- El juego dice cuánto ha subido cada una, y se puede mirar antes de jugar cuánto va a subir. También se ve cuánta experiencia falta para el siguiente nivel.
+- El multiplicador de bienestar y el doble de las 2 primeras partidas del día (5.5) se aplican igual a todas las barras.
 - **Sin decimales:** los puntos se guardan como **enteros en cuartos** (1 punto = 4 unidades), igual que los precios se guardan en céntimos. Así se evitan errores de coma flotante (`0.1 + 0.2 !== 0.3`). Se dividen entre 4 solo al mostrarlos.
 
 **Cómo se desbloquean (#89).** Lo que se abre ya no se vuelve a cerrar:
@@ -524,6 +529,8 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 | `profiles`  | `id` (= usuario de Auth), `username`                                                                                                                                                                                                                                                            |
 | `creatures` | `id`, `owner_id` (único: una por persona), `species_id`, `nickname`, `stage`, `level`, `xp`, `satiety`, `hygiene`, `happiness`, `satiety_updated_at`, `hygiene_updated_at`, `happiness_updated_at`, `energy`, `energy_updated_at`, `hatch_at`, `training_points` (JSON: puntos por estadística) |
 
+> `training_points` guarda lo entrenado en cada estadística (5.7). Qué se guarda exactamente se cierra con el extra por entrenar (#19).
+>
 > Las estadísticas finales **no se guardan**: se calculan con especie + nivel + `training_points`. Guardar un dato que se puede calcular es duplicarlo, y los duplicados acaban desincronizándose.
 > | `creature_moves` | `creature_id`, `move_id`, `slot` (1–4) |
 > | `friendships` | `user_id`, `friend_id`, `status` (pendiente / aceptada) |
@@ -538,14 +545,14 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 
 ## 8. Fases
 
-| Fase | Contenido                                                                                | Resultado jugable      |
-| ---- | ---------------------------------------------------------------------------------------- | ---------------------- |
-| 0    | Repositorio, herramientas, CI, despliegue                                                | URL vacía publicada    |
-| 1    | Elegir inicial, huevo, necesidades, guardado local, WebP de las fases bebé               | Cuidar a la criatura   |
-| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, WebP juvenil y adulta | Entrenar y evolucionar |
-| 3    | Motor de combate + combate contra la máquina                                             | Combatir               |
-| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos              | Jugar con amigos       |
-| 5    | Combates en tiempo real, notificaciones push                                             | Retos en directo       |
+| Fase | Contenido                                                                                      | Resultado jugable      |
+| ---- | ---------------------------------------------------------------------------------------------- | ---------------------- |
+| 0    | Repositorio, herramientas, CI, despliegue                                                      | URL vacía publicada    |
+| 1    | Elegir inicial, huevo, necesidades, guardado local, WebP de las fases bebé                     | Cuidar a la criatura   |
+| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, WebP juvenil, adulta y mega | Entrenar y evolucionar |
+| 3    | Motor de combate + combate contra la máquina                                                   | Combatir               |
+| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos                    | Jugar con amigos       |
+| 5    | Combates en tiempo real, notificaciones push                                                   | Retos en directo       |
 
 ### 8.1 Partes de cada fase
 
@@ -580,20 +587,20 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 #### Fase 2 — Entrenar y evolucionar
 
-| #    | Parte                    | Qué es                                                                   | Capa     | Escribe / revisa |
-| ---- | ------------------------ | ------------------------------------------------------------------------ | -------- | ---------------- |
-| 2.1  | Energía                  | Gasto, recarga con el tiempo y estado de cansancio, con tests            | Lógica   | Autor / Amigo    |
-| 2.2  | Experiencia y niveles    | Curva de niveles y multiplicador de bienestar, con tests                 | Lógica   | Autor / Amigo    |
-| 2.3  | Puntos de entrenamiento  | Barras por estadística (en cuartos) y extra al subir de nivel, con tests | Lógica   | Autor / Amigo    |
-| 2.4  | Estadísticas finales     | Cálculo con especie + nivel + puntos, con tests                          | Lógica   | Autor / Amigo    |
-| 2.5  | Movimientos              | Datos de movimientos, aprender por nivel y elegir cuál olvidar           | Lógica   | Autor / Amigo    |
-| 2.6  | Evolución                | Cuándo y cómo cambia de fase, con tests                                  | Lógica   | Autor / Amigo    |
-| 2.7  | Diseño de los minijuegos | Definir en papel los 5 minijuegos: mecánica, duración, puntuación        | Diseño   | Juntos           |
-| 2.8  | Minijuegos               | Los 5 minijuegos jugables (se pueden repartir entre los dos)             | Interfaz | Amigo / Autor    |
-| 2.9  | WebP juvenil y adulto    | 6 diseños nuevos con sus ánimos                                          | Interfaz | Amigo / Autor    |
-| 2.10 | Pantallas de progreso    | Energía y cansancio, nivel, aprender movimiento, animación de evolución  | Interfaz | Amigo / Autor    |
-| 2.11 | Unirlo todo              | Ampliar `useGame` con todo lo nuevo                                      | Las dos  | Juntos           |
-| 2.12 | Probar y equilibrar      | Jugar y ajustar los números (desgaste, energía, experiencia)             | —        | Juntos           |
+| #    | Parte                       | Qué es                                                                   | Capa     | Escribe / revisa |
+| ---- | --------------------------- | ------------------------------------------------------------------------ | -------- | ---------------- |
+| 2.1  | Energía                     | Gasto, recarga con el tiempo y estado de cansancio, con tests            | Lógica   | Autor / Amigo    |
+| 2.2  | Experiencia y niveles       | Curva de niveles y multiplicador de bienestar, con tests                 | Lógica   | Autor / Amigo    |
+| 2.3  | Puntos de entrenamiento     | Barras por estadística (en cuartos) y extra al subir de nivel, con tests | Lógica   | Autor / Amigo    |
+| 2.4  | Estadísticas finales        | Cálculo con especie + nivel + lo entrenado, con tests                    | Lógica   | Autor / Amigo    |
+| 2.5  | Movimientos                 | Datos de movimientos, aprender por nivel y elegir cuál olvidar           | Lógica   | Autor / Amigo    |
+| 2.6  | Evolución                   | Cuándo y cómo cambia de fase, con tests                                  | Lógica   | Autor / Amigo    |
+| 2.7  | Diseño de los minijuegos    | Definir en papel los 5 minijuegos: mecánica, duración, puntuación        | Diseño   | Juntos           |
+| 2.8  | Minijuegos                  | Los 5 minijuegos jugables (se pueden repartir entre los dos)             | Interfaz | Amigo / Autor    |
+| 2.9  | WebP juvenil, adulta y mega | 9 diseños nuevos con sus ánimos                                          | Interfaz | Amigo / Autor    |
+| 2.10 | Pantallas de progreso       | Energía y cansancio, nivel, aprender movimiento, animación de evolución  | Interfaz | Amigo / Autor    |
+| 2.11 | Unirlo todo                 | Ampliar `useGame` con todo lo nuevo                                      | Las dos  | Juntos           |
+| 2.12 | Probar y equilibrar         | Jugar y ajustar los números (desgaste, energía, experiencia)             | —        | Juntos           |
 
 #### Fase 3 — Combatir
 
@@ -694,5 +701,5 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 **Para quien construya (ajustable sin cambiar el diseño):**
 
 - Valores exactos de desgaste, energía, experiencia y estadísticas (se equilibran probando).
-- Al programar la #18: a qué hora empieza el día para las 2 partidas con el doble, y cómo se redondea al aplicar ×1,5.
+- Al programar la #18: cómo se redondea al aplicar ×1,5.
 - Diseño visual de las pantallas.
