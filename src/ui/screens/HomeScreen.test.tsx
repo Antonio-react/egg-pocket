@@ -52,7 +52,7 @@ describe('HomeScreen', () => {
 
   it('el cuadro del nombre queda por debajo de la hora del iPhone', () => {
     expect(renderHome(newborn(DAY), DAY)).toContain(
-      'pt-[calc(0.75rem+env(safe-area-inset-top))]',
+      'pt-[calc(0.75rem+env(safe-area-inset-top)*1.4)]',
     )
   })
 

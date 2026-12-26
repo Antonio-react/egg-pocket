@@ -50,11 +50,29 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Por qué:** en el iPhone el juego llega hasta el final de la pantalla. Ahí están la raya del móvil, que tapa lo que haya debajo, y las esquinas redondeadas, que cortan los cuadros.
   - **Cuándo sí:** siempre que lo último de la pantalla sea un botón o un cuadro. Por ejemplo, la casa, los cuidados, el huevo, elegir huevo y poner el nombre. También en cualquier pantalla nueva.
   - **Cuándo no:**
-    - **Pantallas de Oak con «Toca para seguir».** Ya tienen esa franja negra debajo del cuadro, así que el cuadro queda alto y las esquinas no lo cortan. Es la única excepción en iPhone.
+    - **Pantallas de Oak con «Toca para seguir».** Ya tienen esa franja negra debajo del cuadro, así que el cuadro queda alto y las esquinas no lo cortan.
+    - **Con el teclado abierto,** al poner el nombre. La raya queda debajo del teclado, así que bastan los 16 px (`NAME_PANEL_KEYBOARD_CLASS`). Al cerrarlo vuelven los 50. Estas dos son las únicas excepciones en iPhone.
     - **Android.** Ya tiene su propia franja negra debajo del juego y no lo necesita: se quedan los 16 px. Si se subiera, se sumarían los dos huecos y los botones quedarían demasiado altos.
     - **En el navegador, sin instalar,** y en los iPhone con botón de inicio. No reservan nada abajo: se quedan los 16 px.
   - **Cómo:** con `BOTTOM_BAR_CLASS` (`src/ui/screens/metadata.ts`) en la parte de abajo de la pantalla. Suma sola lo que reserva cada móvil, así que no hay que mirar si es iPhone o Android ni poner los 50 px a mano. En las de Oak con «Toca para seguir», `OAK_PANEL_CLASS`.
   - **Cómo se comprueba:** en iPhone, que no haya nada en esos 50 px; en Android, que los botones sigan a 16 px.
+- **Franja de la hora: del color del fondo de cada pantalla.** Con la app instalada, iPhone y Android funcionan parecido: **ninguno coge el color del dibujo, se lo damos nosotros, y es el mismo para los dos.** Solo cambia de dónde lo lee cada uno y qué hace con él:
+
+  |                    | iPhone                                             | Android                         |
+  | ------------------ | -------------------------------------------------- | ------------------------------- |
+  | **El juego llega** | Hasta arriba del todo, por debajo de la hora       | Hasta debajo de la hora         |
+  | **Lee el color**   | Del fondo de la página (`body`, en `index.css`)    | De `theme-color` (`index.html`) |
+  | **Qué hace**       | Difumina el dibujo y lo mezcla con ese color       | Pinta la franja lisa            |
+  | **Si no coincide** | Sale una mancha: gris con el gris, blanca sin nada | Se nota el corte con el cielo   |
+  - **Pantalla nueva:** llama a `useThemeColor(color)` (`src/hooks/useThemeColor.ts`) con el color de la parte de arriba de su fondo. Pone los dos sitios a la vez. Si no se llama, se queda el color de la pantalla anterior.
+  - **Fondo nuevo o cambiado:** se ponen sus **tres colores de arriba (día, tarde y noche)** en `SKY_TOP_COLORS` (`src/ui/backgrounds/assets.ts`). Se miden en la pantalla, con el tono de la tarde y de la noche ya puesto; no cambian solos al cambiar el dibujo.
+  - **En el iPhone, el difuminado no se puede quitar.** No se pone una sombra ni una capa propia detrás de la hora, porque se suma a la suya.
+  - **Dónde acaba el difuminado:** en un iPhone 17 Pro Max, a **98 px** desde arriba del todo. La franja de la hora acaba antes, a 62 px. Entre medias todo se ve borroso, así que ahí solo va el fondo.
+  - **Cuadros y textos de arriba:** empiezan justo donde acaba el difuminado, como el cuadro de la casa: `pt-[calc(0.75rem+env(safe-area-inset-top)*1.4)]`. No se ponen los 98 px a mano, porque `safe-area-inset-top` es lo que mide la franja de la hora en cada iPhone. En Android vale 0, así que se quedan en su sitio.
+  - **Pendiente, antes de publicar el juego para más gente:** solo está medido en el 17 Pro Max. Hay que mirar en otros iPhone (con isla, con muesca y con botón de inicio) si el cuadro de la casa y la cabeza de Oak salen nítidos, y ajustar el cálculo si hace falta.
+  - **El iPhone pone la hora negra o blanca** según lo claro que sea el color.
+  - **Cómo se comprueba:** en móviles de verdad con la app instalada. En la página de pruebas no sale, y el Chrome del ordenador no imita el difuminado del iPhone.
+
 - **Todos los cuadros llevan el mismo marco retro:** diálogos, paneles, bocadillos, avisos y cualquier otro que se añada. En HTML se usa `RETRO_FRAME_CLASS` (`src/ui/components/metadata.ts`); no se crean bordes, colores ni esquinas distintos. Si el cuadro va dentro de un SVG, se copia ese aspecto: borde grueso gris claro `#66666d`, fondo crema `#fbf7e9`, línea interior beige `#d9d2ba` y esquinas casi rectas. Para cambiar el marco, se cambia ahí y vale para todos. **Única excepción:** el bocadillo pequeño que sale sobre la criatura (el de la manzana). Usa los mismos colores, pero con borde de 3 px y sin la línea beige, porque a ese tamaño el marco completo se ve demasiado grueso.
 - **Todos los botones se hunden al pulsarlos.** Se encogen al 92 % en 75 ms y vuelven a su tamaño en 200 ms, para que el efecto se vea aunque el toque sea muy corto. Con «reducir movimiento» no se encogen. El efecto está en `RETRO_BUTTON_ENABLED_CLASS` (`src/ui/components/metadata.ts`): cualquier botón nuevo usa esa clase y no se inventa otro efecto. Para cambiarlo, se cambia ahí y vale para todos.
 - Animaciones que respeten `prefers-reduced-motion`.
@@ -83,6 +101,10 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 - **Cambios mínimos.** Si hay que corregir una línea, se corrige esa línea; no se reescribe el archivo.
 - **Explica el porqué** de cada cambio que no sea obvio. El equipo quiere aprender, no solo copiar.
 - No hagas cambios fuera de lo pedido. Si ves otro problema, menciónalo; no lo arregles sin preguntar.
+- **Arreglar una cosa no puede estropear otra.** En cada cambio que se vea en pantalla:
+  - **Antes de tocar algo compartido** (una clase de `metadata.ts`, un componente, `index.css`), busca qué pantallas lo usan y dilo. Si el cambio es solo para una, no toques lo compartido.
+  - **Antes de subirlo, compara todas las pantallas con `main`,** en Android y con las medidas de un iPhone con la app instalada: colores, alturas, márgenes y posición de los dibujos. Lo que no tenía que cambiar sale idéntico; si no, no se sube.
+  - **Di qué has comprobado y qué no.** El Chrome del ordenador no imita la franja de la hora ni el teclado del iPhone: eso se prueba en el móvil **antes de fusionar**, no después.
 - **Si creas, mueves o borras archivos, actualiza `PROJECT_STRUCTURE.md` en el mismo PR.**
 - Si cambias una mecánica o un número del juego, actualiza el documento de diseño en el mismo PR.
 - No digas que algo funciona sin haberlo comprobado (tests, build o ejecutándolo).

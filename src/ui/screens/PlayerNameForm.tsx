@@ -1,5 +1,6 @@
 import { isValidPlayerName } from '../../game/playerName.ts'
 import { ActionButton } from '../components/index.ts'
+import { focusWithoutScroll } from './focusWithoutScroll.ts'
 
 export interface PlayerNameFormProps {
   value: string
@@ -31,6 +32,7 @@ export function PlayerNameForm({
           autoComplete="off"
           value={value}
           onChange={(event) => onChange(event.target.value)}
+          onTouchEnd={focusWithoutScroll}
           className="font-pixel-body min-h-12 w-full min-w-0 rounded-md border-4 border-[#66666d] bg-[#fbf7e9] px-4 text-[24px] text-[#23263b] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
         />
         <ActionButton

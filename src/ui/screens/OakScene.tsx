@@ -6,8 +6,17 @@ const LAB_BACKGROUND_CLASS =
   'bg-[linear-gradient(#d3e6e1,#c3dad6_66%,#b7d0cd_66%_70.25%,#97b5b1_70.25%_74.5%,#7a9894_74.5%_78.75%,#69898a_78.75%_83%,#577577_83%_87.25%,#486666_87.25%_91.5%,#3e5a58_91.5%_95.75%,#395255_95.75%)]'
 
 /** Escenario de 375 × 489 que se escala entero para caber en la pantalla. */
-const STAGE_CLASS =
-  'absolute left-1/2 aspect-[375/489] w-[min(100cqw,76.7cqh)] -translate-x-1/2'
+const STAGE_CLASS = 'absolute left-1/2 aspect-[375/489] -translate-x-1/2'
+
+const STAGE_WIDTH_CLASS = 'w-[min(100cqw,76.7cqh)]'
+
+/**
+ * Con el teclado abierto queda poco alto y, en el iPhone instalado, la cara de Oak
+ * caía detrás de la cámara y de la hora. Baja y encoge lo justo para que su cabeza
+ * empiece por debajo; donde ya cabe, o sin esa franja, no cambia nada.
+ */
+const BELOW_CLOCK_CLASS =
+  '[--clock:calc(env(safe-area-inset-top)*1.3)] [--stage:min(100cqh,130.4cqw,(100cqh-var(--clock))*1.15)] w-[min(100cqw,76.7cqh,(100cqh-var(--clock))*0.882)] bottom-[min(50cqh-0.445*var(--stage),100cqh-var(--clock)-0.85*var(--stage))]'
 
 /**
  * Alto de Oak al fondo: lo que queda libre encima de los huevos. Ellos ocupan un
@@ -39,10 +48,10 @@ const PLATFORM_CLASS: Readonly<Record<OakPosition, string>> = {
 }
 
 /** Con los huevos no se centra: Oak ya crece hasta llenar el hueco. */
-const STAGE_BOTTOM_CLASS: Readonly<Record<OakPosition, string>> = {
-  center: CENTERED_CLASS,
-  right: CENTERED_CLASS,
-  back: 'bottom-0',
+const STAGE_PLACE_CLASS: Readonly<Record<OakPosition, string>> = {
+  center: BELOW_CLOCK_CLASS,
+  right: `${STAGE_WIDTH_CLASS} ${CENTERED_CLASS}`,
+  back: `${STAGE_WIDTH_CLASS} bottom-0`,
 }
 
 export interface OakSceneProps {
@@ -62,7 +71,7 @@ export function OakScene({ children, oakPosition = 'center' }: OakSceneProps) {
       className={`relative min-h-0 flex-1 overflow-hidden @container-size ${LAB_BACKGROUND_CLASS}`}
     >
       <div
-        className={`${STAGE_CLASS} ${STAGE_BOTTOM_CLASS[oakPosition]} ${BACK_HEIGHT_CLASS}`}
+        className={`${STAGE_CLASS} ${STAGE_PLACE_CLASS[oakPosition]} ${BACK_HEIGHT_CLASS}`}
       >
         <div
           aria-hidden="true"

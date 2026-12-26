@@ -81,7 +81,7 @@ describe('alto de la pantalla', () => {
     expect(html).not.toContain('min-h-screen')
   })
 
-  it('todo el marco lleva el fondo del juego, que es el que copia el iPhone arriba', () => {
+  it('todo el marco lleva el fondo del juego', () => {
     const frames = frameClasses(
       renderToStaticMarkup(<ScreenFrame>juego</ScreenFrame>),
     )

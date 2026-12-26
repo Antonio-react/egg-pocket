@@ -16,3 +16,25 @@ export const BOTTOM_BAR_CLASS =
  */
 export const OAK_PANEL_CLASS =
   'flex min-h-[12.5rem] shrink-0 flex-col gap-4 p-4 pb-[max(1rem,calc(env(safe-area-inset-bottom)+2px))] max-[374px]:min-h-[14.25rem]'
+
+/**
+ * Alto reservado en la bienvenida: el de `OAK_PANEL_CLASS`, pero sumando aparte el
+ * margen de abajo. En el iPhone es mayor, 3 líneas no cabían y Oak subía.
+ */
+export const WELCOME_PANEL_HEIGHT_CLASS =
+  'min-h-[calc(11.5rem+max(1rem,env(safe-area-inset-bottom)+2px))]! max-[374px]:min-h-[calc(13.25rem+max(1rem,env(safe-area-inset-bottom)+2px))]!'
+
+/**
+ * Hueco de la pregunta del nombre: mide lo mismo que las otras dos frases, y lo que le
+ * falta al campo sube por encima del suelo. Así Oak no se mueve. Con el teclado
+ * abierto (la pantalla deja de ser alargada) no se reserva nada: Oak encoge.
+ */
+export const NAME_PANEL_SLOT_CLASS =
+  'relative flex shrink-0 flex-col justify-end [@container(max-aspect-ratio:5/7)]:h-[calc(11.5rem+max(1rem,env(safe-area-inset-bottom)+2px))] max-[374px]:[@container(max-aspect-ratio:5/7)]:h-[calc(13.25rem+max(1rem,env(safe-area-inset-bottom)+2px))]'
+
+/**
+ * Con el teclado abierto, la raya del iPhone queda debajo de él: bastan los 16 px de
+ * siempre y Oak gana ese sitio. En los demás móviles ya son 16.
+ */
+export const NAME_PANEL_KEYBOARD_CLASS =
+  '[@container(min-aspect-ratio:5/7)]:pb-4!'

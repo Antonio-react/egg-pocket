@@ -153,14 +153,21 @@ describe('instalar el juego como app', () => {
 })
 
 /**
- * En el iPhone la franja de la hora no hace caso a `theme-color`: copia el fondo
- * del marco del juego o el de la página (#107). Los tres tienen que ser iguales.
+ * En el iPhone la franja de la hora no hace caso a `theme-color`: se tiñe con el
+ * fondo de la página. El gris es el de partida, hasta que cada pantalla da el suyo.
  */
 describe('color de la franja de arriba', () => {
   it('el fondo de la página es el de la barra', () => {
     const body = css.match(/\n {2}body \{([^}]*)\}/)?.[1] ?? ''
 
     expect(body).toContain(`background-color: ${manifest.theme_color};`)
+  })
+
+  // El iPhone tiñe la franja con el fondo de la página: con el gris se veía oscura.
+  it('en el iPhone instalado, la página lleva el color de cada pantalla', () => {
+    expect(css).toMatch(
+      /\n {2}body \{[\s\S]*@media \(display-mode: standalone\) \{\s*@supports \(-webkit-touch-callout: none\) \{\s*body \{\s*background-color: var\(--iphone-clock-color, #2b2b2e\);/,
+    )
   })
 
   it('el fondo de las pantallas es el de la barra', () => {
