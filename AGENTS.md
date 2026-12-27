@@ -105,7 +105,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Antes de tocar algo compartido** (una clase de `metadata.ts`, un componente, `index.css`), busca qué pantallas lo usan y dilo. Si el cambio es solo para una, no toques lo compartido.
   - **Antes de subirlo, compara todas las pantallas con `main`,** en Android y con las medidas de un iPhone con la app instalada: colores, alturas, márgenes y posición de los dibujos. Lo que no tenía que cambiar sale idéntico; si no, no se sube.
   - **Di qué has comprobado y qué no.** El Chrome del ordenador no imita la franja de la hora ni el teclado del iPhone: eso se prueba en el móvil **antes de fusionar**, no después.
-- **Lo que se use más de 2 veces, se hace reutilizable.** Vale para el código, los dibujos, las animaciones y los textos: una sola pieza que sirva para todos, en vez de copiarla.
+- **Lo que se use más de 1 vez, se hace reutilizable.** Vale para el código, los dibujos, las animaciones y los textos: una sola pieza que sirva para todos, en vez de copiarla.
   - **Solo si es posible y queda bien.** Si se nota el montaje o complica más de lo que ahorra, se hace aparte. Manda cómo se ve.
   - **Se propone antes de empezar,** no cuando ya está hecho: qué se puede reutilizar, cuánto trabajo ahorra y qué pegas tiene. Decide el equipo.
   - **Lo que ya está hecho no se rehace** solo por esto, sin preguntar.
