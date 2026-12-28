@@ -12,6 +12,7 @@ import { UnsupportedVersionError } from './storage/SaveRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
 import { preloadGameAssets } from './ui/preload.ts'
 import { EggScreen } from './ui/screens/EggScreen.tsx'
+import { ErrorScreen } from './ui/screens/ErrorScreen.tsx'
 import { HatchIntroScreen } from './ui/screens/HatchIntroScreen.tsx'
 import { HomeScreen } from './ui/screens/HomeScreen.tsx'
 import { SCREEN_BACKGROUND_CLASS } from './ui/screens/metadata.ts'
@@ -44,21 +45,33 @@ export function App({
   const store = versionStore ?? fallbackVersionStore
   // Solo de esta apertura: leemos la versión vista una vez antes de actualizarla.
   const [initialSeenVersion] = useState(() => store.getSeenVersion())
-  const [updateDismissed, setUpdateDismissed] = useState(false)
+  // Se decide una sola vez, con la partida tal como estaba al abrir: si se mirara
+  // la de ahora, al poner el nombre en una partida nueva saldría a mitad de Oak.
+  const [showUpdate, setShowUpdate] = useState<boolean | null>(null)
+  if (opened !== null && showUpdate === null) {
+    setShowUpdate(
+      shouldShowUpdateScreen(
+        initialSeenVersion,
+        appVersion,
+        hasSavedProgress(opened.save),
+      ),
+    )
+  }
   // Solo de esta sesión: tras la eclosión, Oak explica cómo cuidarla y la casa
   // sale con el cuadro de las barras abierto. Al volver al juego, directo a la casa.
   const [hatchIntroShown, setHatchIntroShown] = useState(false)
   const [justHatched, setJustHatched] = useState(false)
 
   // Al cargar la partida, guardamos la versión actual sin repetirla si se cierra a medias.
+  // Solo al abrir, no en cada acción: una pestaña vieja pisaría la versión nueva.
+  const isOpen = opened !== null
   useEffect(() => {
-    if (opened !== null && initialSeenVersion !== appVersion) {
+    if (isOpen && initialSeenVersion !== appVersion) {
       store.setSeenVersion(appVersion)
     }
-  }, [opened, initialSeenVersion, store, appVersion])
+  }, [isOpen, initialSeenVersion, store, appVersion])
 
   // Al abrir, al elegir huevo y al nacer: se adelantan las imágenes que vienen.
-  const isOpen = opened !== null
   const loadedCreature = opened?.save.creature ?? null
   const speciesId = loadedCreature?.speciesId
   const stage = loadedCreature?.stage
@@ -80,15 +93,15 @@ export function App({
 
   if (error !== null) {
     return (
-      <main
-        className={`font-pixel-body fixed inset-0 grid place-items-center p-6 text-center text-[24px] text-[#fcf8e8] ${SCREEN_BACKGROUND_CLASS}`}
-      >
-        <p role="alert">
-          {error instanceof UnsupportedVersionError
-            ? 'Hay una versión nueva del juego. Recarga la página para seguir por donde ibas.'
-            : 'No se ha podido abrir o guardar la partida. Recarga la página para volver a intentarlo.'}
-        </p>
-      </main>
+      <ScreenFrame>
+        <ErrorScreen
+          message={
+            error instanceof UnsupportedVersionError
+              ? 'Hay una versión nueva del juego. Recarga la página para seguir por donde ibas.'
+              : 'No se ha podido abrir o guardar la partida. Recarga la página para volver a intentarlo.'
+          }
+        />
+      </ScreenFrame>
     )
   }
 
@@ -103,13 +116,6 @@ export function App({
 
   const { save, openedAt } = opened
   const { creature } = save
-  const showUpdate =
-    !updateDismissed &&
-    shouldShowUpdateScreen(
-      initialSeenVersion,
-      appVersion,
-      hasSavedProgress(save),
-    )
 
   function handleHatch() {
     // Las marcas solo se activan si el huevo ha eclosionado de verdad.
@@ -130,7 +136,7 @@ export function App({
     <ScreenFrame>
       <ScreenFade screenKey={showUpdate ? 'update' : 'game'}>
         {showUpdate ? (
-          <UpdateScreen onComplete={() => setUpdateDismissed(true)} />
+          <UpdateScreen onComplete={() => setShowUpdate(false)} />
         ) : (
           <OakFlow save={save} now={openedAt} onAction={dispatch}>
             <ScreenFade

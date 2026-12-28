@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { getTimeOfDay } from '../game/timeOfDay.ts'
 import type { SaveData, TimeOfDay } from '../game/types.ts'
-import { APP_VERSION } from '../storage/appVersion.ts'
+import { APP_VERSION, hasSavedProgress } from '../storage/appVersion.ts'
 import type { AppVersionStore } from '../storage/appVersion.ts'
 import type { SaveRepository } from '../storage/SaveRepository.ts'
 import {
@@ -129,6 +129,17 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
     reopen(label)
   }
 
+  async function simulateUpdate() {
+    if (!hasSavedProgress(await repository.load())) {
+      setNotice(
+        'Sin partida no sale, igual que al instalar. Empieza una antes.',
+      )
+      return
+    }
+    versionStore?.setSeenVersion('previous')
+    reopen('Se abrirá con la pantalla de actualización.')
+  }
+
   const size = PHONES.find((option) => option.id === phone)
 
   return (
@@ -214,10 +225,7 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
           <button
             type="button"
             className={`${BUTTON_CLASS} col-span-6`}
-            onClick={() => {
-              versionStore?.setSeenVersion('previous')
-              reopen('Se abrirá con la pantalla de actualización.')
-            }}
+            onClick={simulateUpdate}
           >
             Simular actualización
           </button>

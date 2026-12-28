@@ -23,7 +23,7 @@ export function hasSavedProgress(save: SaveData): boolean {
 
 /**
  * Decide si toca enseñar la pantalla de actualización al abrir el juego:
- * - Primera instalación (sin versión vista ni progreso): no.
+ * - Sin partida guardada (recién instalado): no, aunque haya una versión apuntada.
  * - Jugador anterior a #119 (sin versión vista, con progreso): sí, una vez.
  * - Versión vista distinta a la actual: sí, una vez.
  * - Misma versión: no.
@@ -33,11 +33,7 @@ export function shouldShowUpdateScreen(
   currentVersion: string,
   hasProgress: boolean,
 ): boolean {
-  if (seenVersion === null) {
-    return hasProgress
-  }
-
-  return seenVersion !== currentVersion
+  return hasProgress && seenVersion !== currentVersion
 }
 
 /** Guarda y lee la última versión vista usando solo `getItem` y `setItem`. */

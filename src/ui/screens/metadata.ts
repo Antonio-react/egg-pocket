@@ -1,6 +1,9 @@
 /** Fondo carbón de todas las pantallas, detrás de los cuadros y botones. */
 export const SCREEN_BACKGROUND_CLASS = 'bg-[#2b2b2e]'
 
+/** El mismo color, para la franja de la hora (`useThemeColor`). */
+export const SCREEN_BACKGROUND_COLOR = '#2b2b2e'
+
 /**
  * Margen de los botones de abajo. En el iPhone, con la app instalada, el juego llega
  * al final de la pantalla: suben para que no los tape la raya del móvil ni los corten

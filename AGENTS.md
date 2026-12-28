@@ -45,6 +45,13 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 - _Mobile-first_: diseñar primero para 375 px de ancho. Zonas táctiles de al menos 44×44 px.
 - **Todas las pantallas se adaptan a cualquier móvil desde el principio,** no se arreglan después. Tienen que verse bien en cualquier móvil de 320 a 440 px de ancho, con el zoom al 100 %. Los tamaños grandes (criaturas, huevos, Oak, paisajes) se calculan a partir del espacio que hay (`%`, `cqw`/`cqh`, `min()`), no con píxeles fijos. Los textos pueden pasar a otra línea sin romper el cuadro. Antes de dar una pantalla por terminada, se mira en la página de pruebas (`/?pruebas`) en todos sus tamaños.
 - **El juego se instalará como PWA.** Sin la barra del navegador la pantalla es más alta: comprueba cada pantalla en los dos casos (por ejemplo, 440×763 en Safari y unos 440×894 instalada). No fijes posiciones pensando en un solo alto; reparte el espacio que sobra.
+- **Pantalla nueva o cambiada: mira siempre la franja de arriba, en iPhone y en Android.** Con la app instalada, no está terminada hasta que:
+  - **En iPhone,** ocupa toda la pantalla y el difuminado de la hora es del mismo color que su fondo.
+  - **En Android,** la franja de la hora es del mismo color que su fondo. La de abajo se queda como está.
+  - **Para que no se pase nunca:** el archivo va en `src/ui/screens/`, acaba en `Screen.tsx`, llama a `useThemeColor` y se añade a la lista de `e2e/themeColor.e2e.ts`. Dos pruebas lo miran en cada PR y, si una falla, no se puede fusionar:
+    - `themeColor.test.tsx`: que cada pantalla ponga su color.
+    - `npm run test:e2e`: abre todas las pantallas imitando dos iPhone y dos Android con la app instalada, y compara la franja con el fondo. También mira que ocupen toda la pantalla.
+  - **Lo que no comprueban:** el difuminado de verdad. Se mira en un iPhone con la app instalada, antes de fusionar. Los detalles están en «Hueco libre abajo» y «Franja de la hora».
 - **Hueco libre abajo, solo en iPhone.** Con la app instalada, todas las pantallas dejan un espacio vacío debajo del último botón o cuadro. Ahí solo se ve el fondo.
   - **Cuánto:** 50 px de alto, medidos desde la parte de abajo del último botón o cuadro hasta el final de la pantalla, abajo del todo. Los lados y la parte de arriba no cambian. Son los 16 px de siempre más los 34 que reserva el iPhone (`env(safe-area-inset-bottom)`). Así todos los botones y cuadros de abajo acaban a la misma altura.
   - **Por qué:** en el iPhone el juego llega hasta el final de la pantalla. Ahí están la raya del móvil, que tapa lo que haya debajo, y las esquinas redondeadas, que cortan los cuadros.
@@ -71,7 +78,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Cuadros y textos de arriba:** empiezan justo donde acaba el difuminado, como el cuadro de la casa: `pt-[calc(0.75rem+env(safe-area-inset-top)*1.4)]`. No se ponen los 98 px a mano, porque `safe-area-inset-top` es lo que mide la franja de la hora en cada iPhone. En Android vale 0, así que se quedan en su sitio.
   - **Pendiente, antes de publicar el juego para más gente:** solo está medido en el 17 Pro Max. Hay que mirar en otros iPhone (con isla, con muesca y con botón de inicio) si el cuadro de la casa y la cabeza de Oak salen nítidos, y ajustar el cálculo si hace falta.
   - **El iPhone pone la hora negra o blanca** según lo claro que sea el color.
-  - **Cómo se comprueba:** en móviles de verdad con la app instalada. En la página de pruebas no sale, y el Chrome del ordenador no imita el difuminado del iPhone.
+  - **Cómo se comprueba:** el color, con `npm run test:e2e`. El difuminado, en un iPhone de verdad con la app instalada: en la página de pruebas no sale y el Chrome del ordenador no lo imita.
 
 - **Todos los cuadros llevan el mismo marco retro:** diálogos, paneles, bocadillos, avisos y cualquier otro que se añada. En HTML se usa `RETRO_FRAME_CLASS` (`src/ui/components/metadata.ts`); no se crean bordes, colores ni esquinas distintos. Si el cuadro va dentro de un SVG, se copia ese aspecto: borde grueso gris claro `#66666d`, fondo crema `#fbf7e9`, línea interior beige `#d9d2ba` y esquinas casi rectas. Para cambiar el marco, se cambia ahí y vale para todos. **Única excepción:** el bocadillo pequeño que sale sobre la criatura (el de la manzana). Usa los mismos colores, pero con borde de 3 px y sin la línea beige, porque a ese tamaño el marco completo se ve demasiado grueso.
 - **Todos los botones se hunden al pulsarlos.** Se encogen al 92 % en 75 ms y vuelven a su tamaño en 200 ms, para que el efecto se vea aunque el toque sea muy corto. Con «reducir movimiento» no se encogen. El efecto está en `RETRO_BUTTON_ENABLED_CLASS` (`src/ui/components/metadata.ts`): cualquier botón nuevo usa esa clase y no se inventa otro efecto. Para cambiarlo, se cambia ahí y vale para todos.
@@ -82,7 +89,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 
 - Toda la lógica de `src/game/` lleva tests. **Primero el test, después el código.**
 - Un fallo corregido lleva un test que lo reproduce.
-- Antes de dar algo por terminado: lint, comprobación de tipos y tests en verde.
+- Antes de dar algo por terminado: lint, comprobación de tipos y tests en verde. Si cambia alguna pantalla, también `npm run test:e2e`.
 
 ## Git y pull requests
 
@@ -122,6 +129,9 @@ npm run build         # build de producción
 npm run lint          # lint (oxlint)
 npm run typecheck     # comprobación de tipos
 npm run test          # tests (Vitest)
+npm run test:e2e      # todas las pantallas en iPhone y Android imitados (Playwright)
 npm run format        # formatear con Prettier
 npm run format:check  # comprobar el formato (lo usa el CI)
 ```
+
+La primera vez, antes de `npm run test:e2e`, se bajan los navegadores de prueba: `npx playwright install --only-shell chromium webkit`. Si no se pueden bajar (pasa en la nube), esa prueba la pasa el CI al subir los cambios.

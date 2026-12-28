@@ -53,9 +53,12 @@ describe('shouldShowUpdateScreen', () => {
     expect(shouldShowUpdateScreen(null, 'v1', true)).toBe(true)
   })
 
-  it('sale cuando el juego ha cambiado (con o sin progreso)', () => {
+  it('sale cuando el juego ha cambiado y hay partida guardada', () => {
     expect(shouldShowUpdateScreen('v1', 'v2', true)).toBe(true)
-    expect(shouldShowUpdateScreen('v1', 'v2', false)).toBe(true)
+  })
+
+  it('no sale sin partida guardada, aunque haya una versión vieja apuntada', () => {
+    expect(shouldShowUpdateScreen('v1', 'v2', false)).toBe(false)
   })
 
   it('no sale al volver a abrir con la misma versión (incluye cambios solo de docs)', () => {
