@@ -130,7 +130,7 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 
 > **Por qué 3 por hora y no 5 (issue #86):** con 5 por hora bajaba 120 al día y hacían falta 5 mimos diarios solo para mantenerla; entrando 3 veces al día estaba triste el 95 % del tiempo. Con 3 por hora (72 al día sin contar la noche a la mitad, 60 contándola) se mantiene con 3 mimos o con 4 entrenos al día, y con 2 visitas sigue acabando triste, así que cuidarla sigue costando.
 
-**Al jugar también bajan la higiene y la saciedad (#60)** [Propuesta], además de lo que bajan con el tiempo:
+**Al jugar también bajan la higiene y la saciedad (#60),** además de lo que bajan con el tiempo:
 
 | Partida           | Higiene      | Qué cuenta                    | Saciedad |
 | ----------------- | ------------ | ----------------------------- | -------- |
@@ -140,7 +140,7 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 
 - **Cuanto mejor se juega, menos se ensucia.** La saciedad baja siempre lo mismo: la comida es limitada (5.16) y no se castiga a quien juega peor.
 - **Limpiarla no sube la felicidad.** Es gratis y sin espera, así que se repetiría para subirla y mimar perdería sentido.
-- Los números se ajustan al probarlos todos juntos (#28), mirando cada cuántas partidas toca limpiar. Si sale demasiado a menudo, se ensucia menos.
+- Los números se ajustan al probarlos todos juntos (#28), también lo que suben comer y mimar, para que no se descompensen. Se mira cada cuántas partidas toca limpiar: si sale demasiado a menudo, se ensucia menos.
 
 **Técnica:** no se usan temporizadores. Se guardan los valores y una marca de tiempo independiente por necesidad (`satietyUpdatedAt`, `hygieneUpdatedAt`, `happinessUpdatedAt`). Al leer, se calcula cuántos puntos completos han bajado desde la marca de tiempo de cada una:
 
@@ -314,7 +314,7 @@ Lo bloqueado lleva un candado que se puede pulsar y explica qué falta. Al desbl
 
 ### 5.8 Límites del entrenamiento
 
-**El extra por entrenar [Propuesta] (#19 y #36)** da, como mucho, **24 puntos en una estadística y 48 entre las cuatro** al llegar al nivel 100, repartidos nivel a nivel. Es el punto de partida: se ajusta al probar los combates.
+**El extra por entrenar (#19 y #36)** da, como mucho, **24 puntos en una estadística y 48 entre las cuatro** al llegar al nivel 100, repartidos nivel a nivel. Es el punto de partida: se ajusta al probar los combates.
 
 - **Al subir de nivel** se mira qué parte de la experiencia de ese nivel vino de los minijuegos de cada estadística. Con la mitad ya se llega al máximo de ese nivel.
 - **Lo que pase del máximo no se pierde:** se reparte entre las demás.
@@ -380,7 +380,7 @@ El huevo solo tiene una frase porque eclosiona como mucho en 1 hora: cuando Oak 
 - **El nombre es solo visual.** Se puede repetir y cambiar siempre que se quiera, también sin conexión.
 - **El código identifica a cada jugador.** Lo crea el servidor al registrarse, no se repite y no cambia nunca. Son 6 letras y números, sin los que se confunden (0/O, 1/I/L): por ejemplo, `K7M-4QX`.
 - **Para añadir a un amigo** se usa su código o un enlace de invitación que lleva ese mismo código. Antes de enviar la solicitud se ve su nombre, para comprobar que es él.
-- **En el juego solo se ve el nombre.** El código sale únicamente en las pantallas de cuenta y amigos, con un botón para copiarlo.
+- **En el juego solo se ve el nombre.** El código sale únicamente en la pantalla de amigos, con un botón para copiarlo.
 
 ### 5.12 Primera partida
 
@@ -455,7 +455,7 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
 
 La comida es limitada: cada vez que come gasta una baya.
 
-**Cuánto llena cada baya.** El hambre por hora no cambia al crecer; lo que cambia es que cada baya llena menos [Propuesta]:
+**Cuánto llena cada baya.** El hambre por hora no cambia al crecer; lo que cambia es que cada baya llena menos:
 
 | Fase          | Normal | Especial | Bayas al día |
 | ------------- | ------ | -------- | ------------ |
@@ -486,7 +486,10 @@ La comida es limitada: cada vez que come gasta una baya.
 - **Con el minijuego de las bayas,** de 1 a 3 según cómo se juegue. Es del entrenador: no gasta energía, ni da hambre, ni ensucia. De juvenil y adulta da más, y con una partida perfecta puede salir una especial, pocas veces.
 - **Ayuda:** si no quedan bayas y la saciedad está por debajo de 25, Oak da una.
 
-**Cuántas se guardan:** 10 normales y 5 especiales, contadas aparte. Con cada criatura nueva se podrán guardar más. Cuántas, y cuánto sube entonces el regalo de Oak, se decide al simularlo (#28).
+**Cuántas se guardan:** 10 normales y 5 especiales, contadas aparte. Ese máximo se revisa en dos casos, y los números se deciden al simularlo todo junto (#28):
+
+- **Al crecer a juvenil y a adulta:** 10 bayas son más de 2 días de comida para un bebé, pero menos de 2 para una adulta.
+- **Con cada criatura nueva:** se podrán guardar más, y también subirá el regalo de Oak.
 
 **En el botón «Comer»** se ve cuántas quedan. Si hay de las dos clases, se elige; y si la especial no se va a aprovechar entera, avisa antes.
 
@@ -503,7 +506,7 @@ La comida es limitada: cada vez que come gasta una baya.
 - **La energía y la experiencia son de cada una.** Con varias se puede jugar más al día, pero ninguna sube más deprisa.
 - **«Mis Pokémon» (#99):** el equipo, con seis huecos. Cada una sale con su cara, y la que está contigo, marcada. Los huecos vacíos se ven apagados, sin pista de cuál será, y al pulsarlos explican cómo se consigue otra.
 - **Con más de 6, Oak guarda las que sobran.** El jugador elige cuáles se quedan con él y puede intercambiarlas. Con Oak no pierden nivel ni estadísticas, y vuelven con las tres barras al 70: están bien, pero para el ×1,5 hay que cuidarlas (5.5).
-- **Pichu** solo puede salir como segunda criatura, no al empezar. Es la única excepción de la segunda generación.
+- **Pichu** solo puede salir como segunda criatura, no al empezar. Evoluciona a Pikachu y a Raichu, que tiene mega, así que tiene cuatro fases como las demás. Es la única excepción de la segunda generación.
 - **En la Fase 2 solo se hace la segunda,** con los iniciales que ya hay. Pichu, los legendarios y el intercambio con Oak van después.
 - **Pendiente:** si el doble de las 2 primeras partidas del día (5.5) es de cada criatura o uno solo para todas.
 
@@ -784,8 +787,8 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 1. Nombre definitivo del juego (temporal: **EggPocket**, repositorio `egg-pocket`).
 2. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en WebP (1.6).
-3. Diseñar los 5 minijuegos (uno por estadística y uno general).
-4. Cuánto vale el extra por entrenar (#19), los movimientos (#21) y los números del estado de forma (5.5).
+3. Diseñar los 5 minijuegos (uno por estadística y uno general) y el de las bayas (#23).
+4. Los movimientos (#21) y los números del estado de forma (5.5).
 5. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
 
    |                                     | Privado                                            | Público                              |
