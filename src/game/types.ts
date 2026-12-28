@@ -198,7 +198,7 @@ export interface Creature {
   nickname: string
   /** Fase actual: 1 (bebé), 2 (juvenil) o 3 (adulta). */
   stage: Stage
-  /** Nivel actual (entero de 1 a 50). */
+  /** Nivel actual (entero de 1 a 100). */
   level: number
   /** Experiencia acumulada en el nivel actual (entero >= 0). */
   xp: number

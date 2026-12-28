@@ -68,7 +68,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `sleep.ts`        | ✅        | Cuándo duerme y qué pasa al tocarla dormida                               |
 | `creature.ts`     | ✅        | Crea la criatura dentro de su huevo y la saca al eclosionar               |
 | `energy.ts`       | 🕐 Fase 2 | Energía y su recarga                                                      |
-| `xp.ts`           | 🕐 Fase 2 | Experiencia, niveles, multiplicador de bienestar                          |
+| `xp.ts`           | ✅        | Experiencia, niveles, multiplicador de bienestar                          |
 | `training.ts`     | 🕐 Fase 2 | Barras por estadística (en cuartos) y extra al subir de nivel             |
 | `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                           |
 | `evolution.ts`    | 🕐 Fase 2 | Evolución y aprendizaje de movimientos                                    |

@@ -240,7 +240,11 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
 | Normal                     | ×1            |
 | Todas las necesidades > 70 | ×1,5          |
 
-- **Niveles (#22):** del 1 al 100. Pasar del nivel `n` al siguiente cuesta `100 + 8 × n`.
+- **La saciedad y la higiene cuentan como estaban al empezar la partida,** porque jugar las baja. La felicidad, como queda al terminar.
+- **El medio punto que puede dejar el ×1,5 se redondea hacia arriba:** 25 puntos son 38. Primero se redondea el total y después se reparte entre las barras.
+
+- **Niveles (#22):** del 1 al 100. Pasar del nivel `n` al siguiente cuesta `100 + 8 × n`. Lo que sobra pasa al nivel siguiente.
+  - **El 100 es el último:** al llegar, lo que sobra no se guarda, y la barra se queda llena.
 - **Evolución (#22):** a juvenil en el nivel 16, a adulta en el 36 y a mega en el 70, igual para las tres especies.
 - **Al evolucionar, cada estadística sube su porcentaje de los juegos,** aplicado a lo que tenga en ese momento, con lo entrenado incluido:
 
@@ -807,5 +811,4 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 **Para quien construya (ajustable sin cambiar el diseño):**
 
 - Valores exactos de desgaste, energía, experiencia y estadísticas (se equilibran probando).
-- Al programar la #18: cómo se redondea al aplicar ×1,5.
 - Diseño visual de las pantallas.
