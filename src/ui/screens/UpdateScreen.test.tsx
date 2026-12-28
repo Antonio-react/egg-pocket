@@ -32,10 +32,11 @@ describe('UpdateScreen', () => {
     expect(html).toContain(BOTTOM_BAR_CLASS)
   })
 
-  it('permite saltar con un toque sin añadir texto abajo', () => {
+  it('no se puede saltar tocando la pantalla ni muestra avisos abajo', () => {
     const html = renderToStaticMarkup(<UpdateScreen onComplete={() => {}} />)
 
-    expect(html).toContain('aria-label="Saltar pantalla de actualización"')
+    expect(html).not.toContain('<button')
+    expect(html).not.toContain('Saltar pantalla de actualización')
     expect(html).not.toContain('Toca para saltar')
     expect(html).not.toContain('Toca para seguir')
   })

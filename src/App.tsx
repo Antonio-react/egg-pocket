@@ -42,38 +42,20 @@ export function App({
   const { opened, error, now, refreshNow, dispatch } = useGame(repository)
   const [fallbackVersionStore] = useState(getDefaultVersionStore)
   const store = versionStore ?? fallbackVersionStore
-  // Solo de esta apertura: decide una vez si toca enseñar el aviso de actualización.
-  const [updateState, setUpdateState] = useState<
-    'pending' | 'showing' | 'done'
-  >('pending')
+  // Solo de esta apertura: leemos la versión vista una vez antes de actualizarla.
+  const [initialSeenVersion] = useState(() => store.getSeenVersion())
+  const [updateDismissed, setUpdateDismissed] = useState(false)
   // Solo de esta sesión: tras la eclosión, Oak explica cómo cuidarla y la casa
   // sale con el cuadro de las barras abierto. Al volver al juego, directo a la casa.
   const [hatchIntroShown, setHatchIntroShown] = useState(false)
   const [justHatched, setJustHatched] = useState(false)
 
-  // Al cargar la partida, decidimos si esta versión es nueva para el jugador.
+  // Al cargar la partida, guardamos la versión actual sin repetirla si se cierra a medias.
   useEffect(() => {
-    if (opened === null || updateState !== 'pending') return
-    const seen = store.getSeenVersion()
-    if (
-      shouldShowUpdateScreen(seen, appVersion, hasSavedProgress(opened.save))
-    ) {
-      setUpdateState('showing')
-      return
-    }
-    if (seen !== appVersion) {
+    if (opened !== null && initialSeenVersion !== appVersion) {
       store.setSeenVersion(appVersion)
     }
-    setUpdateState('done')
-  }, [opened, updateState, store, appVersion])
-
-  // Se marca como vista al mostrarse, aparte de la detección, para que StrictMode
-  // no la oculte en el segundo pase del efecto y no se repita si se cierra a medias.
-  useEffect(() => {
-    if (updateState === 'showing') {
-      store.setSeenVersion(appVersion)
-    }
-  }, [updateState, store, appVersion])
+  }, [opened, initialSeenVersion, store, appVersion])
 
   // Al abrir, al elegir huevo y al nacer: se adelantan las imágenes que vienen.
   const isOpen = opened !== null
@@ -110,7 +92,7 @@ export function App({
     )
   }
 
-  if (opened === null || updateState === 'pending') {
+  if (opened === null) {
     return (
       <main
         className={`fixed inset-0 ${SCREEN_BACKGROUND_CLASS}`}
@@ -121,6 +103,13 @@ export function App({
 
   const { save, openedAt } = opened
   const { creature } = save
+  const showUpdate =
+    !updateDismissed &&
+    shouldShowUpdateScreen(
+      initialSeenVersion,
+      appVersion,
+      hasSavedProgress(save),
+    )
 
   function handleHatch() {
     // Las marcas solo se activan si el huevo ha eclosionado de verdad.
@@ -139,9 +128,9 @@ export function App({
 
   return (
     <ScreenFrame>
-      <ScreenFade screenKey={updateState === 'showing' ? 'update' : 'game'}>
-        {updateState === 'showing' ? (
-          <UpdateScreen onComplete={() => setUpdateState('done')} />
+      <ScreenFade screenKey={showUpdate ? 'update' : 'game'}>
+        {showUpdate ? (
+          <UpdateScreen onComplete={() => setUpdateDismissed(true)} />
         ) : (
           <OakFlow save={save} now={openedAt} onAction={dispatch}>
             <ScreenFade

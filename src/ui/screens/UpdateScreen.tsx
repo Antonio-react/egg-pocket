@@ -29,7 +29,7 @@ function prefersReducedMotion(): boolean {
 }
 
 export interface UpdateScreenProps {
-  /** Se llama una sola vez al terminar o cuando el jugador toca para saltar. */
+  /** Se llama una sola vez al terminar la pantalla de actualización. */
   onComplete: () => void
 }
 
@@ -80,15 +80,7 @@ export function UpdateScreen({ onComplete }: UpdateScreenProps) {
     <main
       className={`relative mx-auto flex h-full w-full max-w-md flex-col items-center justify-center bg-[#1d1b47] @container-size ${BOTTOM_BAR_CLASS} pt-[calc(1rem+env(safe-area-inset-top))]`}
     >
-      {/* Toque en cualquier punto para saltar, dejando libres los 8 px de arriba en iPhone. */}
-      <button
-        type="button"
-        onClick={finish}
-        aria-label="Saltar pantalla de actualización"
-        className="fixed inset-0 top-2 z-10 cursor-pointer bg-transparent"
-      />
-
-      <div className="pointer-events-none flex w-full flex-col items-center gap-6">
+      <div className="flex w-full flex-col items-center gap-6">
         <PokeballSpinner
           spinning={!reducedMotion && !isReady}
           className="aspect-square w-[clamp(5.5rem,26cqw,7rem)]"
