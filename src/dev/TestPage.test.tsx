@@ -47,6 +47,7 @@ describe('TestPage', () => {
       '12 horas',
       'Quitar espera Mimar',
       'Día Tarde Noche',
+      'Simular actualización',
     ])
     for (const button of buttons) {
       expect(button).toContain('min-h-12 w-full')

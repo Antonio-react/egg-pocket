@@ -1,11 +1,18 @@
 import { describe, expect, it } from 'vitest'
+import { VERSION_KEY } from '../storage/appVersion.ts'
 import { SAVE_KEY } from '../storage/localRepository.ts'
 import {
   parseTestMoment,
   TEST_MOMENT_PARAM,
   TEST_MOMENTS,
 } from './testClock.ts'
-import { getSaveKey, getTestGameUrl, TEST_SAVE_KEY } from './testGame.ts'
+import {
+  getSaveKey,
+  getTestGameUrl,
+  getVersionKey,
+  TEST_SAVE_KEY,
+  TEST_VERSION_KEY,
+} from './testGame.ts'
 
 /** Los parámetros de una dirección, como los lee `main.tsx`. */
 function queryOf(url: string): URLSearchParams {
@@ -36,6 +43,26 @@ describe('getSaveKey', () => {
       TEST_SAVE_KEY,
     )
   })
+})
+
+describe('getVersionKey', () => {
+  it('la versión de pruebas y la del juego se guardan en sitios distintos', () => {
+    expect(TEST_VERSION_KEY).not.toBe(VERSION_KEY)
+  })
+
+  it.each(['/', '/?galeria', '/?utm_source=gmail'])(
+    'en %s usa la versión del juego',
+    (url) => {
+      expect(getVersionKey(queryOf(url))).toBe(VERSION_KEY)
+    },
+  )
+
+  it.each(['/?pruebas', getTestGameUrl(null), getTestGameUrl('night')])(
+    'en %s usa la versión de pruebas',
+    (url) => {
+      expect(getVersionKey(queryOf(url))).toBe(TEST_VERSION_KEY)
+    },
+  )
 })
 
 describe('getTestGameUrl', () => {

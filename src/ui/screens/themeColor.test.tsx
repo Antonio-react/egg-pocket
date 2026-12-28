@@ -8,6 +8,7 @@ import { EggScreen } from './EggScreen.tsx'
 import { HomeScreen } from './HomeScreen.tsx'
 import oakSource from './OakScene.tsx?raw'
 import { LAB_TOP_COLOR, OakScene } from './OakScene.tsx'
+import { UPDATE_BACKGROUND_COLOR, UpdateScreen } from './UpdateScreen.tsx'
 
 const useThemeColor = vi.hoisted(() => vi.fn<(color: string) => void>())
 vi.mock('../../hooks/useThemeColor.ts', () => ({ useThemeColor }))
@@ -66,6 +67,12 @@ describe('color de la franja de la hora en Android', () => {
 
     expect(useThemeColor).toHaveBeenLastCalledWith(LAB_TOP_COLOR)
     expect(oakSource).toContain(`bg-[linear-gradient(${LAB_TOP_COLOR},`)
+  })
+
+  it('en la pantalla de actualización es el azul marino del icono', () => {
+    renderToStaticMarkup(<UpdateScreen onComplete={() => {}} />)
+
+    expect(useThemeColor).toHaveBeenLastCalledWith(UPDATE_BACKGROUND_COLOR)
   })
 
   it('de día no hay filtro: es el color del cielo tal cual', () => {
