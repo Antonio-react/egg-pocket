@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import type { ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { App } from './App.tsx'
@@ -9,8 +10,6 @@ import {
   TEST_MOMENT_PARAM,
 } from './dev/testClock.ts'
 import { getSaveKey, getVersionKey } from './dev/testGame.ts'
-import { TestPage } from './dev/TestPage.tsx'
-import { Gallery } from './Gallery.tsx'
 import { createLocalVersionStore } from './storage/appVersion.ts'
 import { createLocalRepository } from './storage/localRepository.ts'
 
@@ -34,14 +33,19 @@ if (testMoment !== null) {
   repository = createOffsetRepository(localRepository, offset)
 }
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    {query.has('galeria') ? (
-      <Gallery />
-    ) : query.has('pruebas') ? (
-      <TestPage repository={repository} versionStore={versionStore} />
-    ) : (
-      <App repository={repository} versionStore={versionStore} />
-    )}
-  </StrictMode>,
-)
+const root = createRoot(document.getElementById('root')!)
+
+function show(screen: ReactNode) {
+  root.render(<StrictMode>{screen}</StrictMode>)
+}
+
+// La galería y la página de pruebas no son del juego: solo se bajan al abrirlas.
+if (query.has('galeria')) {
+  void import('./Gallery.tsx').then(({ Gallery }) => show(<Gallery />))
+} else if (query.has('pruebas')) {
+  void import('./dev/TestPage.tsx').then(({ TestPage }) =>
+    show(<TestPage repository={repository} versionStore={versionStore} />),
+  )
+} else {
+  show(<App repository={repository} versionStore={versionStore} />)
+}

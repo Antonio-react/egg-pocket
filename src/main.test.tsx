@@ -41,6 +41,8 @@ async function openAt(url: string) {
   })
   vi.stubGlobal('document', { getElementById: () => ({}) })
   await import('./main.tsx')
+  // La página de pruebas se baja aparte: hay que esperar a que llegue.
+  await vi.dynamicImportSettled()
 
   const root = render.mock.lastCall?.[0]
   if (!isValidElement<{ children: ReactElement }>(root)) {
