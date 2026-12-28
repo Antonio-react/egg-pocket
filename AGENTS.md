@@ -48,7 +48,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 - **Pantalla nueva o cambiada: mira siempre la franja de arriba, en iPhone y en Android.** Con la app instalada, no está terminada hasta que:
   - **En iPhone,** ocupa toda la pantalla y el difuminado de la hora es del mismo color que su fondo.
   - **En Android,** la franja de la hora es del mismo color que su fondo. La de abajo se queda como está.
-  - **Para que no se pase nunca:** el archivo va en `src/ui/screens/`, acaba en `Screen.tsx`, llama a `useThemeColor` y se añade a la lista de `e2e/themeColor.e2e.ts`. Dos pruebas lo miran en cada PR y, si una falla, no se puede fusionar:
+  - **Para que no se pase nunca:** el archivo va en `src/ui/screens/`, acaba en `Screen.tsx`, llama a `useThemeColor` y se añade a la lista de `e2e/screens.ts`. Dos pruebas lo miran en cada PR y, si una falla, no se puede fusionar:
     - `themeColor.test.tsx`: que cada pantalla ponga su color.
     - `npm run test:e2e`: abre todas las pantallas imitando dos iPhone y dos Android con la app instalada, y compara la franja con el fondo. También mira que ocupen toda la pantalla.
   - **Lo que no comprueban:** el difuminado de verdad. Se mira en un iPhone con la app instalada, antes de fusionar. Los detalles están en «Hueco libre abajo» y «Franja de la hora».
@@ -82,6 +82,15 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 
 - **Todos los cuadros llevan el mismo marco retro:** diálogos, paneles, bocadillos, avisos y cualquier otro que se añada. En HTML se usa `RETRO_FRAME_CLASS` (`src/ui/components/metadata.ts`); no se crean bordes, colores ni esquinas distintos. Si el cuadro va dentro de un SVG, se copia ese aspecto: borde grueso gris claro `#66666d`, fondo crema `#fbf7e9`, línea interior beige `#d9d2ba` y esquinas casi rectas. Para cambiar el marco, se cambia ahí y vale para todos. **Única excepción:** el bocadillo pequeño que sale sobre la criatura (el de la manzana). Usa los mismos colores, pero con borde de 3 px y sin la línea beige, porque a ese tamaño el marco completo se ve demasiado grueso.
 - **Todos los botones se hunden al pulsarlos.** Se encogen al 92 % en 75 ms y vuelven a su tamaño en 200 ms, para que el efecto se vea aunque el toque sea muy corto. Con «reducir movimiento» no se encogen. El efecto está en `RETRO_BUTTON_ENABLED_CLASS` (`src/ui/components/metadata.ts`): cualquier botón nuevo usa esa clase y no se inventa otro efecto. Para cambiarlo, se cambia ahí y vale para todos.
+- **Que el juego pese poco y cargue rápido, sin perder calidad ni nitidez.** Vale para todo lo que se añada: criaturas, paisajes, minijuegos, combates, vitrina y música.
+  - **Manda cómo se ve.** Si al comprimir se nota algo, se deja con más peso. Una imagen puede pasar de su límite si en la comparación se ve que comprimirla más le quita calidad: se apunta en la lista de `src/images.test.ts` y se explica en la PR.
+  - **Medidas: se calculan antes de hacer la imagen, para el móvil más exigente.** Se mira cuánto ocupa donde más grande se ve, en el móvil más ancho y más alto (440×1000 px), y se hace de 2 a 3 veces más grande (las de menos de 50 px, hasta 5). Así se ve nítida en todos, porque los demás solo la reducen.
+    - Con menos se ve borrosa, y con más pesa y no se nota. Nada de 10 veces más, como las bayas de las tres crías: se ven a 42 px y están hechas a 384. Esas se quedan así, porque al reducirlas les cambiaba un poco el borde en el motor del iPhone.
+    - Solo si sabemos que se va a usar más grande en otro sitio, se hace para ese tamaño.
+  - **Imágenes:** en WebP y comprimidas una sola vez, desde el original. Volver a comprimir una ya comprimida le quita nitidez.
+  - **Solo se baja lo que hace falta:** las imágenes de tu criatura y las de la pantalla siguiente (`preloadGameAssets`, en `src/ui/preload.ts`), nunca todas. El código de cada minijuego y el de los combates, al entrar en ellos. La música, solo si está activada.
+  - **En la PR,** las imágenes nuevas se enseñan al lado de su original, ampliadas. Si son muchas, unas cuantas.
+  - **Cómo se comprueba:** `npm run test` mira el peso, y `npm run test:e2e`, el tamaño de cada dibujo en el móvil más exigente y lo que se baja al abrir.
 - Animaciones que respeten `prefers-reduced-motion`.
 - Formato y lint con la configuración del repositorio (Prettier + oxlint, el linter que trae la plantilla de Vite). No discutas el formato: ejecuta el formateador.
 

@@ -122,6 +122,7 @@ describe('instalar el juego como app', () => {
     const used = [
       ...manifest.icons.map((icon) => icon.src),
       attribute('rel="apple-touch-icon"', 'href'),
+      attribute('rel="icon"', 'href'),
     ]
     expect([...pngs.keys()].sort()).toEqual(used.sort())
   })
@@ -138,9 +139,11 @@ describe('instalar el juego como app', () => {
 
   // Sin este enlace, el navegador pide /favicon.ico, que no existe: recibe la
   // página del juego y pone un icono genérico.
-  it('la pestaña del navegador enlaza uno de los iconos del juego', () => {
+  // Chrome lo baja al abrir el juego y lo enseña muy pequeño: por eso tiene el suyo.
+  it('la pestaña del navegador enlaza un icono pequeño', () => {
     const href = attribute('rel="icon"', 'href') ?? ''
-    expect(href).toBe('/icon-192.png')
+    expect(href).toBe('/favicon-96.png')
+    expect(pngSize(href)).toBe('96x96')
     expect(attribute('rel="icon"', 'type')).toBe('image/png')
     expect(attribute('rel="icon"', 'sizes')).toBe(pngSize(href))
   })
