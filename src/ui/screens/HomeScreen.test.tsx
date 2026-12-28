@@ -169,4 +169,14 @@ describe('HomeScreen', () => {
     expect(markup).toContain('Limpiar')
     expect(markup).toContain('Mimar')
   })
+
+  it('agotada de día, se despierta sola al recuperar energía', () => {
+    const creature = {
+      ...newborn(DAY),
+      energy: { current: 0, updatedAt: DAY },
+    }
+
+    expect(renderHome(creature, at(13))).toContain('data-pose="sleeping"')
+    expect(renderHome(creature, at(14))).toContain('data-pose="normal"')
+  })
 })

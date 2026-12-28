@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import { getCurrentEnergy } from '../../game/energy.ts'
 import {
   calculateMood,
   getCurrentNeeds,
@@ -73,7 +74,7 @@ export function HomeScreen({
   const [careMessage, setCareMessage] = useState('')
 
   const needs = getCurrentNeeds(creature.needs, now)
-  const energy = creature.energy.current
+  const energy = getCurrentEnergy(creature.energy, now)
   // El día que nace es una excepción: no se duerme mientras sigas en el juego.
   const sleepTime = !justHatched && isSleepTime(now, energy)
   const peeking = peekUntil !== null && now < peekUntil
