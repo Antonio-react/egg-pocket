@@ -30,7 +30,7 @@ Juego de mascota virtual para el móvil, con criaturas, que mezcla los cuidados 
 
 **No objetivos (por ahora)**
 
-- Colección de varias criaturas: **una criatura por persona**.
+- Colección grande de criaturas: se empieza con **una** y se consiguen algunas más jugando (5.17).
 - Publicar en Google Play o App Store: se distribuye como PWA mediante una URL.
 - Combates en tiempo real y notificaciones push antes de la Fase 5.
 
@@ -53,7 +53,7 @@ Juego de mascota virtual para el móvil, con criaturas, que mezcla los cuidados 
 
 | Enfoque                                             | Ventajas                                                                                     | Inconvenientes                                                                  |
 | --------------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| **A. Primero en local y luego Supabase** ✅ elegido | Juego jugable enseguida; aprendizaje por partes; lógica en funciones puras fáciles de probar | Las partidas locales de prueba no pasan a la nube                               |
+| **A. Primero en local y luego Supabase** ✅ elegido | Juego jugable enseguida; aprendizaje por partes; lógica en funciones puras fáciles de probar | Hay que pasar las partidas locales a la nube (7.3)                              |
 | B. Supabase desde el primer día                     | Sin migración; multijugador antes                                                            | Mucha configuración antes de ver nada; aprender React, juego y backend a la vez |
 
 **Por qué la A:** el mayor riesgo del proyecto es que no sea divertido, no la base de datos. La lógica se escribe una vez como TypeScript puro y luego se reutiliza en el servidor.
@@ -122,13 +122,25 @@ Tres necesidades de 0 a 100 que **bajan con el tiempo real, aunque la app esté 
 
 | Necesidad | Baja por hora [Propuesta] | Se recupera con                                                                                        |
 | --------- | ------------------------- | ------------------------------------------------------------------------------------------------------ |
-| Saciedad  | 6                         | **Comer:** +30                                                                                         |
+| Saciedad  | 6                         | **Comer:** +30 con una baya normal; menos al crecer (5.16)                                             |
 | Higiene   | 4                         | **Limpiar:** vuelve a 100                                                                              |
 | Felicidad | 3                         | **Mimar:** +24, gratis, una vez cada 30 min · **Minijuegos y combates:** +15 cada uno, ganes o pierdas |
 
 > **Por qué existe "Mimar":** los cuidados no deben depender de la energía. Si la felicidad solo subiera con minijuegos, mantenerla (baja 60 al día, contando la noche a la mitad) costaría unos 4 de los 12 puntos de energía que se recargan al día, y esa energía también hace falta para combatir.
 
 > **Por qué 3 por hora y no 5 (issue #86):** con 5 por hora bajaba 120 al día y hacían falta 5 mimos diarios solo para mantenerla; entrando 3 veces al día estaba triste el 95 % del tiempo. Con 3 por hora (72 al día sin contar la noche a la mitad, 60 contándola) se mantiene con 3 mimos o con 4 entrenos al día, y con 2 visitas sigue acabando triste, así que cuidarla sigue costando.
+
+**Al jugar también bajan la higiene y la saciedad (#60),** además de lo que bajan con el tiempo:
+
+| Partida           | Higiene      | Qué cuenta                    | Saciedad |
+| ----------------- | ------------ | ----------------------------- | -------- |
+| Minijuego         | De −10 a −20 | La puntuación                 | −3       |
+| Ganar un combate  | De −10 a −15 | Los PS que te quedan          | −3       |
+| Perder un combate | De −15 a −20 | Los PS que le quitas al rival | −3       |
+
+- **Cuanto mejor se juega, menos se ensucia.** La saciedad baja siempre lo mismo: la comida es limitada (5.16) y no se castiga a quien juega peor.
+- **Limpiarla no sube la felicidad.** Es gratis y sin espera, así que se repetiría para subirla y mimar perdería sentido.
+- Los números se ajustan al probarlos todos juntos (#28), también lo que suben comer y mimar, para que no se descompensen. Se mira cada cuántas partidas toca limpiar: si sale demasiado a menudo, se ensucia menos.
 
 **Técnica:** no se usan temporizadores. Se guardan los valores y una marca de tiempo independiente por necesidad (`satietyUpdatedAt`, `hygieneUpdatedAt`, `happinessUpdatedAt`). Al leer, se calcula cuántos puntos completos han bajado desde la marca de tiempo de cada una:
 
@@ -203,6 +215,7 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
 
 - **Sin energía**, la criatura está cansada y duerme aunque sea de día (estado visual de dormir). Dormir no gasta energía: conserva la que tenga y sigue recuperando al mismo ritmo.
 - Usa la **misma técnica que las necesidades**: valor + `energyUpdatedAt`. No depende de la medianoche ni de la zona horaria.
+- **Cada criatura tiene la suya** (5.17): una puede estar cansada y otra no.
 - En los combates asíncronos **solo gasta energía quien ataca**. Que te reten no te cuesta nada.
 
 ### 5.5 Experiencia, niveles y evolución
@@ -271,6 +284,7 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
 - Habrá **un minijuego por estadística**, y cada uno se llama como lo que mejora: Vida, Ataque, Defensa y Velocidad (#89).
 - **Los minijuegos concretos están pendientes de diseñar.** Cada partida debería durar menos de un minuto.
 - Además habrá **un minijuego general**, que reparte lo ganado entre las cuatro.
+- **El de las bayas** va aparte: no entrena, sirve para conseguir comida (5.16).
 
 **Las barras (#18).** Hay una barra total y una por estadística, siempre con puntos de experiencia:
 
@@ -300,12 +314,22 @@ Lo bloqueado lleva un candado que se puede pulsar y explica qué falta. Al desbl
 
 ### 5.8 Límites del entrenamiento
 
-**Pendiente (#19).** Las barras sustituyen a los puntos de entrenamiento de antes, y con ellos al tope de 100 puntos y al máximo de 50 por estadística. Falta decidir cuánto vale el extra de cada nivel. Tiene que cumplir dos cosas:
+**El extra por entrenar (#19 y #36)** da, como mucho, **24 puntos en una estadística y 48 entre las cuatro** al llegar al nivel 100, repartidos nivel a nivel. Es el punto de partida: se ajusta al probar los combates.
 
-- **Que entrenar sirva hasta el final,** no solo los primeros días.
-- **Que no se puedan tener las cuatro al máximo,** para que cada criatura tenga su personalidad.
+- **Al subir de nivel** se mira qué parte de la experiencia de ese nivel vino de los minijuegos de cada estadística. Con la mitad ya se llega al máximo de ese nivel.
+- **Lo que pase del máximo no se pierde:** se reparte entre las demás.
+- **Los combates no dan extra:** solo llenan la barra total (5.7).
+- **Al evolucionar, el extra también crece,** porque los porcentajes se aplican a todo (5.5).
 
-Como referencia, en los juegos entrenar da como mucho 63 puntos en una estadística y 127 entre todas al llegar al nivel 100.
+| A qué se juega (4 partidas al día) | Extra en el nivel 100, sin contar las evoluciones |
+| ---------------------------------- | ------------------------------------------------- |
+| Solo a Ataque                      | +24 en Ataque y +7 en las demás                   |
+| Solo al general                    | +12 en cada una                                   |
+| 2 de Ataque y 2 combates           | +19 en Ataque                                     |
+
+> **Por qué 24 / 48:** en las simulaciones, con 16 / 32 el esfuerzo se nota poco y con 32 / 64 el tipo empieza a dejar de contar. Así, entrenar sirve hasta el final y no se pueden tener las cuatro al máximo.
+
+**Pendiente (#36):** quien solo entrena Vida o Velocidad pierde más contra quien entrena el general (gana el 34 % y el 41 %). No depende del máximo, así que se mira con los combates ya hechos.
 
 ### 5.9 Combate
 
@@ -316,7 +340,10 @@ Como referencia, en los juegos entrenar da como mucho 63 puntos en una estadíst
 - **Uno contra uno, hasta que cae uno** (#36). No hay límite de turnos ni empates.
 - **Acierto:** cada movimiento tiene el suyo, como en los juegos. Con un 100 % no falla nunca. Nunca hay dos fallos seguidos ni más de dos por combate.
 - **Críticos [Propuesta]:** al azar e igual de probables para todos: 1 de cada 10, con un 50 % más de daño.
-- **Rivales de la máquina (#32):** para empezar, las tres especies que ya tenemos y sus evoluciones.
+- **Rivales de la máquina (#32):** para empezar, las tres especies que ya tenemos y sus evoluciones. Unas veces sale un Pokémon salvaje y otras reta un entrenador, sin saber cuál toca. Dan la misma experiencia.
+  - **Su nivel:** el mismo que el tuyo el 60 % de las veces, uno menos el 20 %, dos menos el 10 % y uno más el 10 %. Nunca ha evolucionado antes que tu criatura.
+  - **Su entrenamiento:** lleva en total los mismos puntos extra que tu criatura (5.8), repartidos según su estilo: atacante, defensor o equilibrado. Si la tuya no ha entrenado, el rival tampoco.
+  - **Por qué así:** los combates salen igualados y hay que elegir bien los movimientos. En las simulaciones, contra la misma especie se gana entre el 56 y el 59 %.
 - **Modos:**
   1. Contra la máquina (Fase 3): un rival de nivel parecido.
   2. **Asíncrono contra un amigo (Fase 4):** luchas contra una copia de su criatura, controlada por la máquina.
@@ -347,6 +374,13 @@ El huevo solo tiene una frase porque eclosiona como mucho en 1 hora: cuando Oak 
 - **De 3 a 12 caracteres**, contando los espacios. Si un nombre no cabe, se puede poner un apodo.
 - **Solo letras**, con tildes y ñ, y espacios entre palabras («Ana María»). Sin números, símbolos ni emojis.
 - Los espacios de más no dan error: se quitan los del principio y el final, y entre palabras se deja uno solo.
+
+**Nombre y código de amigo (#79, Fase 4):**
+
+- **El nombre es solo visual.** Se puede repetir y cambiar siempre que se quiera, también sin conexión.
+- **El código identifica a cada jugador.** Lo crea el servidor al registrarse, no se repite y no cambia nunca. Son 6 letras y números, sin los que se confunden (0/O, 1/I/L): por ejemplo, `K7M-4QX`.
+- **Para añadir a un amigo** se usa su código o un enlace de invitación que lleva ese mismo código. Antes de enviar la solicitud se ve su nombre, para comprobar que es él.
+- **En el juego solo se ve el nombre.** El código sale únicamente en la pantalla de amigos, con un botón para copiarlo.
 
 ### 5.12 Primera partida
 
@@ -416,6 +450,65 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
 - Se va llenando durante todo el juego: la primera evolución, el primer combate ganado, rachas de cuidados, minijuegos…
 - **Lo que falta también se ve,** apagado, con qué es y cómo conseguirlo.
 - La lista completa se decide en la #95.
+
+### 5.16 Comida (#83, Fase 2)
+
+La comida es limitada: cada vez que come gasta una baya.
+
+**Cuánto llena cada baya.** El hambre por hora no cambia al crecer; lo que cambia es que cada baya llena menos:
+
+| Fase          | Normal | Especial | Bayas al día |
+| ------------- | ------ | -------- | ------------ |
+| Bebé          | +30    | +60      | Unas 4       |
+| Juvenil       | +25    | +50      | Unas 5       |
+| Adulta y mega | +20    | +40      | Unas 6       |
+
+> **Por qué no baja más deprisa:** estaría hambrienta casi siempre que se entrara en el juego.
+
+**Cuáles son:**
+
+| Especie    | Normal | Especial |
+| ---------- | ------ | -------- |
+| Bulbasaur  | Meloc  | Ziuela   |
+| Charmander | Caoca  | Higog    |
+| Squirtle   | Aranja | Pasio    |
+
+**Cómo se consiguen:**
+
+- **Al nacer,** Oak da 5 normales.
+- **Por entrar cada día,** Oak da una cesta con las bayas de ese día, que mejora con los días seguidos. Después del sexto se repite del 4 al 6, y si se falla un día se vuelve al 1. El día empieza a las 6:00, como en 5.5:
+
+  | Día seguido | 1   | 2   | 3   | 4   | 5   | 6   |
+  | ----------- | --- | --- | --- | --- | --- | --- |
+  | Normales    | 1   | 2   | 3   | 2   | 2   | 3   |
+  | Especiales  | –   | –   | 1   | –   | –   | 1   |
+
+- **Con el minijuego de las bayas,** de 1 a 3 según cómo se juegue. Es del entrenador: no gasta energía, ni da hambre, ni ensucia. De juvenil y adulta da más, y con una partida perfecta puede salir una especial, pocas veces.
+- **Ayuda:** si no quedan bayas y la saciedad está por debajo de 25, Oak da una.
+
+**Cuántas se guardan:** 10 normales y 5 especiales, contadas aparte. Ese máximo se revisa en dos casos, y los números se deciden al simularlo todo junto (#28):
+
+- **Al crecer a juvenil y a adulta:** 10 bayas son más de 2 días de comida para un bebé, pero menos de 2 para una adulta.
+- **Con cada criatura nueva:** se podrán guardar más, y también subirá el regalo de Oak.
+
+**En el botón «Comer»** se ve cuántas quedan. Si hay de las dos clases, se elige; y si la especial no se va a aprovechar entera, avisa antes.
+
+### 5.17 Varias criaturas (#82)
+
+| Cuándo                                         | Qué se consigue                                                    |
+| ---------------------------------------------- | ------------------------------------------------------------------ |
+| La primera llega a adulta (nivel 36)           | Una segunda: uno de los otros dos iniciales o, más adelante, Pichu |
+| Megaevoluciona (nivel 70)                      | Una de las tres aves, a elegir: Articuno, Zapdos o Moltres         |
+| Llega al nivel 100                             | Mewtwo o Mew, a elegir                                             |
+| Cada una de las siguientes que llegue a adulta | Otra más                                                           |
+
+- **Se cuidan todas a la vez** y se puede cambiar de una a otra siempre que se quiera. No es obligatorio tener más de una.
+- **La energía y la experiencia son de cada una.** Con varias se puede jugar más al día, pero ninguna sube más deprisa.
+- **«Mis Pokémon» (#99):** el equipo, con seis huecos. Cada una sale con su cara, y la que está contigo, marcada. Los huecos vacíos se ven apagados, sin pista de cuál será, y al pulsarlos explican cómo se consigue otra.
+- **Con más de 6, Oak guarda las que sobran.** El jugador elige cuáles se quedan con él y puede intercambiarlas. Con Oak no pierden nivel ni estadísticas, y vuelven con las tres barras al 70: están bien, pero para el ×1,5 hay que cuidarlas (5.5).
+- **Pichu** solo puede salir como segunda criatura, no al empezar. Evoluciona a Pikachu y a Raichu, que tiene mega, así que tiene cuatro fases como las demás. Es la única excepción de la segunda generación.
+- **En la Fase 2 solo se hace la segunda,** con los iniciales que ya hay. Pichu, los legendarios y el intercambio con Oak van después.
+- **Pendiente:** si el doble de las 2 primeras partidas del día (5.5) es de cada criatura o uno solo para todas.
 
 ## 6. Arquitectura
 
@@ -524,10 +617,10 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 
 ### 7.1 Tablas
 
-| Tabla       | Campos principales                                                                                                                                                                                                                                                                              |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `profiles`  | `id` (= usuario de Auth), `username`                                                                                                                                                                                                                                                            |
-| `creatures` | `id`, `owner_id` (único: una por persona), `species_id`, `nickname`, `stage`, `level`, `xp`, `satiety`, `hygiene`, `happiness`, `satiety_updated_at`, `hygiene_updated_at`, `happiness_updated_at`, `energy`, `energy_updated_at`, `hatch_at`, `training_points` (JSON: puntos por estadística) |
+| Tabla       | Campos principales                                                                                                                                                                                                                                                                                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `profiles`  | `id` (= usuario de Auth), `username` (se puede repetir), `friend_code` (único, no cambia)                                                                                                                                                                                                         |
+| `creatures` | `id`, `owner_id` (varias por persona, 5.17), `species_id`, `nickname`, `stage`, `level`, `xp`, `satiety`, `hygiene`, `happiness`, `satiety_updated_at`, `hygiene_updated_at`, `happiness_updated_at`, `energy`, `energy_updated_at`, `hatch_at`, `training_points` (JSON: puntos por estadística) |
 
 > `training_points` guarda lo entrenado en cada estadística (5.7). Qué se guarda exactamente se cierra con el extra por entrenar (#19).
 >
@@ -540,8 +633,21 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 ### 7.2 Seguridad
 
 - **Row Level Security** activado en todas las tablas. Un usuario solo lee y modifica lo suyo; puede **leer** la criatura de sus amigos aceptados.
-- **El cliente nunca escribe directamente** la experiencia, el nivel, las estadísticas ni el resultado de un combate. Pide acciones ("dar de comer", "terminar minijuego", "combatir") a Edge Functions que reutilizan `src/game/`.
+- **El cliente nunca escribe directamente** la experiencia, el nivel, las estadísticas ni el resultado de un combate. Envía acciones ("dar de comer", "terminar minijuego", "combatir") a Edge Functions, que las repiten con `src/game/` y guardan el resultado (7.3).
 - Antes de la Fase 4 todo es local y modificable por el jugador. Se acepta porque son partidas de prueba.
+
+### 7.3 Jugar sin conexión (#75)
+
+- **Se juega a todo en local, con o sin internet,** menos a los combates con amigos.
+- **Registrarse es opcional.** Sirve para guardar la partida en la nube, seguir en otro móvil y combatir con amigos. A quien no se registra, un aviso le recuerda que su criatura solo está en ese móvil. Dónde sale se decide en la #44.
+- **Se suben todas las acciones, no la partida entera.** El móvil aplica cada acción al momento y la apunta con un identificador único y su hora. Al conectarse envía la lista; el servidor las repite con `src/game/`, comprueba esperas, energía y horas, y calcula él el nivel.
+  - Una acción se borra del móvil solo cuando el servidor confirma que la tiene. Si llega dos veces, cuenta una.
+  - Al registrarse se sube la lista desde el huevo.
+  - Con dos móviles, se juntan por orden de hora y se descartan las que ya no valgan.
+  - Mientras quede algo por enviar, el juego avisa de que está pendiente de guardar: si se borra la app antes, se pierde.
+- **Trampas:** sin conexión se puede mentir en la hora o en la puntuación. La energía y las esperas ponen un límite, y entre amigos es suficiente.
+- **Las criaturas de prueba de ahora** se pasan a mano una sola vez, porque el juego todavía no apunta las acciones.
+- **Pendiente (#40):** cuánto puede crecer la lista si alguien juega meses sin registrarse.
 
 ## 8. Fases
 
@@ -595,8 +701,8 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 | 2.4  | Estadísticas finales        | Cálculo con especie + nivel + lo entrenado, con tests                    | Lógica   | Autor / Amigo    |
 | 2.5  | Movimientos                 | Datos de movimientos, aprender por nivel y elegir cuál olvidar           | Lógica   | Autor / Amigo    |
 | 2.6  | Evolución                   | Cuándo y cómo cambia de fase, con tests                                  | Lógica   | Autor / Amigo    |
-| 2.7  | Diseño de los minijuegos    | Definir en papel los 5 minijuegos: mecánica, duración, puntuación        | Diseño   | Juntos           |
-| 2.8  | Minijuegos                  | Los 5 minijuegos jugables (se pueden repartir entre los dos)             | Interfaz | Amigo / Autor    |
+| 2.7  | Diseño de los minijuegos    | Definir en papel los 5 y el de las bayas: mecánica, duración, puntuación | Diseño   | Juntos           |
+| 2.8  | Minijuegos                  | Los 5 y el de las bayas, jugables (se pueden repartir entre los dos)     | Interfaz | Amigo / Autor    |
 | 2.9  | WebP juvenil, adulta y mega | 9 diseños nuevos con sus ánimos                                          | Interfaz | Amigo / Autor    |
 | 2.10 | Pantallas de progreso       | Energía y cansancio, nivel, aprender movimiento, animación de evolución  | Interfaz | Amigo / Autor    |
 | 2.11 | Unirlo todo                 | Ampliar `useGame` con todo lo nuevo                                      | Las dos  | Juntos           |
@@ -623,8 +729,8 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 | 4.2  | Tablas                         | Migraciones SQL de todas las tablas del apartado 7                 | Backend         | Autor / Amigo    |
 | 4.3  | Seguridad (RLS)                | Políticas: cada uno lo suyo; leer la criatura de los amigos        | Backend         | Autor / Amigo    |
 | 4.4  | Edge Functions                 | Acciones del juego en el servidor reutilizando `src/game/`         | Backend         | Autor / Amigo    |
-| 4.5  | Guardado en la nube            | `supabaseRepository` y qué hacer con la partida local              | Backend / datos | Autor / Amigo    |
-| 4.6  | Amigos (servidor)              | Buscar, invitar y aceptar                                          | Backend         | Autor / Amigo    |
+| 4.5  | Guardado en la nube            | `supabaseRepository` y subir la lista de acciones (7.3)            | Backend / datos | Autor / Amigo    |
+| 4.6  | Amigos (servidor)              | Invitar con código o enlace, y aceptar (5.11)                      | Backend         | Autor / Amigo    |
 | 4.7  | Combates asíncronos (servidor) | El servidor resuelve el combate con el motor y guarda el resultado | Backend         | Autor / Amigo    |
 | 4.8  | Pantallas de cuenta            | Registro, inicio de sesión, perfil                                 | Interfaz        | Amigo / Autor    |
 | 4.9  | Pantallas de amigos            | Lista, invitaciones, ver la criatura de un amigo                   | Interfaz        | Amigo / Autor    |
@@ -637,7 +743,7 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 | #   | Parte                              | Qué es                                                     | Capa           | Escribe / revisa |
 | --- | ---------------------------------- | ---------------------------------------------------------- | -------------- | ---------------- |
-| 5.1 | Service worker                     | Abrir sin conexión y aviso de "hay una versión nueva"      | Interfaz / PWA | Amigo / Autor    |
+| 5.1 | Service worker                     | Abrir sin conexión (#48). **Se adelanta:** tras la 1.10    | Interfaz / PWA | Amigo / Autor    |
 | 5.2 | Notificaciones (servidor)          | Enviar avisos: "tu criatura tiene hambre", "te han retado" | Backend        | Autor / Amigo    |
 | 5.3 | Notificaciones (interfaz)          | Pedir permiso y gestionar los avisos en el móvil           | Interfaz       | Amigo / Autor    |
 | 5.4 | Combates en tiempo real (servidor) | Canales de Supabase Realtime, turnos y desconexiones       | Backend        | Autor / Amigo    |
@@ -681,8 +787,8 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 1. Nombre definitivo del juego (temporal: **EggPocket**, repositorio `egg-pocket`).
 2. Repartir las partes de las fases 1 a 5 (apartado 8.1), empezando por quién escribe el contrato de tipos (1.1) y las criaturas en WebP (1.6).
-3. Diseñar los 5 minijuegos (uno por estadística y uno general).
-4. Cuánto vale el extra por entrenar (#19), los movimientos (#21) y los números del estado de forma (5.5).
+3. Diseñar los 5 minijuegos (uno por estadística y uno general) y el de las bayas (#23).
+4. Los movimientos (#21) y los números del estado de forma (5.5).
 5. **Repositorio público o privado** (despliegue ya decidido en Cloudflare Workers):
 
    |                                     | Privado                                            | Público                              |
