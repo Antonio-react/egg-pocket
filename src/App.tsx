@@ -1,31 +1,77 @@
 import { useEffect, useEffectEvent, useState } from 'react'
 import type { CareAction } from './game/types.ts'
 import { useGame } from './hooks/useGame.ts'
+import {
+  APP_VERSION,
+  createLocalVersionStore,
+  hasSavedProgress,
+  shouldShowUpdateScreen,
+} from './storage/appVersion.ts'
+import type { AppVersionStore } from './storage/appVersion.ts'
 import { UnsupportedVersionError } from './storage/SaveRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
 import { preloadGameAssets } from './ui/preload.ts'
 import { EggScreen } from './ui/screens/EggScreen.tsx'
+import { ErrorScreen } from './ui/screens/ErrorScreen.tsx'
 import { HatchIntroScreen } from './ui/screens/HatchIntroScreen.tsx'
 import { HomeScreen } from './ui/screens/HomeScreen.tsx'
 import { SCREEN_BACKGROUND_CLASS } from './ui/screens/metadata.ts'
 import { OakFlow } from './ui/screens/OakFlow.tsx'
 import { ScreenFade } from './ui/screens/ScreenFade.tsx'
 import { ScreenFrame } from './ui/screens/ScreenFrame.tsx'
+import { UpdateScreen } from './ui/screens/UpdateScreen.tsx'
 
 export interface AppProps {
   repository: SaveRepository
+  versionStore?: AppVersionStore
+  appVersion?: string
+}
+
+function getDefaultVersionStore(): AppVersionStore {
+  if (typeof window === 'undefined' || !('localStorage' in window)) {
+    return { getSeenVersion: () => null, setSeenVersion: () => {} }
+  }
+  return createLocalVersionStore(window.localStorage)
 }
 
 /** Abre la partida guardada y enseña la pantalla que toca. */
-export function App({ repository }: AppProps) {
+export function App({
+  repository,
+  versionStore,
+  appVersion = APP_VERSION,
+}: AppProps) {
   const { opened, error, now, refreshNow, dispatch } = useGame(repository)
+  const [fallbackVersionStore] = useState(getDefaultVersionStore)
+  const store = versionStore ?? fallbackVersionStore
+  // Solo de esta apertura: leemos la versión vista una vez antes de actualizarla.
+  const [initialSeenVersion] = useState(() => store.getSeenVersion())
+  // Se decide una sola vez, con la partida tal como estaba al abrir: si se mirara
+  // la de ahora, al poner el nombre en una partida nueva saldría a mitad de Oak.
+  const [showUpdate, setShowUpdate] = useState<boolean | null>(null)
+  if (opened !== null && showUpdate === null) {
+    setShowUpdate(
+      shouldShowUpdateScreen(
+        initialSeenVersion,
+        appVersion,
+        hasSavedProgress(opened.save),
+      ),
+    )
+  }
   // Solo de esta sesión: tras la eclosión, Oak explica cómo cuidarla y la casa
   // sale con el cuadro de las barras abierto. Al volver al juego, directo a la casa.
   const [hatchIntroShown, setHatchIntroShown] = useState(false)
   const [justHatched, setJustHatched] = useState(false)
 
-  // Al abrir, al elegir huevo y al nacer: se adelantan las imágenes que vienen.
+  // Al cargar la partida, guardamos la versión actual sin repetirla si se cierra a medias.
+  // Solo al abrir, no en cada acción: una pestaña vieja pisaría la versión nueva.
   const isOpen = opened !== null
+  useEffect(() => {
+    if (isOpen && initialSeenVersion !== appVersion) {
+      store.setSeenVersion(appVersion)
+    }
+  }, [isOpen, initialSeenVersion, store, appVersion])
+
+  // Al abrir, al elegir huevo y al nacer: se adelantan las imágenes que vienen.
   const loadedCreature = opened?.save.creature ?? null
   const speciesId = loadedCreature?.speciesId
   const stage = loadedCreature?.stage
@@ -47,15 +93,15 @@ export function App({ repository }: AppProps) {
 
   if (error !== null) {
     return (
-      <main
-        className={`font-pixel-body fixed inset-0 grid place-items-center p-6 text-center text-[24px] text-[#fcf8e8] ${SCREEN_BACKGROUND_CLASS}`}
-      >
-        <p role="alert">
-          {error instanceof UnsupportedVersionError
-            ? 'Hay una versión nueva del juego. Recarga la página para seguir por donde ibas.'
-            : 'No se ha podido abrir o guardar la partida. Recarga la página para volver a intentarlo.'}
-        </p>
-      </main>
+      <ScreenFrame>
+        <ErrorScreen
+          message={
+            error instanceof UnsupportedVersionError
+              ? 'Hay una versión nueva del juego. Recarga la página para seguir por donde ibas.'
+              : 'No se ha podido abrir o guardar la partida. Recarga la página para volver a intentarlo.'
+          }
+        />
+      </ScreenFrame>
     )
   }
 
@@ -88,37 +134,43 @@ export function App({ repository }: AppProps) {
 
   return (
     <ScreenFrame>
-      <OakFlow save={save} now={openedAt} onAction={dispatch}>
-        <ScreenFade
-          screenKey={
-            creature?.egg ? 'egg' : hatchIntroShown ? 'hatchIntro' : 'home'
-          }
-        >
-          {creature?.egg ? (
-            <EggScreen
-              species={creature.speciesId}
-              egg={creature.egg}
-              now={now}
-              onWarm={handleWarm}
-              onHatch={handleHatch}
-            />
-          ) : creature && hatchIntroShown ? (
-            <HatchIntroScreen
-              playerName={save.playerName ?? ''}
-              species={creature.speciesId}
-              onComplete={() => setHatchIntroShown(false)}
-            />
-          ) : creature ? (
-            <HomeScreen
-              creature={creature}
-              now={now}
-              justHatched={justHatched}
-              onCareAction={handleCareAction}
-              refreshNow={refreshNow}
-            />
-          ) : null}
-        </ScreenFade>
-      </OakFlow>
+      <ScreenFade screenKey={showUpdate ? 'update' : 'game'}>
+        {showUpdate ? (
+          <UpdateScreen onComplete={() => setShowUpdate(false)} />
+        ) : (
+          <OakFlow save={save} now={openedAt} onAction={dispatch}>
+            <ScreenFade
+              screenKey={
+                creature?.egg ? 'egg' : hatchIntroShown ? 'hatchIntro' : 'home'
+              }
+            >
+              {creature?.egg ? (
+                <EggScreen
+                  species={creature.speciesId}
+                  egg={creature.egg}
+                  now={now}
+                  onWarm={handleWarm}
+                  onHatch={handleHatch}
+                />
+              ) : creature && hatchIntroShown ? (
+                <HatchIntroScreen
+                  playerName={save.playerName ?? ''}
+                  species={creature.speciesId}
+                  onComplete={() => setHatchIntroShown(false)}
+                />
+              ) : creature ? (
+                <HomeScreen
+                  creature={creature}
+                  now={now}
+                  justHatched={justHatched}
+                  onCareAction={handleCareAction}
+                  refreshNow={refreshNow}
+                />
+              ) : null}
+            </ScreenFade>
+          </OakFlow>
+        )}
+      </ScreenFade>
     </ScreenFrame>
   )
 }

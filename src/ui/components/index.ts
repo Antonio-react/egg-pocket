@@ -24,4 +24,12 @@ export {
 } from './metadata.ts'
 export { NeedBar, type NeedBarProps } from './NeedBar.tsx'
 export { PixelIcon, type PixelIconProps } from './PixelIcon.tsx'
+export {
+  PokeballSpinner,
+  type PokeballSpinnerProps,
+} from './PokeballSpinner.tsx'
+export {
+  SegmentedProgressBar,
+  type SegmentedProgressBarProps,
+} from './SegmentedProgressBar.tsx'
 export { StatusPanel, type StatusPanelProps } from './StatusPanel.tsx'

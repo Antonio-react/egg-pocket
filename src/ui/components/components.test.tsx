@@ -14,6 +14,8 @@ import {
   hasHygieneWarning,
   NeedBar,
   PixelIcon,
+  PokeballSpinner,
+  SegmentedProgressBar,
   StatusPanel,
 } from './index.ts'
 
@@ -465,5 +467,47 @@ describe('tocar en toda la pantalla para pasar el texto', () => {
     )
 
     expect(markup).toContain('after:fixed after:inset-0 after:top-2')
+  })
+})
+
+describe('PokeballSpinner', () => {
+  it('gira por defecto y queda quieta cuando spinning es false', () => {
+    const spinning = renderToStaticMarkup(<PokeballSpinner />)
+    const stopped = renderToStaticMarkup(<PokeballSpinner spinning={false} />)
+
+    expect(spinning).toContain('shape-rendering="crispEdges"')
+    expect(spinning).toContain('aria-hidden="true"')
+    expect(spinning).toContain('animate-pokeball-spin')
+    expect(stopped).not.toContain('animate-pokeball-spin')
+  })
+})
+
+describe('SegmentedProgressBar', () => {
+  it('pinta 10 bloques por defecto y enciende los primeros filled', () => {
+    const markup = renderToStaticMarkup(
+      <SegmentedProgressBar filled={3} label="Actualizando" />,
+    )
+
+    expect(markup).toContain('role="progressbar"')
+    expect(markup).toContain('aria-label="Actualizando"')
+    expect(markup).toContain('aria-valuemin="0"')
+    expect(markup).toContain('aria-valuemax="10"')
+    expect(markup).toContain('aria-valuenow="3"')
+    expect(markup.match(/data-filled="true"/g)).toHaveLength(3)
+    expect(markup.match(/data-filled="false"/g)).toHaveLength(7)
+  })
+
+  it('acota valores fuera de rango y no finitos', () => {
+    const over = renderToStaticMarkup(
+      <SegmentedProgressBar filled={20} total={6} />,
+    )
+    const invalid = renderToStaticMarkup(
+      <SegmentedProgressBar filled={Number.NaN} total={0} />,
+    )
+
+    expect(over).toContain('aria-valuemax="6"')
+    expect(over).toContain('aria-valuenow="6"')
+    expect(invalid).toContain('aria-valuemax="1"')
+    expect(invalid).toContain('aria-valuenow="0"')
   })
 })

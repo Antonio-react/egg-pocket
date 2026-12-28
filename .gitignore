@@ -31,3 +31,6 @@ desktop.ini
 
 # Cloudflare Wrangler
 .wrangler/
+
+# Capturas de las pruebas en el navegador que fallan
+test-results/

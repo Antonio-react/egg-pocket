@@ -1,6 +1,8 @@
 import { useState } from 'react'
 import { getTimeOfDay } from '../game/timeOfDay.ts'
 import type { SaveData, TimeOfDay } from '../game/types.ts'
+import { APP_VERSION, hasSavedProgress } from '../storage/appVersion.ts'
+import type { AppVersionStore } from '../storage/appVersion.ts'
 import type { SaveRepository } from '../storage/SaveRepository.ts'
 import {
   RETRO_BUTTON_ENABLED_CLASS,
@@ -95,6 +97,7 @@ const BUTTON_CLASS = `${RETRO_BUTTON_ENABLED_CLASS} min-h-12 w-full px-1 pt-1 pb
 
 export interface TestPageProps {
   repository: SaveRepository
+  versionStore?: AppVersionStore
 }
 
 /**
@@ -102,7 +105,7 @@ export interface TestPageProps {
  * adelantar el tiempo, verlo de día, de tarde o de noche y revisar cada pantalla sin
  * esperar. Usa su propia partida: la del juego no se toca.
  */
-export function TestPage({ repository }: TestPageProps) {
+export function TestPage({ repository, versionStore }: TestPageProps) {
   // En un móvil de verdad, el juego ocupa todo el ancho; en el ordenador, un móvil de 375.
   const [phone, setPhone] = useState<PhoneId>(() =>
     window.innerWidth < 500 ? 'full' : 'base',
@@ -126,6 +129,17 @@ export function TestPage({ repository }: TestPageProps) {
     reopen(label)
   }
 
+  async function simulateUpdate() {
+    if (!hasSavedProgress(await repository.load())) {
+      setNotice(
+        'Sin partida no sale, igual que al instalar. Empieza una antes.',
+      )
+      return
+    }
+    versionStore?.setSeenVersion('previous')
+    reopen('Se abrirá con la pantalla de actualización.')
+  }
+
   const size = PHONES.find((option) => option.id === phone)
 
   return (
@@ -140,7 +154,10 @@ export function TestPage({ repository }: TestPageProps) {
           <button
             type="button"
             className={`${BUTTON_CLASS} col-span-3`}
-            onClick={() => change('Partida nueva.', () => EMPTY_SAVE)}
+            onClick={() => {
+              versionStore?.setSeenVersion(APP_VERSION)
+              void change('Partida nueva.', () => EMPTY_SAVE)
+            }}
           >
             Empezar de cero
           </button>
@@ -204,6 +221,13 @@ export function TestPage({ repository }: TestPageProps) {
                 </span>
               ))}
             </span>
+          </button>
+          <button
+            type="button"
+            className={`${BUTTON_CLASS} col-span-6`}
+            onClick={simulateUpdate}
+          >
+            Simular actualización
           </button>
         </div>
 

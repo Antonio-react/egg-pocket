@@ -1,8 +1,14 @@
 import { isValidElement } from 'react'
 import type { ReactElement, ReactNode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getTestGameUrl, TEST_SAVE_KEY } from './dev/testGame.ts'
+import {
+  getTestGameUrl,
+  TEST_SAVE_KEY,
+  TEST_VERSION_KEY,
+} from './dev/testGame.ts'
 import type { SaveData } from './game/types.ts'
+import { VERSION_KEY } from './storage/appVersion.ts'
+import type { AppVersionStore } from './storage/appVersion.ts'
 import { SAVE_KEY } from './storage/localRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
 
@@ -23,6 +29,8 @@ async function openAt(url: string) {
   const items = new Map([
     [SAVE_KEY, GAME_SAVE],
     [TEST_SAVE_KEY, TEST_SAVE],
+    [VERSION_KEY, 'game-v1'],
+    [TEST_VERSION_KEY, 'test-v1'],
   ])
   vi.stubGlobal('window', {
     location: { search: new URL(url, 'https://egg-pocket.test').search },
@@ -40,8 +48,13 @@ async function openAt(url: string) {
   }
   const screen = root.props.children as ReactElement<{
     repository: SaveRepository
+    versionStore: AppVersionStore
   }>
-  return { items, repository: screen.props.repository }
+  return {
+    items,
+    repository: screen.props.repository,
+    versionStore: screen.props.versionStore,
+  }
 }
 
 describe('qué partida abre cada dirección', () => {
@@ -57,13 +70,17 @@ describe('qué partida abre cada dirección', () => {
   })
 
   it('el juego lee y guarda su partida, sin tocar la de pruebas', async () => {
-    const { items, repository } = await openAt('/')
+    const { items, repository, versionStore } = await openAt('/')
 
     expect((await repository.load()).playerName).toBe('Antonio')
     await repository.save(saveOf('Nuevo'))
+    expect(versionStore.getSeenVersion()).toBe('game-v1')
+    versionStore.setSeenVersion('game-v2')
 
     expect(items.get(SAVE_KEY)).toBe(JSON.stringify(saveOf('Nuevo')))
     expect(items.get(TEST_SAVE_KEY)).toBe(TEST_SAVE)
+    expect(items.get(VERSION_KEY)).toBe('game-v2')
+    expect(items.get(TEST_VERSION_KEY)).toBe('test-v1')
   })
 
   it.each([
@@ -75,13 +92,17 @@ describe('qué partida abre cada dirección', () => {
   ])(
     '%s lee y guarda la de pruebas, sin tocar la del juego',
     async (_name, url) => {
-      const { items, repository } = await openAt(url)
+      const { items, repository, versionStore } = await openAt(url)
 
       expect((await repository.load()).playerName).toBe('Prueba')
       await repository.save(saveOf('Nuevo'))
+      expect(versionStore.getSeenVersion()).toBe('test-v1')
+      versionStore.setSeenVersion('test-v2')
 
       expect(items.get(TEST_SAVE_KEY)).toBe(JSON.stringify(saveOf('Nuevo')))
       expect(items.get(SAVE_KEY)).toBe(GAME_SAVE)
+      expect(items.get(TEST_VERSION_KEY)).toBe('test-v2')
+      expect(items.get(VERSION_KEY)).toBe('game-v1')
     },
   )
 })

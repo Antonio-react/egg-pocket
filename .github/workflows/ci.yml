@@ -45,3 +45,9 @@ jobs:
 
       - name: Build de producción
         run: npm run build
+
+      - name: Instalar los navegadores de prueba
+        run: npx playwright install --with-deps --only-shell chromium webkit
+
+      - name: Comprobar las pantallas en iPhone y Android
+        run: npm run test:e2e
