@@ -168,6 +168,12 @@ describe('getNextEnergyRemainingMs', () => {
     ).toBe(ENERGY_RECHARGE_MS)
   })
 
+  it('si el reloj del móvil se atrasa, cuenta desde la hora guardada', () => {
+    expect(getNextEnergyRemainingMs(makeEnergy(3), NOW - HOUR_MS)).toBe(
+      3 * HOUR_MS,
+    )
+  })
+
   it('con el máximo no falta nada, guardado o recuperado', () => {
     expect(getNextEnergyRemainingMs(makeEnergy(5), NOW)).toBeNull()
     expect(

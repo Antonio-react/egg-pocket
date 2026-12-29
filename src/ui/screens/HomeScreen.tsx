@@ -99,7 +99,7 @@ export function HomeScreen({
     const result = touchCreature({
       now: touchedAt,
       needs: getCurrentNeeds(creature.needs, touchedAt),
-      energy,
+      energy: getCurrentEnergy(creature.energy, touchedAt),
       awakeUntil,
     })
     setPeekUntil(result.peekUntil)
@@ -141,7 +141,7 @@ export function HomeScreen({
     const plan = planCareStart({
       now: pressedAt,
       needs: getCurrentNeeds(creature.needs, pressedAt),
-      energy,
+      energy: getCurrentEnergy(creature.energy, pressedAt),
       awakeUntil,
       peekUntil,
       justHatched,
@@ -162,7 +162,7 @@ export function HomeScreen({
       const result = touchCreature({
         now: doneAt,
         needs: getCurrentNeeds(creature.needs, doneAt),
-        energy,
+        energy: getCurrentEnergy(creature.energy, doneAt),
         awakeUntil,
       })
       setAwakeUntil(result.awakeUntil)
