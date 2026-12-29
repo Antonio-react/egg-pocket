@@ -16,6 +16,8 @@ concurrency:
 jobs:
   validate:
     name: Validar proyecto
+    # Suele tardar de 2 a 5 minutos. Sin límite, si se atasca puede seguir 6 horas.
+    timeout-minutes: 15
     runs-on: ubuntu-latest
 
     steps:
