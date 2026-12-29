@@ -1,6 +1,14 @@
 import { UnsupportedVersionError } from './SaveRepository.ts'
 import type { SaveRepository } from './SaveRepository.ts'
-import type { SaveData } from '../game/types.ts'
+import type {
+  Creature,
+  EggState,
+  EnergyState,
+  NeedsState,
+  SaveData,
+  TrainingPoints,
+} from '../game/types.ts'
+import { SPECIES_LIST } from '../game/data/species.ts'
 
 export const SAVE_KEY = 'egg-pocket:save'
 
@@ -25,8 +33,7 @@ function parseJson(text: string): unknown {
 
 function isSaveData(value: unknown): value is SaveData {
   return (
-    typeof value === 'object' &&
-    value !== null &&
+    isRecord(value) &&
     'version' in value &&
     value.version === CURRENT_VERSION &&
     'playerName' in value &&
@@ -34,8 +41,70 @@ function isSaveData(value: unknown): value is SaveData {
     'lastVisitAt' in value &&
     (value.lastVisitAt === null || typeof value.lastVisitAt === 'number') &&
     'creature' in value &&
-    (value.creature === null ||
-      (typeof value.creature === 'object' && !Array.isArray(value.creature)))
+    (value.creature === null || isCreature(value.creature))
+  )
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function isNeedsState(value: unknown): value is NeedsState {
+  return (
+    isRecord(value) &&
+    typeof value.satiety === 'number' &&
+    typeof value.hygiene === 'number' &&
+    typeof value.happiness === 'number' &&
+    typeof value.satietyUpdatedAt === 'number' &&
+    typeof value.hygieneUpdatedAt === 'number' &&
+    typeof value.happinessUpdatedAt === 'number' &&
+    (value.lastPettedAt === null || typeof value.lastPettedAt === 'number')
+  )
+}
+
+function isEggState(value: unknown): value is EggState {
+  return (
+    isRecord(value) &&
+    typeof value.hatchAt === 'number' &&
+    (value.lastWarmedAt === null || typeof value.lastWarmedAt === 'number')
+  )
+}
+
+function isEnergyState(value: unknown): value is EnergyState {
+  return (
+    isRecord(value) &&
+    typeof value.current === 'number' &&
+    typeof value.updatedAt === 'number'
+  )
+}
+
+function isTrainingPoints(value: unknown): value is TrainingPoints {
+  return (
+    isRecord(value) &&
+    typeof value.hp === 'number' &&
+    typeof value.attack === 'number' &&
+    typeof value.defense === 'number' &&
+    typeof value.speed === 'number'
+  )
+}
+
+function isCreature(value: unknown): value is Creature {
+  return (
+    isRecord(value) &&
+    SPECIES_LIST.some((species) => species.id === value.speciesId) &&
+    typeof value.id === 'string' &&
+    typeof value.nickname === 'string' &&
+    (value.stage === 1 || value.stage === 2 || value.stage === 3) &&
+    typeof value.level === 'number' &&
+    Number.isInteger(value.level) &&
+    value.level >= 1 &&
+    typeof value.xp === 'number' &&
+    (value.egg === null || isEggState(value.egg)) &&
+    isNeedsState(value.needs) &&
+    isEnergyState(value.energy) &&
+    isTrainingPoints(value.trainingPoints) &&
+    Array.isArray(value.moveIds) &&
+    value.moveIds.every((id) => typeof id === 'string')
   )
 }
 

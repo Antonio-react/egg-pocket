@@ -127,12 +127,13 @@ export function BulbasaurVine({
           29 % del ancho del bulbo (16) de largo y el 12 % (6,5) de ancho. La cola
           tiene el mismo ancho que el látigo y está abierta, para que salga de él sin
           una punta que parezca una hoja. Acaba justo en el final del látigo y sigue
-          su dirección (`orient="auto"`).
+          su dirección (`orient="auto"`). La caja (`viewBox`) tiene que dejar sitio al
+          borde de la punta: lo que se sale, se corta en recto.
         */}
         <marker
           id={budId}
-          viewBox="-17 -4 18 8"
-          markerWidth="18"
+          viewBox="-17 -4 19 8"
+          markerWidth="19"
           markerHeight="8"
           markerUnits="userSpaceOnUse"
           refX="-2.2"

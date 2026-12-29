@@ -6,7 +6,7 @@ import type { Page } from '@playwright/test'
 import { createCreature } from '../src/game/creature.ts'
 import type { SaveData } from '../src/game/types.ts'
 import { test } from './installedApp.ts'
-import { button, NEW_GAME, openGame, playing } from './savedGame.ts'
+import { button, INTRO_URL, NEW_GAME, openGame, playing } from './savedGame.ts'
 import {
   hatched,
   ivysaur,
@@ -43,7 +43,7 @@ const BIGGER_KEPT =
 const MOST_DEMANDING = { width: 440, height: 1000 }
 
 /** Lo que se baja al abrir. Si al crecer el juego hay que subirlos, se explica en la PR. */
-const MAX_FIRST_OPEN_KB = 350
+const MAX_FIRST_OPEN_KB = 400
 const MAX_PLAYING_KB = 900
 
 // Los dibujos se miden siempre en el caso más exigente, y lo que se baja es igual en todos.
@@ -287,7 +287,8 @@ async function getDownloads(page: Page, save: SaveData): Promise<string[]> {
     const { pathname } = new URL(request.url())
     paths.add(pathname === '/' ? '/index.html' : pathname)
   })
-  await openGame(page, save)
+  await openGame(page, save, undefined, INTRO_URL)
+  await expect(button(page, /Toca para empezar/)).toBeVisible()
   await page.waitForLoadState('networkidle')
 
   // Chrome baja también el icono de la pestaña, pero el navegador de pruebas no lo pide.
@@ -313,6 +314,10 @@ function getWeight(paths: string[]): number {
 
 test('la primera vez se baja poco', async ({ page }) => {
   const downloads = await getDownloads(page, NEW_GAME)
+
+  expect(downloads.filter((file) => file.includes('/intro-'))).toHaveLength(4)
+  // La música, solo si se activa: `intro.e2e.ts`.
+  expect(downloads.filter((file) => file.endsWith('.m4a'))).toEqual([])
 
   // Con menos archivos, la prueba habría mirado antes de tiempo.
   expect(downloads.some((file) => file.includes('/oak-'))).toBe(true)

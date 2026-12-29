@@ -51,9 +51,11 @@ async function openAt(url: string) {
   const screen = root.props.children as ReactElement<{
     repository: SaveRepository
     versionStore: AppVersionStore
+    skipIntro?: boolean
   }>
   return {
     items,
+    skipIntro: screen.props.skipIntro,
     repository: screen.props.repository,
     versionStore: screen.props.versionStore,
   }
@@ -83,6 +85,16 @@ describe('qué partida abre cada dirección', () => {
     expect(items.get(TEST_SAVE_KEY)).toBe(TEST_SAVE)
     expect(items.get(VERSION_KEY)).toBe('game-v2')
     expect(items.get(TEST_VERSION_KEY)).toBe('test-v1')
+  })
+
+  it.each([
+    ['/', false],
+    ['/?utm_source=gmail', false],
+    [getTestGameUrl(null), false],
+    ['/?sin-intro', true],
+    [getTestGameUrl('night', true), true],
+  ])('en %s se salta la intro: %s', async (url, skipped) => {
+    expect((await openAt(url)).skipIntro).toBe(skipped)
   })
 
   it.each([

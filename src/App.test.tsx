@@ -53,8 +53,14 @@ beforeEach(() => {
   game.error = null
 })
 
+const UPDATE = 'Actualizando EggPocket…'
+
 /** Abre la versión `v2` del juego, tras haber visto `seenVersion`. */
-function openGame(seenVersion: string | null, saves: SaveData[]): string {
+function openGame(
+  seenVersion: string | null,
+  saves: SaveData[],
+  skipIntro = false,
+): string {
   game.saves = saves
   return renderToStaticMarkup(
     <App
@@ -64,13 +70,14 @@ function openGame(seenVersion: string | null, saves: SaveData[]): string {
         setSeenVersion: () => {},
       }}
       appVersion="v2"
+      skipIntro={skipIntro}
     />,
   )
 }
 
-/** Dice si, tras jugar esas partidas, se ve la actualización. */
+/** Dice si, pasada la intro y tras jugar esas partidas, se ve la actualización. */
 function showsUpdate(seenVersion: string | null, saves: SaveData[]): boolean {
-  return openGame(seenVersion, saves).includes('Actualizando EggPocket…')
+  return openGame(seenVersion, saves, true).includes(UPDATE)
 }
 
 describe('cuándo sale la pantalla de actualización', () => {
@@ -90,6 +97,43 @@ describe('cuándo sale la pantalla de actualización', () => {
     ['a quien ya jugaba antes de que existiera esta pantalla', null],
   ])('sale %s', (_case, seenVersion) => {
     expect(showsUpdate(seenVersion, [PLAYING])).toBe(true)
+  })
+})
+
+describe('cuándo sale la intro', () => {
+  const INTRO = 'Saltar la intro'
+
+  it.each([
+    ['la primera vez', [EMPTY]],
+    ['sin huevo todavía', [NAMED]],
+    ['con la partida empezada', [PLAYING]],
+  ])('sale siempre al abrir: %s', (_case, saves) => {
+    const html = openGame('v2', saves)
+
+    expect(html).toContain(INTRO)
+    // El juego espera detrás: si no, Oak empezaría a hablar sin que se vea.
+    expect(html).not.toContain('Soy Oak')
+    expect(html).not.toContain('Nacerá en')
+  })
+
+  it('sale antes que la actualización', () => {
+    const html = openGame('v1', [PLAYING])
+
+    expect(html).toContain(INTRO)
+    expect(html).not.toContain(UPDATE)
+  })
+
+  it('en las pruebas se puede entrar directo en el juego', () => {
+    const html = openGame('v2', [PLAYING], true)
+
+    expect(html).not.toContain(INTRO)
+    expect(html).toContain('Nacerá en')
+  })
+
+  it('no tapa un error al abrir la partida', () => {
+    game.error = new Error('Sin espacio')
+
+    expect(openGame('v2', [PLAYING])).not.toContain(INTRO)
   })
 })
 

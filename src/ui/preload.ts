@@ -27,7 +27,7 @@ function preloadAll(urls: readonly (string | null)[]): void {
  * el orden en que se van a ver, para que ninguna aparezca tarde:
  * - Sin criatura: Oak, los tres huevos para elegir y la fogata.
  * - Con huevo: su paisaje, la fogata, la eclosión y Oak, y luego la casa.
- * - Ya nacida: los cuidados, sus caras, su paisaje y Oak, que saluda al volver.
+ * - Ya nacida: su paisaje, Oak, que saluda al volver, sus caras y los cuidados.
  * Cada imagen se pide una sola vez, así que se puede llamar en cada cambio.
  */
 export function preloadGameAssets(
@@ -59,7 +59,7 @@ export function preloadGameAssets(
       oak,
     ])
   }
-  preloadCareAssets(speciesId, stage)
-  preloadSpeciesAssets(speciesId, stage)
   preloadAll([...landscape, oak])
+  preloadSpeciesAssets(speciesId, stage)
+  preloadCareAssets(speciesId, stage)
 }
