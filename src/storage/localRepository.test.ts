@@ -1,4 +1,6 @@
 import { describe, expect, it } from 'vitest'
+import { createCreature, hatchCreature } from '../game/creature.ts'
+import { HATCH_DURATION_MS } from '../game/egg.ts'
 import type { Creature, SaveData } from '../game/types.ts'
 import { SAVE_KEY, createLocalRepository } from './localRepository.ts'
 import { UnsupportedVersionError } from './SaveRepository.ts'
@@ -56,6 +58,65 @@ function makeCreature(overrides: Partial<Creature> = {}): Creature {
     ...overrides,
   }
 }
+
+/** Copia de `target` con otro valor en `path` («needs.satiety»). `undefined` quita el campo. */
+function replaceAt(target: object, path: string, value: unknown): object {
+  const [key, ...rest] = path.split('.')
+  if (rest.length === 0) {
+    return { ...target, [key]: value }
+  }
+
+  const nested: object = Reflect.get(target, key)
+  return { ...target, [key]: replaceAt(nested, rest.join('.'), value) }
+}
+
+/** Carga una partida empezada a la que se le ha cambiado un dato de la criatura. */
+function loadWithCreatureField(path: string, value: unknown) {
+  const storage = createFakeStorage()
+  storage.setItem(
+    SAVE_KEY,
+    storedWith({
+      playerName: 'Ana',
+      lastVisitAt: NOW,
+      creature: replaceAt(makeCreature(), path, value),
+    }),
+  )
+
+  return createLocalRepository(storage).load()
+}
+
+/** Todos los datos de la criatura, cada uno con un valor de un tipo que no es el suyo. */
+const CREATURE_FIELDS: [path: string, wrongType: unknown][] = [
+  ['id', 1],
+  ['speciesId', 1],
+  ['nickname', 1],
+  ['stage', '1'],
+  ['level', '1'],
+  ['xp', '0'],
+  ['egg', 'a'],
+  ['egg.hatchAt', '1'],
+  ['egg.lastWarmedAt', '1'],
+  ['needs', 'a'],
+  ['needs.satiety', '75'],
+  ['needs.hygiene', '49'],
+  ['needs.happiness', '100'],
+  ['needs.satietyUpdatedAt', '1'],
+  ['needs.hygieneUpdatedAt', '1'],
+  ['needs.happinessUpdatedAt', '1'],
+  ['needs.lastPettedAt', '1'],
+  ['energy', 5],
+  ['energy.current', '5'],
+  ['energy.updatedAt', '1'],
+  ['trainingPoints', 0],
+  ['trainingPoints.hp', '0'],
+  ['trainingPoints.attack', '0'],
+  ['trainingPoints.defense', '0'],
+  ['trainingPoints.speed', '0'],
+  ['moveIds', 'a'],
+]
+
+/** Los únicos datos de la criatura que pueden valer `null`. */
+const NULLABLE_FIELDS = ['egg', 'egg.lastWarmedAt', 'needs.lastPettedAt']
 
 describe('dónde se guarda', () => {
   it('la partida del juego conserva su nombre: cambiarlo borraría las que ya existen', async () => {
@@ -133,6 +194,105 @@ describe('load', () => {
       UnsupportedVersionError,
     )
     expect(storage.getItem(SAVE_KEY)).toBe(NEWER_SAVE)
+  })
+})
+
+describe('load con la criatura incompleta o estropeada: empieza de cero', () => {
+  it('si la criatura está vacía', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, storedWith({ playerName: 'Ana', creature: {} }))
+
+    expect(await createLocalRepository(storage).load()).toEqual(NEW_GAME)
+  })
+
+  it.each(CREATURE_FIELDS)('si le falta %s', async (path) => {
+    expect(await loadWithCreatureField(path, undefined)).toEqual(NEW_GAME)
+  })
+
+  it.each(CREATURE_FIELDS)('si %s es de otro tipo', async (path, wrongType) => {
+    expect(await loadWithCreatureField(path, wrongType)).toEqual(NEW_GAME)
+  })
+
+  it.each(CREATURE_FIELDS.filter(([path]) => !NULLABLE_FIELDS.includes(path)))(
+    'si %s es null',
+    async (path) => {
+      expect(await loadWithCreatureField(path, null)).toEqual(NEW_GAME)
+    },
+  )
+
+  it.each([
+    ['una especie que no existe', 'speciesId', 'pikachu'],
+    ['una fase que no existe', 'stage', 4],
+    ['un movimiento que no es un texto', 'moveIds', ['latigo', 7]],
+  ])('si tiene %s', async (_case, path, value) => {
+    expect(await loadWithCreatureField(path, value)).toEqual(NEW_GAME)
+  })
+})
+
+describe('load con una criatura buena: no se pierde', () => {
+  async function saveAndLoad(creature: Creature) {
+    const data: SaveData = {
+      ...NEW_GAME,
+      playerName: 'Ana',
+      lastVisitAt: NOW,
+      creature,
+    }
+    const repository = createLocalRepository(createFakeStorage())
+    await repository.save(data)
+
+    return { loaded: await repository.load(), data }
+  }
+
+  it.each<[string, Partial<Creature>]>([
+    ['un huevo sin calentar', { egg: { hatchAt: NOW, lastWarmedAt: null } }],
+    ['un huevo ya calentado', { egg: { hatchAt: NOW, lastWarmedAt: NOW } }],
+    ['nacida', { egg: null }],
+    ['un Charmander', { speciesId: 'charmander' }],
+    ['un Squirtle', { speciesId: 'squirtle' }],
+    ['juvenil, con experiencia', { egg: null, stage: 2, level: 16, xp: 40 }],
+    ['adulta', { egg: null, stage: 3, level: 100 }],
+    ['con movimientos', { egg: null, moveIds: ['latigo', 'placaje'] }],
+    ['sin apodo', { nickname: '' }],
+    [
+      'agotada y con todo a 0',
+      {
+        egg: null,
+        energy: { current: 0, updatedAt: NOW },
+        needs: {
+          satiety: 0,
+          hygiene: 0,
+          happiness: 0,
+          satietyUpdatedAt: NOW,
+          hygieneUpdatedAt: NOW,
+          happinessUpdatedAt: NOW,
+          lastPettedAt: NOW,
+        },
+      },
+    ],
+  ])('%s', async (_case, overrides) => {
+    const { loaded, data } = await saveAndLoad(makeCreature(overrides))
+
+    expect(loaded).toEqual(data)
+  })
+
+  it.each(['bulbasaur', 'charmander', 'squirtle'] as const)(
+    'la que crea el juego al elegir a %s, en el huevo y al nacer',
+    async (speciesId) => {
+      const inEgg = createCreature('c1', speciesId, NOW)
+      const born = hatchCreature(inEgg, NOW + HATCH_DURATION_MS)
+      expect(born.egg).toBeNull()
+
+      for (const creature of [inEgg, born]) {
+        const { loaded, data } = await saveAndLoad(creature)
+        expect(loaded).toEqual(data)
+      }
+    },
+  )
+
+  it('con un dato de más que este código no conoce', async () => {
+    const { creature } = await loadWithCreatureField('shiny', true)
+
+    expect(creature).toEqual({ ...makeCreature(), shiny: true })
   })
 })
 
