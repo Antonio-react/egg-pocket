@@ -28,6 +28,10 @@ describe('getXpToNextLevel', () => {
     expect(getXpToNextLevel(100)).toBeNull()
   })
 
+  it.each([0, -1, 2.5, NaN, Infinity])('falla con el nivel %d', (level) => {
+    expect(() => getXpToNextLevel(level)).toThrow(RangeError)
+  })
+
   it('llegar al nivel 5 cuesta 480 y al 100, 49.500', () => {
     const getTotal = (target: number) =>
       Array.from(
@@ -147,6 +151,10 @@ describe('addXp', () => {
 
     expect(addXp(progress, 50)).toEqual({ level: 2, xp: 42 })
     expect(progress).toEqual({ level: 1, xp: 100 })
+  })
+
+  it.each([0, -1, 2.5, NaN])('falla si parte del nivel %d', (level) => {
+    expect(() => addXp({ level, xp: 0 }, 30)).toThrow(RangeError)
   })
 
   it.each([-1, 2.5, NaN, Infinity])('falla al sumar %d', (gain) => {

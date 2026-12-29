@@ -18,6 +18,10 @@ function assertPoints(points: number): void {
 
 /** Experiencia para pasar del nivel `level` al siguiente, o `null` en el máximo. */
 export function getXpToNextLevel(level: number): number | null {
+  if (!Number.isInteger(level) || level < 1) {
+    throw new RangeError(`Nivel no válido: ${level}`)
+  }
+
   return level >= MAX_LEVEL ? null : 100 + 8 * level
 }
 
@@ -27,7 +31,7 @@ export function getXpToNextLevel(level: number): number | null {
  * jugar la anima.
  */
 export function getWellbeingMultiplier(
-  needsAtStart: Needs,
+  needsAtStart: Pick<Needs, 'satiety' | 'hygiene'>,
   happinessAtEnd: number,
 ): WellbeingMultiplier {
   if (happinessAtEnd < LOW_NEED_THRESHOLD) {
