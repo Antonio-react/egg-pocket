@@ -240,7 +240,11 @@ Cada bebé cuenta así con **11 dibujos** por especie (`happy`, `normal`, `sad`,
 | Normal                     | ×1            |
 | Todas las necesidades > 70 | ×1,5          |
 
-- **Niveles (#22):** del 1 al 100. Pasar del nivel `n` al siguiente cuesta `100 + 8 × n`.
+- **La saciedad y la higiene cuentan como estaban al empezar la partida,** porque jugar las baja. La felicidad, como queda al terminar.
+- **El medio punto que puede dejar el ×1,5 se redondea hacia arriba:** 25 puntos son 38. Primero se redondea el total y después se reparte entre las barras.
+
+- **Niveles (#22):** del 1 al 100. Pasar del nivel `n` al siguiente cuesta `100 + 8 × n`. Lo que sobra pasa al nivel siguiente.
+  - **El 100 es el último:** al llegar, lo que sobra no se guarda, y la barra se queda llena.
 - **Evolución (#22):** a juvenil en el nivel 16, a adulta en el 36 y a mega en el 70, igual para las tres especies.
 - **Al evolucionar, cada estadística sube su porcentaje de los juegos,** aplicado a lo que tenga en ese momento, con lo entrenado incluido:
 
@@ -437,7 +441,7 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
   - Una vez despierta, si pasan **5 minutos** sin tocar nada (ni a ella ni los botones), vuelve a dormirse. Cada toque reinicia esa cuenta.
   - Que esté despierta no se guarda: si se cierra el juego de noche, al volver está dormida otra vez.
   - **Excepción: el día que nace.** Después de la eclosión no se duerme mientras el jugador siga en el juego, aunque sea de noche. Si naciera de noche y se durmiera nada más llegar a casa, el jugador no podría jugar con ella hasta el día siguiente. Como está despierta, los cuidados empiezan en el momento, sin abrir un ojo antes. Al volver a abrir el juego, ya sigue las reglas normales. No se guarda nada nuevo.
-  - Mientras no exista la tarea 2.1, nada gasta energía y empieza con 5, así que siempre se despierta al tocarla.
+  - Mientras no haya minijuegos ni combates, nada gasta energía y empieza con 5, así que siempre se despierta al tocarla.
 - **Botones de cuidar (desde la tarea 1.8):** la energía limita los minijuegos y los combates, **nunca los cuidados**. «Comer», «Limpiar» y «Mimar» funcionan siempre, también de noche o sin energía (si estaba agotada y sus necesidades están bien, vuelve a dormirse al terminar el cuidado). «Comer» y «Limpiar» salen desactivados cuando su necesidad está al 100 %, porque no servirían de nada; solo se apagan, sin texto debajo, para que el botón no cambie de tamaño y el paisaje no salte. Mientras «Mimar» espera, el corazón sube y encoge un poco para que quepan los minutos debajo sin que el botón crezca: la barra de botones mide siempre lo mismo. «Mimar» **no se desactiva nunca por estar al 100 %**: mimarla siempre viene bien. Con la felicidad al 100 no suma nada ni empieza la espera, así que se puede mimar todas las veces que se quiera; por debajo de 100 suma +24 y espera sus 30 minutos.
 - **Animaciones de cuidar (#68):** durante «Comer», «Limpiar» y «Mimar», la barra inferior se sustituye por un cuadro retro de la misma altura (`CarePromptBar`), sin botón, que escribe la indicación letra a letra (`useTypewriter`) igual que los demás diálogos, sin desplazar el paisaje. Ninguna animación se puede saltar ni cancelar: la necesidad solo cambia al completar la animación. En «Limpiar» y «Mimar», la zona de la criatura recibe el foco automáticamente al empezar y responde también con teclado (`Space` / `Enter`). Todas respetan `prefers-reduced-motion`.
   - **Comer:** sprites WebP anime transparentes sin fondo (mismo estilo que las criaturas del juego, no pixel art) con una baya por especie que sube desde el botón «Comer» hasta la criatura. **Bulbasaur** hace salir dos látigos cepa, agarra una **Baya Meloc** y se la acerca a la boca en tres bocados hasta terminarla (entera → mordida → último trozo → nada), replegando después los látigos. Los látigos siguen el dibujo oficial: nacen en la base del bulbo por detrás (el del otro lado nace escondido detrás de la cabeza y asoma por su borde, sin corte), miden el 7 % del ancho del bulbo, son verde oliva con contorno verde oscuro (el mismo del contorno del bulbo) y acaban en un capullo que es la misma piel ensanchada, sin cortes. Los dos sujetan la baya por los lados, en espejo y un poco por debajo de su centro, y la suben con el mismo movimiento hasta la boca: la parte de arriba de la baya toca la boca abierta, así que la muerde sin levantar el cuello. Van pegados al dibujo (se mueven con él cuando bota) y los anima el navegador con CSS y SVG, no React fotograma a fotograma, para que vaya fluido en el móvil. **Charmander** (**Baya Caoca**) y **Squirtle** (**Baya Aranja**) ven subir la baya hasta sus manos y la comen en dos bocados hasta terminarla. Si la criatura estaba sucia, sigue viéndose sucia durante toda la secuencia, incluida la sonrisa final. En Charmander, la llama de la cola se mantiene encendida y animada (y da luz de noche) en todos los fotogramas de comer mediante `CharmanderSprite`. Al terminar, la saciedad sube +30, la criatura sonríe contenta con destellos y rayos de luz del color de su tipo y el mensaje dice «¡Qué rica!».
@@ -807,5 +811,4 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 **Para quien construya (ajustable sin cambiar el diseño):**
 
 - Valores exactos de desgaste, energía, experiencia y estadísticas (se equilibran probando).
-- Al programar la #18: cómo se redondea al aplicar ×1,5.
 - Diseño visual de las pantallas.

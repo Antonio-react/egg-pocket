@@ -170,6 +170,16 @@ describe('HomeScreen', () => {
     expect(markup).toContain('Mimar')
   })
 
+  it('agotada de día, se despierta sola al recuperar energía', () => {
+    const creature = {
+      ...newborn(DAY),
+      energy: { current: 0, updatedAt: DAY },
+    }
+
+    expect(renderHome(creature, at(13))).toContain('data-pose="sleeping"')
+    expect(renderHome(creature, at(14))).toContain('data-pose="normal"')
+  })
+
   it('escala el cuadro de la criatura según su fase (#25: 43 %, 50 % y 80 %)', () => {
     const baby = newborn(DAY)
     const juvenile: Creature = {
