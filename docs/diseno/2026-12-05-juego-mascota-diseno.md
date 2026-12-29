@@ -695,6 +695,8 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 | 1.10 | PWA                   | Manifest e iconos, cuando estén el nombre y las criaturas                               | Interfaz       | Amigo / Autor                       |
 | 1.11 | Probar en los móviles | Jugar unos días y apuntar fallos como _issues_                                          | —              | Juntos                              |
 
+**1.11, terminada (2026-12-29):** probado en los móviles desde el 25 de diciembre. No hace falta una tarea abierta para esto: seguimos probando mientras se hace el resto, y cada fallo que salga se apunta en su propia _issue_.
+
 #### Fase 2 — Entrenar y evolucionar
 
 | #    | Parte                       | Qué es                                                                   | Capa     | Escribe / revisa |
