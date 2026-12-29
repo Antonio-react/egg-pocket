@@ -108,8 +108,12 @@ export function IntroScreen({ onComplete }: IntroScreenProps) {
         if (!closed) setTitleShown(true)
         return
       }
-      if (still) setTitleShown(true)
-      else frame = requestAnimationFrame(play)
+      if (still) {
+        intro.draw(time)
+        setTitleShown(true)
+      } else {
+        frame = requestAnimationFrame(play)
+      }
     }
     void open(canvas)
 

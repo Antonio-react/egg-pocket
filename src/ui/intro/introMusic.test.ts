@@ -224,6 +224,50 @@ describe('la música de la intro', () => {
     expect(contexts[0].state).toBe('suspended')
   })
 
+  it('si falla la descarga, al apagarla y encenderla lo vuelve a intentar', async () => {
+    let time = 2
+    download.mockRejectedValueOnce(new Error('Sin internet'))
+    const music = createIntroMusic(() => time)
+    music.setOn(true)
+    await settle()
+    expect(contexts[0].started).toEqual([])
+
+    music.setOn(false)
+    time = 5
+    music.setOn(true)
+    await settle()
+    expect(download).toHaveBeenCalledTimes(2)
+    expect(contexts[0].started).toEqual([5])
+    expect(contexts).toHaveLength(1)
+  })
+
+  it('si el servidor contesta con un error, también lo vuelve a intentar', async () => {
+    const decode = vi
+      .spyOn(FakeContext.prototype, 'decodeAudioData')
+      .mockRejectedValueOnce(new Error('No es un sonido'))
+    const music = createIntroMusic(() => 2)
+    music.setOn(true)
+    await settle()
+    music.setOn(false)
+    music.setOn(true)
+    await settle()
+
+    expect(decode).toHaveBeenCalledTimes(2)
+    expect(contexts[0].started).toEqual([2])
+    decode.mockRestore()
+  })
+
+  it('tocar el botón varias veces mientras se baja no la baja más de una vez', async () => {
+    const music = createIntroMusic(() => 2)
+    music.setOn(true)
+    music.setOn(false)
+    music.setOn(true)
+    await settle()
+
+    expect(download).toHaveBeenCalledTimes(1)
+    expect(music.getPosition()).toBe(2)
+  })
+
   it('sin internet o sin sonido en el móvil, la intro sigue igual', async () => {
     download.mockRejectedValue(new Error('Sin internet'))
     const offline = createIntroMusic(() => 2)
