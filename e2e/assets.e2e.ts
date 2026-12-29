@@ -82,7 +82,11 @@ async function watchImages(page: Page) {
             : Math.min(...scales)
         const name = url.replace(/^.*\/|-[\w-]{8}\.\w+$/g, '')
         if (scale > (window.seenImages[name]?.scale ?? 0)) {
-          window.seenImages[name] = { scale, size: Math.max(width, height) }
+          window.seenImages[name] = {
+            scale,
+            size:
+              scale * Math.max(original.naturalWidth, original.naturalHeight),
+          }
         }
       }
       requestAnimationFrame(look)
@@ -90,6 +94,28 @@ async function watchImages(page: Page) {
     requestAnimationFrame(look)
   })
 }
+
+test('mide lo que ocupa el dibujo, no su caja', async ({ page }) => {
+  await page.route('**/dibujo.svg', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"/>',
+    }),
+  )
+  await page.route('**/caja', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<img src="/dibujo.svg" style="width: 80px; height: 30px; object-fit: contain">',
+    }),
+  )
+  await watchImages(page)
+  await page.goto('/caja')
+
+  // Es cuadrado: en una caja de 80 × 30 se ve a 30 × 30.
+  await expect
+    .poll(() => page.evaluate(() => window.seenImages['dibujo.svg']))
+    .toEqual({ scale: 0.25, size: 30 })
+})
 
 test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
   test.setTimeout(120_000)
