@@ -357,6 +357,8 @@ Los tres modos usan **el mismo motor**. Solo cambia de dónde llegan las accione
 
 ### 5.10 Saludo de Oak al volver
 
+**Orden al abrir el juego (#93):** la intro, la pantalla de actualización si hay una versión nueva, Oak si toca y el juego. La intro sale siempre, sin sonido, y se salta con un toque.
+
 - **Menos de 3 horas** desde la última visita: se entra directo al juego.
 - **3 horas o más:** el profesor Oak saluda al jugador. A las 3 horas exactas ya saluda.
 - Si la hora del móvil se ha atrasado, no saluda.

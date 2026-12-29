@@ -64,11 +64,25 @@ describe('preloadGameAssets', () => {
     expect(urls.join()).not.toMatch(/bulbasaur|squirtle/)
   })
 
-  it('ya nacida empieza por los cuidados y no pide el huevo ni la fogata', async () => {
+  // Es lo que hay detrás de la intro (#93): si se salta enseguida, ya tiene que estar.
+  it('ya nacida empieza por la casa y Oak, y deja los cuidados para el final', async () => {
     const urls = await loadedBy({ speciesId: 'squirtle', stage: 1, egg: null })
 
-    expect(urls[0]).toBe('sponge')
-    expect(urls[1]).toBe('berry-squirtle-whole')
+    expect(urls.slice(0, 4)).toEqual([
+      'squirtle-day',
+      'moon',
+      'moon-shadow',
+      'oak',
+    ])
+    expect(urls.indexOf('squirtle-sleeping')).toBeLessThan(
+      urls.indexOf('sponge'),
+    )
+    expect(urls).toContain('berry-squirtle-whole')
+  })
+
+  it('ya nacida no pide el huevo ni la fogata', async () => {
+    const urls = await loadedBy({ speciesId: 'squirtle', stage: 1, egg: null })
+
     expect(urls).toContain('squirtle-sleeping')
     expect(urls).toContain('oak')
     expect(urls.join()).not.toMatch(/campfire|egg-squirtle/)

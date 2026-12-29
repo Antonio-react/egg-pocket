@@ -67,13 +67,16 @@ export function getDialogueBoxClass(
 }
 
 /**
- * Estilos de botón retro habilitado con franja beige inferior tipo tecla. Al
- * pulsarlo se encoge un poco, como si se hundiera; con «reducir movimiento», no.
- * Se hunde deprisa (75 ms) y vuelve más despacio (200 ms): así se ve aunque el
- * toque sea muy corto.
+ * Lo que hacen todos los botones al pulsarlos: encogerse un poco, como si se
+ * hundieran; con «reducir movimiento», no. Se hunden deprisa (75 ms) y vuelven más
+ * despacio (200 ms): así se ve aunque el toque sea muy corto. Suelta solo se usa en
+ * los botones sin marco, como el de la música de la intro.
  */
-export const RETRO_BUTTON_ENABLED_CLASS =
-  'rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_-5px_0_0_#d9d2ba] hover:bg-[#f6f1df] active:scale-92 motion-reduce:active:scale-100 duration-200 ease-out active:duration-75 cursor-pointer'
+export const BUTTON_PRESS_CLASS =
+  'active:scale-92 motion-reduce:active:scale-100 duration-200 ease-out active:duration-75 cursor-pointer'
+
+/** Estilos de botón retro habilitado con franja beige inferior tipo tecla. */
+export const RETRO_BUTTON_ENABLED_CLASS = `rounded-[6px] border-4 border-[#66666d] bg-[#fbf7e9] text-[#23263b] shadow-[inset_0_-5px_0_0_#d9d2ba] hover:bg-[#f6f1df] ${BUTTON_PRESS_CLASS}`
 
 /** Estilos de botón retro deshabilitado (enfriamiento, al máximo o bloqueado). */
 export const RETRO_BUTTON_DISABLED_CLASS =

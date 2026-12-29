@@ -9,6 +9,7 @@ import {
   parseTestMoment,
   TEST_MOMENT_PARAM,
 } from './dev/testClock.ts'
+import { SKIP_INTRO_PARAM } from './dev/skipIntro.ts'
 import { getSaveKey, getVersionKey } from './dev/testGame.ts'
 import { createLocalVersionStore } from './storage/appVersion.ts'
 import { createLocalRepository } from './storage/localRepository.ts'
@@ -47,5 +48,11 @@ if (query.has('galeria')) {
     show(<TestPage repository={repository} versionStore={versionStore} />),
   )
 } else {
-  show(<App repository={repository} versionStore={versionStore} />)
+  show(
+    <App
+      repository={repository}
+      versionStore={versionStore}
+      skipIntro={query.has(SKIP_INTRO_PARAM)}
+    />,
+  )
 }

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { VERSION_KEY } from '../storage/appVersion.ts'
 import { SAVE_KEY } from '../storage/localRepository.ts'
+import { SKIP_INTRO_PARAM } from './skipIntro.ts'
 import {
   parseTestMoment,
   TEST_MOMENT_PARAM,
@@ -24,7 +25,7 @@ describe('getSaveKey', () => {
     expect(TEST_SAVE_KEY).not.toBe(SAVE_KEY)
   })
 
-  it.each(['/', '/?galeria', '/?utm_source=gmail'])(
+  it.each(['/', '/?galeria', '/?utm_source=gmail', `/?${SKIP_INTRO_PARAM}`])(
     'en %s usa la partida del juego',
     (url) => {
       expect(getSaveKey(queryOf(url))).toBe(SAVE_KEY)
@@ -66,6 +67,18 @@ describe('getVersionKey', () => {
 })
 
 describe('getTestGameUrl', () => {
+  it.each([null, ...TEST_MOMENTS])(
+    'solo se salta la intro si se pide (momento: %s)',
+    (moment) => {
+      expect(queryOf(getTestGameUrl(moment)).has(SKIP_INTRO_PARAM)).toBe(false)
+
+      const query = queryOf(getTestGameUrl(moment, true))
+      expect(query.has(SKIP_INTRO_PARAM)).toBe(true)
+      expect(getSaveKey(query)).toBe(TEST_SAVE_KEY)
+      expect(parseTestMoment(query.get(TEST_MOMENT_PARAM))).toBe(moment)
+    },
+  )
+
   it.each([null, ...TEST_MOMENTS])(
     'el juego de dentro usa la partida de pruebas (momento: %s)',
     (moment) => {

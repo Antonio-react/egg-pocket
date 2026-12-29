@@ -55,8 +55,18 @@ describe('margen de abajo en las pantallas', () => {
   })
 
   // Con `p-4` a secas, los botones quedarían debajo de la raya (#107).
-  it.each(Object.entries(sources))('%s usa el margen común', (_, source) => {
+  it.each(
+    Object.entries(sources).filter(([file]) => file !== './IntroScreen.tsx'),
+  )('%s usa el margen común', (_, source) => {
     expect(source).toMatch(/BOTTOM_BAR_CLASS|OAK_PANEL_CLASS/)
     expect(source).not.toMatch(/['" ]p-4['" ]/)
+  })
+
+  // Abajo no tiene botones ni cuadros: solo un texto, que ya queda más alto.
+  it('en la intro, «Toca para empezar» queda por encima del margen', () => {
+    const percent = sources['./IntroScreen.tsx'].match(/bottom-\[(\d+)%\]/)?.[1]
+    const smallestIphoneWithBar = 812
+
+    expect((Number(percent) / 100) * smallestIphoneWithBar).toBeGreaterThan(50)
   })
 })

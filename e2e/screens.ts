@@ -12,7 +12,14 @@ import type {
   TimeOfDay,
 } from '../src/game/types.ts'
 import { GREETING_AFTER_MS } from '../src/game/visit.ts'
-import { button, NEW_GAME, openGame, playing } from './savedGame.ts'
+import {
+  button,
+  GAME_URL,
+  INTRO_URL,
+  NEW_GAME,
+  openGame,
+  playing,
+} from './savedGame.ts'
 
 export const SPECIES: SpeciesId[] = ['bulbasaur', 'charmander', 'squirtle']
 
@@ -37,6 +44,8 @@ export interface ScreenCase {
   /** Hora a la que se abre el juego. */
   now?: number
   seenVersion?: string
+  /** Con la intro delante. Las demás pantallas se la saltan. */
+  withIntro?: boolean
   /** Lo que solo se ve en esta pantalla, para no comprobar otra sin querer. */
   landmark: (page: Page) => Locator
   /** Lo que hay que tocar para llegar, si no sale al abrir. */
@@ -45,6 +54,13 @@ export interface ScreenCase {
 
 /** Todas las pantallas del juego. Al crear una, se añade aquí. */
 export const SCREENS: ScreenCase[] = [
+  {
+    file: 'IntroScreen.tsx',
+    name: 'Intro',
+    save: NEW_GAME,
+    withIntro: true,
+    landmark: (page) => button(page, /Toca para empezar/),
+  },
   {
     file: 'WelcomeScreen.tsx',
     name: 'Oak da la bienvenida',
@@ -135,7 +151,12 @@ export const SCREENS: ScreenCase[] = [
 /** Abre esa pantalla y espera a que se vea entera, con todos sus dibujos. */
 export async function openScreen(page: Page, screen: ScreenCase) {
   await page.clock.setFixedTime(screen.now ?? NOON)
-  await openGame(page, screen.save, screen.seenVersion)
+  await openGame(
+    page,
+    screen.save,
+    screen.seenVersion,
+    screen.withIntro ? INTRO_URL : GAME_URL,
+  )
   await screen.reach?.(page)
   await expect(screen.landmark(page)).toBeVisible()
   // A medio fundido se ven mezcladas la pantalla que se va y la que entra.

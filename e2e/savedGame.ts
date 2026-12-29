@@ -1,6 +1,13 @@
 import type { Page } from '@playwright/test'
 import { computeAppVersion } from '../build/appVersion.ts'
+import { SKIP_INTRO_PARAM } from '../src/dev/skipIntro.ts'
 import type { Creature, SaveData } from '../src/game/types.ts'
+
+/** El juego sin la intro delante, para probar lo que viene después. */
+export const GAME_URL = `/?${SKIP_INTRO_PARAM}`
+
+/** El juego como lo abre el jugador: con la intro. */
+export const INTRO_URL = '/'
 
 /** La versión que lleva dentro el juego compilado. */
 export const CURRENT_VERSION = computeAppVersion(process.cwd())
@@ -21,6 +28,7 @@ export async function openGame(
   page: Page,
   save: SaveData,
   seenVersion = CURRENT_VERSION,
+  url = GAME_URL,
 ) {
   await page.addInitScript(
     ([save, version]) => {
@@ -31,7 +39,7 @@ export async function openGame(
     },
     [JSON.stringify(save), seenVersion],
   )
-  await page.goto('/')
+  await page.goto(url)
 }
 
 export function button(page: Page, name: string | RegExp) {

@@ -5,6 +5,7 @@
 import type { TimeOfDay } from '../game/types.ts'
 import { VERSION_KEY } from '../storage/appVersion.ts'
 import { SAVE_KEY } from '../storage/localRepository.ts'
+import { SKIP_INTRO_PARAM } from './skipIntro.ts'
 import { TEST_MOMENT_PARAM } from './testClock.ts'
 
 export const TEST_SAVE_KEY = 'egg-pocket:test-save'
@@ -30,7 +31,10 @@ export function getVersionKey(query: URLSearchParams): string {
 }
 
 /** Dirección del juego dentro de la página de pruebas; con `null`, a la hora real. */
-export function getTestGameUrl(moment: TimeOfDay | null): string {
-  const url = `/?${TEST_GAME_PARAM}`
+export function getTestGameUrl(
+  moment: TimeOfDay | null,
+  skipIntro = false,
+): string {
+  const url = `/?${TEST_GAME_PARAM}${skipIntro ? `&${SKIP_INTRO_PARAM}` : ''}`
   return moment === null ? url : `${url}&${TEST_MOMENT_PARAM}=${moment}`
 }

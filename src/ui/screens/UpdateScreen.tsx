@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { prefersReducedMotion } from '../../hooks/prefersReducedMotion.ts'
 import { useThemeColor } from '../../hooks/useThemeColor.ts'
 import { PokeballSpinner, SegmentedProgressBar } from '../components/index.ts'
 import { BOTTOM_BAR_CLASS } from './metadata.ts'
@@ -17,16 +18,6 @@ export const UPDATE_READY_MS = 850
 
 /** Duración estática cuando el sistema pide reducir movimiento. */
 export const UPDATE_REDUCED_MOTION_MS = 1800
-
-function prefersReducedMotion(): boolean {
-  if (
-    typeof window === 'undefined' ||
-    typeof window.matchMedia !== 'function'
-  ) {
-    return false
-  }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches
-}
 
 export interface UpdateScreenProps {
   /** Se llama una sola vez al terminar la pantalla de actualización. */
