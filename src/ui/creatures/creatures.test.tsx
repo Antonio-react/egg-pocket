@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it } from 'vitest'
 import { getCreaturePose } from '../../game/needs.ts'
-import type { CreaturePose, Mood, SpeciesId } from '../../game/types.ts'
+import type { CreaturePose, Mood, SpeciesId, Stage } from '../../game/types.ts'
 import {
   BERRY_ASSETS,
   CAMPFIRE_ASSETS,
@@ -14,6 +14,7 @@ import {
   getEggAsset,
   getEggshellAsset,
   getSpeciesMoodAssets,
+  LAYERED_CREATURE_ASSETS,
   SPONGE_ASSET,
 } from './assets.ts'
 import {
@@ -26,6 +27,7 @@ import {
   PetInteraction,
   preloadCareAssets,
   preloadSpeciesAssets,
+  SadTears,
 } from './index.ts'
 import { BulbasaurVine } from './BulbasaurVines.tsx'
 import { CharmanderSprite } from './CharmanderSprite.tsx'
@@ -38,13 +40,16 @@ import {
   BULBASAUR_EAT_VINES,
   getBulbasaurEatVines,
   getCleanDisplayMood,
+  getCreatureTearsPosition,
   getDefaultCreatureCells,
   getEatDisplayMood,
   getEatPhasesForSpecies,
   getEatStartMessage,
   getHitCellsAtPoint,
+  getHungryBubblePosition,
   getPetDisplayMood,
   getPetDoneMessage,
+  getSleepingZzzOrigin,
   HUNGRY_BUBBLE_POSITION,
 } from './metadata.ts'
 
@@ -148,6 +153,9 @@ describe('assets anime en WebP', () => {
     expect(sadDirty).toContain('ivysaur-body-worried')
     expect(sadDirty).toContain('ivysaur-mud-worried')
     expect(sadDirty).toContain('data-layer="creature-tears"')
+    // Las lágrimas son las del bebé: dos dibujos, uno por ojo.
+    expect(sadDirty).toContain('tears-left')
+    expect(sadDirty).toContain('tears-right')
 
     const peekingDirty = renderToStaticMarkup(
       <Creature
@@ -171,6 +179,41 @@ describe('assets anime en WebP', () => {
 
     const vines = getBulbasaurEatVines(2)
     expect(vines.berryHold.y).toBeLessThan(vines.berryGround.y)
+  })
+
+  it('cada evolución por capas tiene sus lágrimas, una por ojo y dentro del cuadro', () => {
+    for (const species of SPECIES) {
+      for (const stage of [2, 3] as const) {
+        const layered = LAYERED_CREATURE_ASSETS[species]?.[stage]
+        const tears = getCreatureTearsPosition(species, stage)
+        expect(tears === null, `${species} ${stage}`).toBe(
+          layered === undefined,
+        )
+        if (tears === null) continue
+
+        for (const { left, top, width } of [tears.left, tears.right]) {
+          expect(left).toBeGreaterThanOrEqual(0)
+          expect(top).toBeGreaterThanOrEqual(0)
+          expect(left + width).toBeLessThanOrEqual(100)
+        }
+        expect(tears.left.left + tears.left.width).toBeLessThan(
+          tears.right.left,
+        )
+      }
+    }
+  })
+
+  it('las lágrimas son decorativas y de noche se oscurecen como el cuerpo', () => {
+    const render = (timeOfDay: 'day' | 'night') =>
+      renderToStaticMarkup(
+        <SadTears species="bulbasaur" stage={2} timeOfDay={timeOfDay} />,
+      )
+    expect(render('day')).toContain('aria-hidden="true"')
+    expect(render('day')).not.toContain('brightness')
+    expect(render('night').match(/brightness/g)).toHaveLength(1)
+    expect(
+      renderToStaticMarkup(<SadTears species="bulbasaur" stage={1} />),
+    ).toBe('')
   })
 
   it('los látigos de Ivysaur llegan al capullo seguidos, sin pico ni escalón', () => {
@@ -467,6 +510,18 @@ describe('Creature, Egg, Campfire y MoodAccents (sprites anime)', () => {
       const { awake, curled } = HUNGRY_BUBBLE_POSITION[species]
       expect(curled.bottom).toBeLessThan(awake.bottom)
     }
+  })
+
+  it('en Ivysaur, ni las «z» ni la manzana tapan la hoja de la izquierda', () => {
+    // En % de su dibujo: la punta de la hoja está en x = 6 y su parte más alta, en y = 21.
+    const { awake, curled } = getHungryBubblePosition('bulbasaur', 2)
+    for (const { right } of [awake, curled]) {
+      expect(100 - right).toBeLessThan(6)
+    }
+    // Las «z» van en un lienzo de 128. La pequeña acaba en su origen, más medio trazo y
+    // lo que baja al aparecer.
+    const lowestZ = getSleepingZzzOrigin('bulbasaur', 2).y + 1.05 + 3
+    expect((lowestZ / 128) * 100).toBeLessThan(21)
   })
 
   it('omite animaciones cuando animated es false y anima las dos capas de llama + resplandor en Campfire', () => {
@@ -878,17 +933,33 @@ describe('CleanInteraction y PetInteraction', () => {
         }
       }
     })
-    // Al añadir una evolución, basta con sumar aquí su línea con sus medidas.
-    const EAT_VINES_BY_EVOLUTION = [
-      {
-        name: 'Bulbasaur',
-        vines: BULBASAUR_EAT_VINES,
-        // Hasta esta altura, la cabeza oculta el látigo de detrás.
-        hideBehindMaxY: 58,
-        // Ahí, la línea del borde de la cara va de x = 6 a x = 7 en sus dibujos de comer.
-        faceOutlineX: 7,
+    // Dónde acaba la línea del borde de la cara en los dibujos de comer, a la altura
+    // en la que la cabeza deja de ocultar el látigo. Se mide en cada evolución.
+    const FACE_OUTLINE_X: Partial<Record<Stage, number>> = {
+      1: 7, // Bulbasaur, a la altura 58: la línea va de 6 a 7.
+      2: 9, // Ivysaur, a la altura 60: la línea va de 8 a 9.
+    }
+    // Salen solas todas las que ya tienen dibujos de comer: Bulbasaur y las que van por capas.
+    const EAT_VINES_BY_EVOLUTION = ([1, 2, 3] as const)
+      .filter(
+        (stage) =>
+          stage === 1 ||
+          getEatCreatureLayers('bulbasaur', stage, 'bite', false),
+      )
+      .map((stage) => ({
+        name: ['Bulbasaur', 'Ivysaur', 'Venusaur'][stage - 1],
+        vines: getBulbasaurEatVines(stage),
+        hideBehindMaxY: getBulbasaurEatVines(stage).hideBehindMaxY ?? 58,
+        faceOutlineX: FACE_OUTLINE_X[stage],
+      }))
+
+    it.each(EAT_VINES_BY_EVOLUTION)(
+      '$name tiene sus propios látigos y la medida de su cara',
+      ({ name, vines, faceOutlineX }) => {
+        expect(faceOutlineX, 'falta en FACE_OUTLINE_X').toBeDefined()
+        if (name !== 'Bulbasaur') expect(vines).not.toBe(BULBASAUR_EAT_VINES)
       },
-    ]
+    )
 
     it.each(EAT_VINES_BY_EVOLUTION)(
       '$name: la curva entra en el capullo en su misma dirección; si llega torcida, el doblez queda en pico',
@@ -916,7 +987,7 @@ describe('CleanInteraction y PetInteraction', () => {
 
     it.each(EAT_VINES_BY_EVOLUTION)(
       '$name: el látigo de detrás ya está fuera de la cara cuando deja de ocultarse; si no, le corta un trozo',
-      ({ vines: { far }, hideBehindMaxY, faceOutlineX }) => {
+      ({ vines: { far }, hideBehindMaxY, faceOutlineX = Number.NaN }) => {
         const halfWidth = 3.9 / 2
         for (const d of [far.ground, far.hold, far.holdSway]) {
           const [x0, y0, x1, y1, x2, y2, x3, y3] = (

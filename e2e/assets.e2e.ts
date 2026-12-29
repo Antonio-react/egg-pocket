@@ -243,6 +243,8 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
       'ivysaur-mud-standing',
       'ivysaur-mud-worried',
       'ivysaur-mud-sleeping',
+      'tears-left',
+      'tears-right',
       ...SPECIES.flatMap((species) => [
         `${species}-day`,
         `${species}-normal`,

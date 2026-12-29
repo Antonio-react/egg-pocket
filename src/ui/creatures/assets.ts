@@ -80,6 +80,9 @@ import squirtleSadDirty from '../../assets/creatures/squirtle-sad-dirty.webp'
 import squirtleSad from '../../assets/creatures/squirtle-sad.webp'
 import squirtleSleepingDirty from '../../assets/creatures/squirtle-sleeping-dirty.webp'
 import squirtleSleeping from '../../assets/creatures/squirtle-sleeping.webp'
+// Sin `?no-inline`, Vite las metería en el código por pesar poco y las bajaría todo el mundo.
+import tearsLeft from '../../assets/creatures/tears-left.webp?no-inline'
+import tearsRight from '../../assets/creatures/tears-right.webp?no-inline'
 import type { CreaturePose, SpeciesId, Stage } from '../../game/types.ts'
 import { resolveAvailableStage } from './metadata.ts'
 
@@ -324,6 +327,8 @@ export function getSpeciesMoodAssets(
           layered.mud.standing,
           layered.mud.worried,
           layered.mud.sleeping,
+          TEAR_ASSETS.left,
+          TEAR_ASSETS.right,
         ]),
       )
     }
@@ -346,6 +351,13 @@ export function preloadSpeciesAssets(
     preloadUrl(url)
   }
 }
+
+/**
+ * Lágrimas de Bulbasaur, sacadas de su propio dibujo: `bulbasaur-sad` menos
+ * `bulbasaur-hungry`, que tienen la misma cara. Sirven para todas las evoluciones
+ * por capas; dónde va cada una está en `CREATURE_TEARS_POSITION`.
+ */
+export const TEAR_ASSETS = { left: tearsLeft, right: tearsRight } as const
 
 /** Sprite WebP de la esponja con espuma para la acción de «Limpiar». */
 export const SPONGE_ASSET = spongeAsset

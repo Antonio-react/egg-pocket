@@ -240,8 +240,8 @@ export const HUNGRY_BUBBLE_POSITION_BY_STAGE: Partial<
 > = {
   bulbasaur: {
     2: {
-      awake: { right: 89, bottom: 68 },
-      curled: { right: 91, bottom: 56 },
+      awake: { right: 95, bottom: 68 },
+      curled: { right: 95, bottom: 56 },
     },
   },
 }
@@ -266,7 +266,7 @@ export const SLEEPING_ZZZ_ORIGIN_BY_STAGE: Partial<
   Record<SpeciesId, Partial<Record<Stage, BoxPoint>>>
 > = {
   bulbasaur: {
-    2: { x: 20, y: 27 },
+    2: { x: 20, y: 22 },
   },
 }
 
@@ -597,21 +597,16 @@ export function getHitCellsAtPoint(
   return hits
 }
 
-export interface TearEyeSpec {
-  readonly x0: number
-  readonly x1: number
-  readonly y: number
-  readonly dropLength: number
-  readonly looseDrop?: {
-    readonly dx: number
-    readonly dy: number
-    readonly scale?: number
-  }
+/** Dónde va el dibujo de una lágrima, en % del cuadro de la criatura. */
+export interface TearPosition {
+  readonly left: number
+  readonly top: number
+  readonly width: number
 }
 
 export interface CreatureTearsSpec {
-  readonly leftEye: TearEyeSpec
-  readonly rightEye: TearEyeSpec
+  readonly left: TearPosition
+  readonly right: TearPosition
 }
 
 /**
@@ -625,22 +620,16 @@ export const HOME_CREATURE_SIZE_CLASS: Readonly<Record<Stage, string>> = {
 }
 
 /**
- * Coordenadas de los ojos para `SadTears` en evoluciones por capas (en % del cuadro).
- * Se irán añadiendo al aprobar cada evolución; de momento, solo Ivysaur (#25).
+ * Dónde van las lágrimas de las evoluciones por capas. El agua se apoya en el borde
+ * de abajo de cada ojo. De momento, solo Ivysaur (#25).
  */
 export const CREATURE_TEARS_POSITION: Partial<
   Record<SpeciesId, Partial<Record<Stage, CreatureTearsSpec>>>
 > = {
   bulbasaur: {
     2: {
-      leftEye: { x0: 9.0, x1: 12.8, y: 53.7, dropLength: 6.2 },
-      rightEye: {
-        x0: 27.1,
-        x1: 37.9,
-        y: 54.2,
-        dropLength: 7.0,
-        looseDrop: { dx: -1.7, dy: 2.1, scale: 1 },
-      },
+      left: { left: 6.6, top: 51.3, width: 8.3 },
+      right: { left: 25.4, top: 50.3, width: 14.2 },
     },
   },
 }

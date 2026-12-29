@@ -104,6 +104,8 @@ describe('preloadGameAssets', () => {
     expect(urls).toContain('ivysaur-body-standing')
     expect(urls).toContain('ivysaur-face-eat-bite')
     expect(urls).toContain('ivysaur-mud-sleeping')
+    expect(urls).toContain('tears-left')
+    expect(urls).toContain('tears-right')
     expect(urls.join()).not.toMatch(
       /bulbasaur-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)|eggshell-bulbasaur/,
     )
