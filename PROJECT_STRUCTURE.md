@@ -72,7 +72,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `training.ts`     | 🕐 Fase 2 | Barras por estadística (en cuartos) y extra al subir de nivel             |
 | `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                           |
 | `evolution.ts`    | 🕐 Fase 2 | Evolución y aprendizaje de movimientos                                    |
-| `rng.ts`          | 🕐 Fase 3 | Generador aleatorio con semilla                                           |
+| `rng.ts`          | ✅        | Generador aleatorio con semilla                                           |
 | `battle/`         | 🕐 Fase 3 | Motor de combate determinista                                             |
 | `*.test.ts`       | ✅        | Tests junto a cada archivo                                                |
 
