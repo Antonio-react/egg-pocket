@@ -847,6 +847,57 @@ describe('CleanInteraction y PetInteraction', () => {
       },
     )
 
+    // La punta es la misma pieza para todos los látigos, también los de sus evoluciones.
+    it.each(['near', 'far'] as const)(
+      'la punta del látigo (%s) es redonda: cabe entera en su caja y no tiene esquinas',
+      (side) => {
+        const markup = renderToStaticMarkup(
+          <BulbasaurVine
+            vine={BULBASAUR_EAT_VINES[side]}
+            stage="hold"
+            side={side}
+          />,
+        )
+        const marker = markup.match(/<marker.*?<\/marker>/s)?.[0] ?? ''
+        const [x, y, width, height] = (
+          marker.match(/viewBox="([^"]*)"/)?.[1] ?? ''
+        )
+          .split(' ')
+          .map(Number)
+        const [, outline, strokeWidth] =
+          marker.match(
+            /<path d="([^"]*)" fill="none"[^>]*stroke-width="([^"]*)"/,
+          ) ?? []
+        const numbers = (outline.match(/-?\d+(\.\d+)?/g) ?? []).map(Number)
+        const points = Array.from({ length: numbers.length / 2 }, (_, i) => ({
+          x: numbers[i * 2],
+          y: numbers[i * 2 + 1],
+        }))
+        expect(points).toHaveLength(13)
+
+        // Lo que se sale de la caja se corta en recto, así que cuenta también el borde.
+        const half = Number(strokeWidth) / 2
+        const xs = points.map((point) => point.x)
+        const ys = points.map((point) => point.y)
+        expect(Math.max(...xs) + half).toBeLessThanOrEqual(x + width)
+        expect(Math.min(...xs)).toBeGreaterThanOrEqual(x)
+        expect(Math.min(...ys) - half).toBeGreaterThanOrEqual(y)
+        expect(Math.max(...ys) + half).toBeLessThanOrEqual(y + height)
+        // La caja y su tamaño crecen a la vez: si no, la punta cambia de tamaño.
+        expect(marker).toContain(`markerWidth="${width}"`)
+        expect(marker).toContain(`markerHeight="${height}"`)
+
+        // Donde se juntan dos curvas, la segunda sigue la dirección de la primera.
+        for (let i = 3; i < points.length - 1; i += 3) {
+          const [before, joint, after] = points.slice(i - 1, i + 2)
+          const enter = Math.atan2(joint.y - before.y, joint.x - before.x)
+          const leave = Math.atan2(after.y - joint.y, after.x - joint.x)
+          expect(Math.abs(Math.sin(leave - enter))).toBeLessThan(0.07)
+          expect(Math.cos(leave - enter)).toBeGreaterThan(0)
+        }
+      },
+    )
+
     it('Bulbasaur coge la baya, la sube y después da tres bocados', () => {
       expect(getEatPhasesForSpecies('bulbasaur')).toEqual([
         'appear',
