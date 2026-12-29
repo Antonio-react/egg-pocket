@@ -365,9 +365,9 @@ export const BULBASAUR_EAT_VINES: BulbasaurEatVines = {
   far: {
     origin: { x: 22, y: 45 },
     linecap: 'round',
-    ground: 'M 22 45 C 2 47, -3 87, 3 89 L 13 88',
-    hold: 'M 22 45 C 2 46, -6 74, 0 76 L 10 75',
-    holdSway: 'M 22 45 C 3 47, -6 74, 0 76 L 10 75',
+    ground: 'M 22 45 C -2 48, -7 90, 3 89 L 13 88',
+    hold: 'M 22 45 C -2 47, -10 77, 0 76 L 10 75',
+    holdSway: 'M 22 45 C -1 48, -10 77, 0 76 L 10 75',
   },
   berryGround: { x: 24, y: 84 },
   berryHold: { x: 21, y: 71 },

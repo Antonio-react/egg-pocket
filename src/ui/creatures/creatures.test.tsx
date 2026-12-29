@@ -782,6 +782,71 @@ describe('CleanInteraction y PetInteraction', () => {
         }
       }
     })
+    // Al añadir una evolución, basta con sumar aquí su línea con sus medidas.
+    const EAT_VINES_BY_EVOLUTION = [
+      {
+        name: 'Bulbasaur',
+        vines: BULBASAUR_EAT_VINES,
+        // Hasta esta altura, la cabeza oculta el látigo de detrás.
+        hideBehindMaxY: 58,
+        // Ahí, la línea del borde de la cara va de x = 6 a x = 7 en sus dibujos de comer.
+        faceOutlineX: 7,
+      },
+    ]
+
+    it.each(EAT_VINES_BY_EVOLUTION)(
+      '$name: la curva entra en el capullo en su misma dirección; si llega torcida, el doblez queda en pico',
+      ({ vines }) => {
+        for (const vine of [vines.near, vines.far]) {
+          for (const d of [vine.ground, vine.hold, vine.holdSway]) {
+            // Los 3 últimos puntos: último control de la curva, final de la curva y punta.
+            const [controlX, controlY, bendX, bendY, tipX, tipY] = (
+              d.match(/-?\d+(\.\d+)?/g) ?? []
+            )
+              .map(Number)
+              .slice(-6)
+            const curve = Math.atan2(bendY - controlY, bendX - controlX)
+            const tip = Math.atan2(tipY - bendY, tipX - bendX)
+            expect(Math.abs(Math.sin(curve - tip)), d).toBeLessThan(0.07)
+            // Y con sitio para doblar: en menos, la curva es tan cerrada que parece un pico.
+            expect(
+              Math.hypot(bendX - controlX, bendY - controlY),
+              d,
+            ).toBeGreaterThan(10)
+          }
+        }
+      },
+    )
+
+    it.each(EAT_VINES_BY_EVOLUTION)(
+      '$name: el látigo de detrás ya está fuera de la cara cuando deja de ocultarse; si no, le corta un trozo',
+      ({ vines: { far }, hideBehindMaxY, faceOutlineX }) => {
+        const halfWidth = 3.9 / 2
+        for (const d of [far.ground, far.hold, far.holdSway]) {
+          const [x0, y0, x1, y1, x2, y2, x3, y3] = (
+            d.match(/-?\d+(\.\d+)?/g) ?? []
+          ).map(Number)
+          const pointAt = (
+            t: number,
+            a: number,
+            b: number,
+            c: number,
+            e: number,
+          ) =>
+            (1 - t) ** 3 * a +
+            3 * (1 - t) ** 2 * t * b +
+            3 * (1 - t) * t ** 2 * c +
+            t ** 3 * e
+          let t = 0
+          while (t < 1 && pointAt(t, y0, y1, y2, y3) < hideBehindMaxY)
+            t += 0.001
+          expect(pointAt(t, x0, x1, x2, x3) + halfWidth, d).toBeLessThan(
+            faceOutlineX,
+          )
+        }
+      },
+    )
+
     it('Bulbasaur coge la baya, la sube y después da tres bocados', () => {
       expect(getEatPhasesForSpecies('bulbasaur')).toEqual([
         'appear',
