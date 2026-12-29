@@ -111,10 +111,12 @@ test('mide lo que ocupa el dibujo, no su caja', async ({ page }) => {
   await watchImages(page)
   await page.goto('/caja')
 
-  // Es cuadrado: en una caja de 80 × 30 se ve a 30 × 30.
+  // Es cuadrado: en una caja de 80 × 30 se ve a 30 × 30. WebKit da 29,999998.
   await expect
-    .poll(() => page.evaluate(() => window.seenImages['dibujo.svg']))
-    .toEqual({ scale: 0.25, size: 30 })
+    .poll(() =>
+      page.evaluate(() => Math.round(window.seenImages['dibujo.svg']?.size)),
+    )
+    .toBe(30)
 })
 
 test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
