@@ -15,7 +15,7 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 | `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                          |
 | `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                       |
 | `playwright.config.ts`                             | ✅     | Los móviles en los que se prueban las pantallas (`npm run test:e2e`)                                             |
-| `e2e/`                                             | ✅     | Pruebas en la app instalada (imitada): franja, actualización, dibujos y carga. Las pantallas, en `screens.ts`    |
+| `e2e/`                                             | ✅     | Pruebas en la app instalada (imitada): franja, actualización, energía, dibujos y carga. Pantallas: `screens.ts`  |
 | `build/appVersion.ts`                              | ✅     | Calcula en el build el hash de versión del juego (excluye docs, tests, `src/dev/` y `Gallery.tsx`)               |
 | `index.html`                                       | ✅     | Punto de entrada de Vite. Enlaza el manifest, el icono del iPhone y el color de la barra                         |
 | `README.md`                                        | ✅     | Presentación del proyecto                                                                                        |
@@ -67,12 +67,12 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `hatchIntro.ts`   | ✅        | Frases de Oak tras la eclosión, explicando cómo cuidarla                  |
 | `sleep.ts`        | ✅        | Cuándo duerme y qué pasa al tocarla dormida                               |
 | `creature.ts`     | ✅        | Crea la criatura dentro de su huevo y la saca al eclosionar               |
-| `energy.ts`       | 🕐 Fase 2 | Energía y su recarga                                                      |
+| `energy.ts`       | ✅        | Energía: gasto, recarga con el tiempo y lo que falta para la siguiente    |
 | `xp.ts`           | ✅        | Experiencia, niveles, multiplicador de bienestar                          |
 | `training.ts`     | 🕐 Fase 2 | Barras por estadística (en cuartos) y extra al subir de nivel             |
 | `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                           |
 | `evolution.ts`    | 🕐 Fase 2 | Evolución y aprendizaje de movimientos                                    |
-| `rng.ts`          | 🕐 Fase 3 | Generador aleatorio con semilla                                           |
+| `rng.ts`          | ✅        | Generador aleatorio con semilla                                           |
 | `battle/`         | 🕐 Fase 3 | Motor de combate determinista                                             |
 | `*.test.ts`       | ✅        | Tests junto a cada archivo                                                |
 

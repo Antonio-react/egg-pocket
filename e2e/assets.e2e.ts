@@ -16,11 +16,16 @@ const MIN_DENSITY = 2
  * en la mano de Oak), pero se ven bien y se quedan así (#122).
  */
 const MIN_DENSITY_KEPT = 1.7
-const KEPT = /^(eggshell-)?(bulbasaur|charmander|squirtle)(-|$)/
+const KEPT =
+  /^(eggshell-(bulbasaur|charmander|squirtle)|(bulbasaur|charmander|squirtle)-(day|normal)|charmander-lava)$/
 /** Con más, el dibujo es mucho más grande de lo que se ve: pesa y no se nota. */
-const MAX_DENSITY = 6
-/** Las bayas son de antes de la norma: al reducirlas, les cambiaba el borde en WebKit (#122). */
-const BIGGER_KEPT = /^berry-(bulbasaur|charmander|squirtle)-/
+const MAX_DENSITY = 3
+/** Los que se ven a menos de 50 px pesan poco y pueden ser algo más grandes. */
+const SMALL_PX = 50
+const MAX_DENSITY_SMALL = 5
+/** De antes de la norma. A las bayas, al reducirlas, les cambiaba el borde en WebKit (#122). */
+const BIGGER_KEPT =
+  /^(berry-(bulbasaur|charmander|squirtle)-(whole|bitten|last)|moon|moon-shadow|sponge)$/
 
 /** El más ancho y el más alto a la vez: en ningún móvil se ven más grandes. */
 const MOST_DEMANDING = { width: 440, height: 1000 }
@@ -32,10 +37,17 @@ const MAX_PLAYING_KB = 900
 // Los dibujos se miden siempre en el caso más exigente, y lo que se baja es igual en todos.
 test.skip(({ viewport }) => viewport?.width !== 440, 'Basta con un móvil')
 
+interface SeenImage {
+  /** Px de pantalla por píxel del dibujo. */
+  scale: number
+  /** Lo que mide en la pantalla su lado más largo, en px. */
+  size: number
+}
+
 declare global {
   interface Window {
-    /** De cada dibujo, lo más grande que se ha visto: px de pantalla por píxel suyo. */
-    seenImages: Record<string, number>
+    /** De cada dibujo, lo más grande que se ha visto. */
+    seenImages: Record<string, SeenImage>
   }
 }
 
@@ -69,7 +81,13 @@ async function watchImages(page: Page) {
             ? Math.max(...scales)
             : Math.min(...scales)
         const name = url.replace(/^.*\/|-[\w-]{8}\.\w+$/g, '')
-        window.seenImages[name] = Math.max(window.seenImages[name] ?? 0, scale)
+        if (scale > (window.seenImages[name]?.scale ?? 0)) {
+          window.seenImages[name] = {
+            scale,
+            size:
+              scale * Math.max(original.naturalWidth, original.naturalHeight),
+          }
+        }
       }
       requestAnimationFrame(look)
     }
@@ -77,9 +95,33 @@ async function watchImages(page: Page) {
   })
 }
 
+test('mide lo que ocupa el dibujo, no su caja', async ({ page }) => {
+  await page.route('**/dibujo.svg', (route) =>
+    route.fulfill({
+      contentType: 'image/svg+xml',
+      body: '<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"/>',
+    }),
+  )
+  await page.route('**/caja', (route) =>
+    route.fulfill({
+      contentType: 'text/html',
+      body: '<img src="/dibujo.svg" style="width: 80px; height: 30px; object-fit: contain">',
+    }),
+  )
+  await watchImages(page)
+  await page.goto('/caja')
+
+  // Es cuadrado: en una caja de 80 × 30 se ve a 30 × 30. WebKit da 29,999998.
+  await expect
+    .poll(() =>
+      page.evaluate(() => Math.round(window.seenImages['dibujo.svg']?.size)),
+    )
+    .toBe(30)
+})
+
 test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
   test.setTimeout(120_000)
-  const seen: Record<string, number> = {}
+  const seen: Record<string, SeenImage> = {}
 
   const visit = async (open: (page: Page) => Promise<void>) => {
     const page = await context.newPage()
@@ -91,8 +133,8 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
       localStorage.clear()
       return window.seenImages
     })
-    for (const [name, scale] of Object.entries(images)) {
-      seen[name] = Math.max(seen[name] ?? 0, scale)
+    for (const [name, image] of Object.entries(images)) {
+      if (image.scale > (seen[name]?.scale ?? 0)) seen[name] = image
     }
     await page.close()
   }
@@ -135,8 +177,9 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
     ]),
   )
 
-  const densities = Object.entries(seen).map(([name, scale]) => ({
+  const densities = Object.entries(seen).map(([name, { scale, size }]) => ({
     name,
+    size: Math.round(size),
     density: Number((1 / scale).toFixed(2)),
   }))
   expect(
@@ -148,7 +191,9 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
   ).toEqual([])
   expect(
     densities.filter(
-      ({ name, density }) => density > MAX_DENSITY && !BIGGER_KEPT.test(name),
+      ({ name, size, density }) =>
+        density > (size < SMALL_PX ? MAX_DENSITY_SMALL : MAX_DENSITY) &&
+        !BIGGER_KEPT.test(name),
     ),
     'Son mucho más grandes de lo que se ven: hay que hacerlos a su medida',
   ).toEqual([])
@@ -194,7 +239,7 @@ test('la primera vez se baja poco', async ({ page }) => {
 })
 
 for (const species of SPECIES) {
-  const other = species === 'squirtle' ? 'bulbasaur' : 'squirtle'
+  const others = SPECIES.filter((id) => id !== species)
 
   for (const [name, creature] of [
     [`el huevo de ${species}`, createCreature('c1', species, NOON)],
@@ -205,7 +250,9 @@ for (const species of SPECIES) {
       const downloads = await getDownloads(page, playing(creature, NOON))
 
       expect(downloads.some((file) => file.includes(`/${species}-`))).toBe(true)
-      expect(downloads.filter((file) => file.includes(other))).toEqual([])
+      expect(
+        downloads.filter((file) => others.some((id) => file.includes(id))),
+      ).toEqual([])
       expect(getWeight(downloads)).toBeLessThan(MAX_PLAYING_KB)
     })
   }

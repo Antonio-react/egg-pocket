@@ -1,10 +1,8 @@
 import { getSpecies } from './data/species.ts'
 import { createEgg, isHatched } from './egg.ts'
+import { MAX_ENERGY } from './energy.ts'
 import { createInitialNeeds } from './needs.ts'
 import type { Creature, SpeciesId, Timestamp } from './types.ts'
-
-/** Puntos de energía con los que empieza la criatura. */
-const INITIAL_ENERGY = 5
 
 /** Crea la criatura recién elegida, todavía dentro de su huevo. */
 export function createCreature(
@@ -21,7 +19,7 @@ export function createCreature(
     xp: 0,
     egg: createEgg(now),
     needs: createInitialNeeds(now),
-    energy: { current: INITIAL_ENERGY, updatedAt: now },
+    energy: { current: MAX_ENERGY, updatedAt: now },
     trainingPoints: { hp: 0, attack: 0, defense: 0, speed: 0 },
     moveIds: [],
   }
