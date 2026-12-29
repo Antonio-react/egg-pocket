@@ -1240,6 +1240,43 @@
   animation: eat-streak 1s ease-out forwards;
 }
 
+/* Intro: el nombre del juego cae en su sitio y «Toca para empezar» aparece y late. */
+@keyframes intro-title {
+  from {
+    opacity: 0;
+    transform: translateY(-45%) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-start {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes intro-start-beat {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.animate-intro-title {
+  animation: intro-title 0.55s cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+
+.animate-intro-start {
+  animation:
+    intro-start 0.5s 0.45s both,
+    intro-start-beat 1.8s 1s ease-in-out infinite;
+}
+
 .animate-screen-fade-out {
   animation: screen-fade-out 0.5s ease-in forwards;
 }

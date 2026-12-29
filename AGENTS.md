@@ -88,9 +88,16 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
     - Con menos se ve borrosa, y con más pesa y no se nota. Nada de 10 veces más, como las bayas de las tres crías: se ven a 42 px y están hechas a 384. Esas se quedan así, porque al reducirlas les cambiaba un poco el borde en el motor del iPhone.
     - Solo si sabemos que se va a usar más grande en otro sitio, se hace para ese tamaño.
   - **Imágenes:** en WebP y comprimidas una sola vez, desde el original. Volver a comprimir una ya comprimida le quita nitidez.
-  - **Solo se baja lo que hace falta:** las imágenes de tu criatura y las de la pantalla siguiente (`preloadGameAssets`, en `src/ui/preload.ts`), nunca todas. El código de cada minijuego y el de los combates, al entrar en ellos. La música, solo si está activada.
+  - **Solo se baja lo que hace falta:** las imágenes de tu criatura y las de la pantalla siguiente (`preloadGameAssets`, en `src/ui/preload.ts`), nunca todas. El código de cada minijuego y el de los combates, al llegar a la pantalla donde se eligen. La música, solo si está activada.
   - **En la PR,** las imágenes nuevas se enseñan al lado de su original, ampliadas. Si son muchas, unas cuantas.
   - **Cómo se comprueba:** `npm run test` mira el peso, y `npm run test:e2e`, el tamaño de cada dibujo en el móvil más exigente y lo que se baja al abrir.
+- **Todo está listo antes de que se vea.** Vale para todo el juego: pantallas, cuidados, evoluciones, minijuegos, combates y vitrina. Nada puede salir tarde, a trozos o con un color raro en medio.
+  - **Se calcula antes de programarlo:** qué dibujos, letras y código hacen falta, desde qué pantalla se llega y cuánto tiempo hay para bajarlos. Se explica en la PR.
+  - **Se pide en la pantalla de antes, de fondo,** en el orden en que se va a ver. La intro, los textos de Oak y las animaciones son buenos ratos para adelantar lo siguiente. Los dibujos se añaden a `preloadGameAssets` (`src/ui/preload.ts`).
+  - **Solo lo siguiente, no todo el juego.** Adelantar de más gasta datos y retrasa lo que sí hace falta.
+  - **Si no se puede** (la música, que solo se baja al activarla, o un internet muy lento), que no se note: se ve el color de fondo de esa pantalla y lo demás aparece con un fundido, nunca en blanco ni con otra letra.
+  - **Al abrir el juego** todo es del azul de la intro (`INTRO_SKY_COLOR`) hasta que se pinta la primera pantalla. Está en `index.html` y en el manifest.
+  - **Cómo se comprueba:** `e2e/preload.e2e.ts` falla si un dibujo sale antes de estar bajado, y dice cuál. Las pantallas de `e2e/screens.ts` entran solas; lo que pase al tocar algo (un cuidado, un minijuego) se añade a mano. No mira el código que se baja aparte ni un internet lento de verdad.
 - Animaciones que respeten `prefers-reduced-motion`.
 - Formato y lint con la configuración del repositorio (Prettier + oxlint, el linter que trae la plantilla de Vite). No discutas el formato: ejecuta el formateador.
 

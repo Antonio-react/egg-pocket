@@ -15,7 +15,7 @@ import { EggScreen } from './ui/screens/EggScreen.tsx'
 import { ErrorScreen } from './ui/screens/ErrorScreen.tsx'
 import { HatchIntroScreen } from './ui/screens/HatchIntroScreen.tsx'
 import { HomeScreen } from './ui/screens/HomeScreen.tsx'
-import { SCREEN_BACKGROUND_CLASS } from './ui/screens/metadata.ts'
+import { IntroScreen } from './ui/screens/IntroScreen.tsx'
 import { OakFlow } from './ui/screens/OakFlow.tsx'
 import { ScreenFade } from './ui/screens/ScreenFade.tsx'
 import { ScreenFrame } from './ui/screens/ScreenFrame.tsx'
@@ -25,6 +25,8 @@ export interface AppProps {
   repository: SaveRepository
   versionStore?: AppVersionStore
   appVersion?: string
+  /** Entra directo en el juego. Solo para las pruebas. */
+  skipIntro?: boolean
 }
 
 function getDefaultVersionStore(): AppVersionStore {
@@ -39,6 +41,7 @@ export function App({
   repository,
   versionStore,
   appVersion = APP_VERSION,
+  skipIntro = false,
 }: AppProps) {
   const { opened, error, now, refreshNow, dispatch } = useGame(repository)
   const [fallbackVersionStore] = useState(getDefaultVersionStore)
@@ -57,19 +60,22 @@ export function App({
       ),
     )
   }
+  // Al abrir: la intro (siempre), la actualización (si la hay), Oak y el juego.
+  const [introShown, setIntroShown] = useState(!skipIntro)
   // Solo de esta sesión: tras la eclosión, Oak explica cómo cuidarla y la casa
   // sale con el cuadro de las barras abierto. Al volver al juego, directo a la casa.
   const [hatchIntroShown, setHatchIntroShown] = useState(false)
   const [justHatched, setJustHatched] = useState(false)
 
-  // Al cargar la partida, guardamos la versión actual sin repetirla si se cierra a medias.
-  // Solo al abrir, no en cada acción: una pestaña vieja pisaría la versión nueva.
+  // Al pasar la intro, guardamos la versión actual: si se cierra antes, el aviso de la
+  // actualización sale la próxima vez; si se cierra a mitad del aviso, no se repite.
+  // Solo entonces, no en cada acción: una pestaña vieja pisaría la versión nueva.
   const isOpen = opened !== null
   useEffect(() => {
-    if (isOpen && initialSeenVersion !== appVersion) {
+    if (isOpen && !introShown && initialSeenVersion !== appVersion) {
       store.setSeenVersion(appVersion)
     }
-  }, [isOpen, initialSeenVersion, store, appVersion])
+  }, [isOpen, introShown, initialSeenVersion, store, appVersion])
 
   // Al abrir, al elegir huevo y al nacer: se adelantan las imágenes que vienen.
   const loadedCreature = opened?.save.creature ?? null
@@ -106,12 +112,7 @@ export function App({
   }
 
   if (opened === null) {
-    return (
-      <main
-        className={`fixed inset-0 ${SCREEN_BACKGROUND_CLASS}`}
-        aria-busy="true"
-      />
-    )
+    return <main className="fixed inset-0 bg-[#1d1b47]" aria-busy="true" />
   }
 
   const { save, openedAt } = opened
@@ -134,8 +135,12 @@ export function App({
 
   return (
     <ScreenFrame>
-      <ScreenFade screenKey={showUpdate ? 'update' : 'game'}>
-        {showUpdate ? (
+      <ScreenFade
+        screenKey={introShown ? 'intro' : showUpdate ? 'update' : 'game'}
+      >
+        {introShown ? (
+          <IntroScreen onComplete={() => setIntroShown(false)} />
+        ) : showUpdate ? (
           <UpdateScreen onComplete={() => setShowUpdate(false)} />
         ) : (
           <OakFlow save={save} now={openedAt} onAction={dispatch}>

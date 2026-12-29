@@ -5,8 +5,10 @@ import { createEgg, HATCH_DURATION_MS } from '../../game/egg.ts'
 import type { SpeciesId } from '../../game/types.ts'
 import { SKY_COLORS, SKY_TOP_COLORS } from '../backgrounds/assets.ts'
 import { EggScreen } from './EggScreen.tsx'
+import { INTRO_SKY_COLOR } from '../intro/drawIntro.ts'
 import { ErrorScreen } from './ErrorScreen.tsx'
 import { HomeScreen } from './HomeScreen.tsx'
+import { IntroScreen } from './IntroScreen.tsx'
 import { SCREEN_BACKGROUND_CLASS, SCREEN_BACKGROUND_COLOR } from './metadata.ts'
 import oakSource from './OakScene.tsx?raw'
 import { LAB_TOP_COLOR, OakScene } from './OakScene.tsx'
@@ -81,6 +83,12 @@ describe('color de la franja de la hora en Android', () => {
     renderToStaticMarkup(<UpdateScreen onComplete={() => {}} />)
 
     expect(useThemeColor).toHaveBeenLastCalledWith(UPDATE_BACKGROUND_COLOR)
+  })
+
+  it('en la intro es el de arriba de su cielo', () => {
+    renderToStaticMarkup(<IntroScreen onComplete={() => {}} />)
+
+    expect(useThemeColor).toHaveBeenLastCalledWith(INTRO_SKY_COLOR)
   })
 
   // Sin el suyo, se quedaba con el color de la pantalla anterior.

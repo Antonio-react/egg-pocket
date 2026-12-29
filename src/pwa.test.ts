@@ -2,7 +2,11 @@ import { describe, expect, it } from 'vitest'
 import html from '../index.html?raw'
 import manifestText from '../public/manifest.webmanifest?raw'
 import css from './index.css?raw'
-import { SCREEN_BACKGROUND_CLASS } from './ui/screens/metadata.ts'
+import { INTRO_SKY_COLOR } from './ui/intro/drawIntro.ts'
+import {
+  SCREEN_BACKGROUND_CLASS,
+  SCREEN_BACKGROUND_COLOR,
+} from './ui/screens/metadata.ts'
 
 interface ManifestIcon {
   src: string
@@ -157,13 +161,22 @@ describe('instalar el juego como app', () => {
 
 /**
  * En el iPhone la franja de la hora no hace caso a `theme-color`: se tiñe con el
- * fondo de la página. El gris es el de partida, hasta que cada pantalla da el suyo.
+ * fondo de la página. Se abre con el azul de la intro, y cada pantalla da el suyo.
  */
 describe('color de la franja de arriba', () => {
-  it('el fondo de la página es el de la barra', () => {
+  it('el juego se abre con el azul de la intro, sin saltos de color', () => {
+    expect(manifest.background_color).toBe(INTRO_SKY_COLOR)
+    expect(manifest.theme_color).toBe(INTRO_SKY_COLOR)
+    expect(html).toContain(`--iphone-clock-color: ${INTRO_SKY_COLOR};`)
+    expect(html).toMatch(
+      new RegExp(`html:has\\(#root:empty\\)[^}]*${INTRO_SKY_COLOR}`),
+    )
+  })
+
+  it('el fondo de la página es el de las pantallas', () => {
     const body = css.match(/\n {2}body \{([^}]*)\}/)?.[1] ?? ''
 
-    expect(body).toContain(`background-color: ${manifest.theme_color};`)
+    expect(body).toContain(`background-color: ${SCREEN_BACKGROUND_COLOR};`)
   })
 
   // El iPhone tiñe la franja con el fondo de la página: con el gris se veía oscura.
@@ -173,8 +186,8 @@ describe('color de la franja de arriba', () => {
     )
   })
 
-  it('el fondo de las pantallas es el de la barra', () => {
-    expect(SCREEN_BACKGROUND_CLASS).toBe(`bg-[${manifest.theme_color}]`)
+  it('la clase y el color del fondo de las pantallas son el mismo', () => {
+    expect(SCREEN_BACKGROUND_CLASS).toBe(`bg-[${SCREEN_BACKGROUND_COLOR}]`)
   })
 })
 

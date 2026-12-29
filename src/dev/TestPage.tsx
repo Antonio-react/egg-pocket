@@ -114,19 +114,26 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
   const [round, setRound] = useState(0)
   const [notice, setNotice] = useState('')
   const [moment, setMoment] = useState<TimeOfDay | null>(null)
+  // Al adelantar el tiempo se vuelve directo al juego: la intro cada vez, cansa.
+  const [skipIntro, setSkipIntro] = useState(false)
   // Mientras no se pulsa el botón, el juego va con la hora real.
   const [realMoment] = useState(() => getTimeOfDay(Date.now()))
   const shownMoment = moment ?? realMoment
 
-  function reopen(label: string) {
+  function reopen(label: string, withIntro = true) {
     setNotice(label)
+    setSkipIntro(!withIntro)
     setRound((current) => current + 1)
   }
 
-  async function change(label: string, update: (save: SaveData) => SaveData) {
+  async function change(
+    label: string,
+    update: (save: SaveData) => SaveData,
+    withIntro = false,
+  ) {
     const save = await repository.load()
     await repository.save(update(save))
-    reopen(label)
+    reopen(label, withIntro)
   }
 
   async function simulateUpdate() {
@@ -156,7 +163,7 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
             className={`${BUTTON_CLASS} col-span-3`}
             onClick={() => {
               versionStore?.setSeenVersion(APP_VERSION)
-              void change('Partida nueva.', () => EMPTY_SAVE)
+              void change('Partida nueva.', () => EMPTY_SAVE, true)
             }}
           >
             Empezar de cero
@@ -207,7 +214,7 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
             onClick={() => {
               const next = getNextMoment(shownMoment)
               setMoment(next)
-              reopen(MOMENT_TEXT[next].notice)
+              reopen(MOMENT_TEXT[next].notice, false)
             }}
           >
             <span className="grid grid-cols-3 gap-2 px-1">
@@ -255,7 +262,7 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
       <iframe
         key={round}
         title="El juego"
-        src={getTestGameUrl(moment)}
+        src={getTestGameUrl(moment, skipIntro)}
         className={
           size
             ? 'box-content rounded-[28px] border-8 border-[#191b29] bg-[#2b2b2e]'

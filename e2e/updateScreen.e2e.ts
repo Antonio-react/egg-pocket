@@ -5,7 +5,13 @@ import type { Page } from '@playwright/test'
 import { createCreature } from '../src/game/creature.ts'
 import { getEggIntroMessages } from '../src/game/eggIntro.ts'
 import { test } from './installedApp.ts'
-import { button, CURRENT_VERSION, openGame, playing } from './savedGame.ts'
+import {
+  button,
+  CURRENT_VERSION,
+  GAME_URL,
+  openGame,
+  playing,
+} from './savedGame.ts'
 
 const NOW = Date.now()
 const WITH_EGG = playing(createCreature('c1', 'squirtle', NOW), NOW)
@@ -33,7 +39,7 @@ test.skip(
 
 test('al instalar no sale, ni al poner el nombre', async ({ page }) => {
   await watchUpdate(page)
-  await page.goto('/')
+  await page.goto(GAME_URL)
   await button(page, /Soy Oak/).click()
   await button(page, /huevos muy especiales/).click()
   await page.getByLabel('Tu nombre').fill('Ana')
@@ -76,7 +82,7 @@ test('con el juego abierto en dos sitios no vuelve a salir', async ({
 
   const newTab = await context.newPage()
   await watchUpdate(newTab)
-  await newTab.goto('/')
+  await newTab.goto(GAME_URL)
   await expect(button(newTab, /^Dar calor/)).toBeVisible()
   await expectUpdate(newTab, true)
 
