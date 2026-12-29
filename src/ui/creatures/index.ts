@@ -22,7 +22,9 @@ export {
   CLEAN_MESSAGE_SCRUB,
   type EatPhase,
   getEatStartMessage,
+  HOME_CREATURE_SIZE_CLASS,
   PET_MESSAGE_GUIDE,
 } from './metadata.ts'
 export { MoodAccents, type MoodAccentsProps } from './MoodAccents.tsx'
 export { PetInteraction, type PetInteractionProps } from './PetInteraction.tsx'
+export { SadTears, type SadTearsProps } from './SadTears.tsx'

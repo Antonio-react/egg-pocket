@@ -24,10 +24,8 @@ const VINE_SWAY_S = 1.4
  */
 const VINE_OUTLINE = '#1f4424'
 const VINE_FILL = '#596233'
-const VINE_STROKES = [
-  { color: VINE_OUTLINE, width: 3.9 },
-  { color: VINE_FILL, width: 2.6 },
-] as const
+const DEFAULT_OUTLINE_WIDTH = 3.9
+const DEFAULT_FILL_WIDTH = 2.6
 
 const STAGE_CLASS: Readonly<Record<VineStage, string>> = {
   grow: 'animate-vine-grow',
@@ -51,10 +49,13 @@ export interface BulbasaurVineProps {
    * por su borde, sin corte.
    */
   hideBehindSrc?: string
+  outlineWidth?: number
+  fillWidth?: number
+  hideBehindMaxY?: number
 }
 
 /** Hasta qué altura oculta la cabeza al látigo: por debajo, va siempre delante. */
-const HIDE_BEHIND_MAX_Y = 58
+const DEFAULT_HIDE_BEHIND_MAX_Y = 58
 
 /**
  * Un látigo cepa de Bulbasaur, de una sola línea desde su punto de nacimiento.
@@ -74,8 +75,15 @@ export function BulbasaurVine({
   side,
   timeOfDay = 'day',
   hideBehindSrc,
+  outlineWidth = DEFAULT_OUTLINE_WIDTH,
+  fillWidth = DEFAULT_FILL_WIDTH,
+  hideBehindMaxY = DEFAULT_HIDE_BEHIND_MAX_Y,
 }: BulbasaurVineProps) {
   const svgRef = useRef<SVGSVGElement>(null)
+  const strokes = [
+    { color: VINE_OUTLINE, width: outlineWidth },
+    { color: VINE_FILL, width: fillWidth },
+  ] as const
 
   // Al pasar a `lift`, arranca la subida y, cuando acaba, la ondulación.
   useEffect(() => {
@@ -177,12 +185,7 @@ export function BulbasaurVine({
               <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" />
             </filter>
             <clipPath id={`${maskId}-top`}>
-              <rect
-                x="-30"
-                y="-10"
-                width="160"
-                height={HIDE_BEHIND_MAX_Y + 10}
-              />
+              <rect x="-30" y="-10" width="160" height={hideBehindMaxY + 10} />
             </clipPath>
             <g clipPath={`url(#${maskId}-top)`}>
               <image
@@ -201,7 +204,7 @@ export function BulbasaurVine({
         className={STAGE_CLASS[stage]}
         mask={hideBehindSrc ? `url(#${maskId})` : undefined}
       >
-        {VINE_STROKES.map((stroke, index) => (
+        {strokes.map((stroke, index) => (
           <path
             key={stroke.color}
             d={baseD}
@@ -213,7 +216,7 @@ export function BulbasaurVine({
             strokeDasharray={1}
             markerEnd={
               // En la última línea, para que el capullo quede encima del cuerpo.
-              index === VINE_STROKES.length - 1 && showBud
+              index === strokes.length - 1 && showBud
                 ? `url(#${budId})`
                 : undefined
             }

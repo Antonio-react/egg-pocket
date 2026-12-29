@@ -175,24 +175,33 @@ export const CHARMANDER_EAT_FLAME: Readonly<
   happyDirty: HAPPY_EAT_FLAME,
 }
 
+export interface PetHeadZone {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly height: number
+}
+
 /**
  * Zona aproximada de la cabeza de cada especie (en % de la caja de la criatura),
  * usada para guiar la luz y detectar las caricias de «Mimar».
  */
-export const PET_HEAD_ZONE: Readonly<
-  Record<
-    SpeciesId,
-    {
-      readonly x: number
-      readonly y: number
-      readonly width: number
-      readonly height: number
-    }
-  >
-> = {
+export const PET_HEAD_ZONE: Readonly<Record<SpeciesId, PetHeadZone>> = {
   bulbasaur: { x: 10, y: 24, width: 52, height: 34 },
   charmander: { x: 19, y: 4, width: 40, height: 32 },
   squirtle: { x: 19, y: 10, width: 42, height: 30 },
+}
+
+export const PET_HEAD_ZONE_BY_STAGE: Partial<
+  Record<SpeciesId, Partial<Record<Stage, PetHeadZone>>>
+> = {
+  bulbasaur: {
+    2: { x: 6, y: 31, width: 44, height: 33 },
+  },
+}
+
+export function getPetHeadZone(species: SpeciesId, stage: Stage): PetHeadZone {
+  return PET_HEAD_ZONE_BY_STAGE[species]?.[stage] ?? PET_HEAD_ZONE[species]
 }
 
 interface BubbleCorner {
@@ -200,15 +209,17 @@ interface BubbleCorner {
   readonly bottom: number
 }
 
+export interface HungryBubbleCorners {
+  readonly awake: BubbleCorner
+  readonly curled: BubbleCorner
+}
+
 /**
  * Dónde va la esquina inferior derecha del bocadillo de la manzana, en % del dibujo contando
  * desde la derecha y desde abajo. Dormida, la cabeza está más baja.
  */
 export const HUNGRY_BUBBLE_POSITION: Readonly<
-  Record<
-    SpeciesId,
-    { readonly awake: BubbleCorner; readonly curled: BubbleCorner }
-  >
+  Record<SpeciesId, HungryBubbleCorners>
 > = {
   bulbasaur: {
     awake: { right: 93.1, bottom: 70 },
@@ -222,6 +233,51 @@ export const HUNGRY_BUBBLE_POSITION: Readonly<
     awake: { right: 79.1, bottom: 76.2 },
     curled: { right: 81.4, bottom: 56 },
   },
+}
+
+export const HUNGRY_BUBBLE_POSITION_BY_STAGE: Partial<
+  Record<SpeciesId, Partial<Record<Stage, HungryBubbleCorners>>>
+> = {
+  bulbasaur: {
+    2: {
+      awake: { right: 89, bottom: 68 },
+      curled: { right: 89, bottom: 68 },
+    },
+  },
+}
+
+export function getHungryBubblePosition(
+  species: SpeciesId,
+  stage: Stage,
+): HungryBubbleCorners {
+  return (
+    HUNGRY_BUBBLE_POSITION_BY_STAGE[species]?.[stage] ??
+    HUNGRY_BUBBLE_POSITION[species]
+  )
+}
+
+export const SLEEPING_ZZZ_ORIGIN: Readonly<Record<SpeciesId, BoxPoint>> = {
+  bulbasaur: { x: 16, y: 31 },
+  charmander: { x: 48, y: 39 },
+  squirtle: { x: 48, y: 50 },
+}
+
+export const SLEEPING_ZZZ_ORIGIN_BY_STAGE: Partial<
+  Record<SpeciesId, Partial<Record<Stage, BoxPoint>>>
+> = {
+  bulbasaur: {
+    2: { x: 14, y: 29 },
+  },
+}
+
+export function getSleepingZzzOrigin(
+  species: SpeciesId,
+  stage: Stage,
+): BoxPoint {
+  return (
+    SLEEPING_ZZZ_ORIGIN_BY_STAGE[species]?.[stage] ??
+    SLEEPING_ZZZ_ORIGIN[species]
+  )
 }
 
 /** Textos de las interacciones de Limpiar, Mimar y Comer. */
@@ -325,6 +381,11 @@ export interface BulbasaurEatVines {
   readonly berryHold: BoxPoint
   /** Ancho y alto de la baya, en % del recuadro. */
   readonly berrySize: number
+  /** Grosor del contorno y del relleno del látigo (por defecto, los de Bulbasaur). */
+  readonly outlineWidth?: number
+  readonly fillWidth?: number
+  /** Hasta qué altura la cabeza oculta el látigo de detrás (por defecto, 58). */
+  readonly hideBehindMaxY?: number
 }
 
 /**
@@ -534,9 +595,85 @@ export function getHitCellsAtPoint(
   return hits
 }
 
+export interface TearEyeSpec {
+  readonly x: number
+  readonly y: number
+  readonly width: number
+  readonly dropLength: number
+}
+
+export interface CreatureTearsSpec {
+  readonly leftEye: TearEyeSpec
+  readonly rightEye: TearEyeSpec
+}
+
 /**
- * Resuelve la fase visual disponible para una criatura.
- * En la Fase 1 solo existe el arte de la fase 1 (bebé); en la tarea 2.9 se añadirán las fases 2 y 3.
+ * Tamaño del cuadro de la criatura en la casa (#25), en % del ancho de la pantalla.
+ * La adulta y la mega comparten el 80 %; los pies se apoyan siempre a la misma altura.
+ */
+export const HOME_CREATURE_SIZE_CLASS: Readonly<Record<Stage, string>> = {
+  1: 'w-[43cqw] aspect-square',
+  2: 'w-[50cqw] aspect-square',
+  3: 'w-[80cqw] aspect-square',
+}
+
+/**
+ * Coordenadas de los ojos para `SadTears` en evoluciones por capas (en % del cuadro).
+ * Se irán añadiendo al aprobar cada evolución; de momento, solo Ivysaur (#25).
+ */
+export const CREATURE_TEARS_POSITION: Partial<
+  Record<SpeciesId, Partial<Record<Stage, CreatureTearsSpec>>>
+> = {
+  bulbasaur: {
+    2: {
+      leftEye: { x: 11.2, y: 52.8, width: 4.5, dropLength: 8.5 },
+      rightEye: { x: 31.8, y: 53.4, width: 8.4, dropLength: 8.8 },
+    },
+  },
+}
+
+/** Devuelve dónde colocar las lágrimas reutilizables para una especie y fase. */
+export function getCreatureTearsPosition(
+  species: SpeciesId,
+  stage: Stage,
+): CreatureTearsSpec | null {
+  return CREATURE_TEARS_POSITION[species]?.[stage] ?? null
+}
+
+export const BULBASAUR_EAT_VINES_BY_STAGE: Partial<
+  Record<Stage, BulbasaurEatVines>
+> = {
+  2: {
+    near: {
+      origin: { x: 65, y: 52 },
+      linecap: 'round',
+      ground: 'M 65 52 C 82 77, 55 88, 42 86 L 31 84',
+      hold: 'M 65 52 C 79 74, 52 75, 39 73 L 28 71',
+      holdSway: 'M 65 52 C 80 75, 52 76, 39 73 L 28 71',
+    },
+    far: {
+      origin: { x: 20, y: 42 },
+      linecap: 'round',
+      ground: 'M 20 42 C 1 44, -1 83, 5 85 L 14 84',
+      hold: 'M 20 42 C 1 43, -4 70, 2 72 L 11 71',
+      holdSway: 'M 20 42 C 2 44, -4 70, 2 72 L 11 71',
+    },
+    berryGround: { x: 25, y: 80 },
+    berryHold: { x: 22, y: 67 },
+    berrySize: 23,
+    outlineWidth: 3.4,
+    fillWidth: 2.2,
+    hideBehindMaxY: 54,
+  },
+}
+
+export function getBulbasaurEatVines(stage: Stage): BulbasaurEatVines {
+  return BULBASAUR_EAT_VINES_BY_STAGE[stage] ?? BULBASAUR_EAT_VINES
+}
+
+/**
+ * Resuelve la fase visual disponible para una criatura con sprites completos (no por capas).
+ * Las fases aún sin arte completo caen a la fase 1 (bebé).
  */
 export function resolveAvailableStage(_stage: Stage): Stage {
   return 1

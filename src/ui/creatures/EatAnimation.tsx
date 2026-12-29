@@ -1,6 +1,10 @@
 import { type CSSProperties, useEffect, useRef, useState } from 'react'
 import type { Mood, SpeciesId, Stage, TimeOfDay } from '../../game/types.ts'
-import { getBerryAssets, getEatPoseAssets } from './assets.ts'
+import {
+  getBerryAssets,
+  getEatCreatureLayers,
+  getEatPoseAssets,
+} from './assets.ts'
 import {
   BulbasaurVine,
   VINE_GROW_MS,
@@ -11,11 +15,11 @@ import { CharmanderSprite, FlameGroundLight } from './CharmanderSprite.tsx'
 import { Creature } from './Creature.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
 import {
-  BULBASAUR_EAT_VINES,
   CHARMANDER_EAT_FLAME,
   type CharmanderEatPoseKey,
   EAT_MESSAGE_DONE,
   type EatPhase,
+  getBulbasaurEatVines,
   getEatDisplayMood,
   getEatStartMessage,
   TYPE_SPARK_COLORS,
@@ -252,11 +256,22 @@ export function EatAnimation({
   const isBulbasaur = species === 'bulbasaur'
   const isCharmander = species === 'charmander'
   const isBiting = phase === 'bite1' || phase === 'bite2' || phase === 'bite3'
+  const vines = getBulbasaurEatVines(stage)
 
-  // Bulbasaur usa ya sus dibujos de comer al sacar los látigos: los puntos de
+  // Bulbasaur/Ivysaur usan sus dibujos de comer al sacar los látigos: los puntos de
   // nacimiento están medidos sobre ellos.
   const useCreatureComponent =
     phase === 'appear' || (phase === 'sparkle' && !initialDirty)
+
+  const layeredPose: 'bite' | 'chew' | 'happy' =
+    phase === 'sparkle'
+      ? 'happy'
+      : phase === 'chew1' || phase === 'chew2' || phase === 'retract'
+        ? 'chew'
+        : 'bite'
+  const eatLayers = useCreatureComponent
+    ? null
+    : getEatCreatureLayers(species, stage, layeredPose, initialDirty)
 
   // Resuelve la clave de pose y su sprite (limpio o sucio) cuando no se usa `<Creature />`.
   let eatPoseKey: CharmanderEatPoseKey = initialDirty ? 'biteDirty' : 'bite'
@@ -317,7 +332,14 @@ export function EatAnimation({
   // Capa de la baya de Bulbasaur: ocupa todo el recuadro para que los % de su
   // `translate` sean % del recuadro. La baya está dibujada en la boca y se lleva
   // al suelo con `--berry-dx`/`--berry-dy` hasta que los látigos la suben.
-  const { berryGround, berryHold, berrySize } = BULBASAUR_EAT_VINES
+  const {
+    berryGround,
+    berryHold,
+    berrySize,
+    outlineWidth,
+    fillWidth,
+    hideBehindMaxY,
+  } = vines
   const bulbaBerryLayerClass = !animated
     ? ''
     : phase === 'appear'
@@ -403,6 +425,38 @@ export function EatAnimation({
                 isNight={isNight}
                 animated={animated}
               />
+            ) : eatLayers ? (
+              <>
+                <img
+                  src={eatLayers.body}
+                  alt=""
+                  draggable={false}
+                  decoding="async"
+                  className={`relative h-full w-full object-contain ${nightFilterClass}`.trim()}
+                />
+                {eatLayers.face ? (
+                  <img
+                    src={eatLayers.face}
+                    alt=""
+                    aria-hidden="true"
+                    data-layer="creature-face"
+                    draggable={false}
+                    decoding="async"
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+                  />
+                ) : null}
+                {eatLayers.mud ? (
+                  <img
+                    src={eatLayers.mud}
+                    alt=""
+                    aria-hidden="true"
+                    data-layer="creature-mud"
+                    draggable={false}
+                    decoding="async"
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+                  />
+                ) : null}
+              </>
             ) : (
               <img
                 src={eatPoseSrc}
@@ -419,17 +473,23 @@ export function EatAnimation({
             {vineStage ? (
               <>
                 <BulbasaurVine
-                  vine={BULBASAUR_EAT_VINES.far}
+                  vine={vines.far}
                   stage={vineStage}
                   side="far"
                   timeOfDay={timeOfDay}
-                  hideBehindSrc={eatPoseSrc}
+                  hideBehindSrc={eatLayers?.body ?? eatPoseSrc}
+                  outlineWidth={outlineWidth}
+                  fillWidth={fillWidth}
+                  hideBehindMaxY={hideBehindMaxY}
                 />
                 <BulbasaurVine
-                  vine={BULBASAUR_EAT_VINES.near}
+                  vine={vines.near}
                   stage={vineStage}
                   side="near"
                   timeOfDay={timeOfDay}
+                  outlineWidth={outlineWidth}
+                  fillWidth={fillWidth}
+                  hideBehindMaxY={hideBehindMaxY}
                 />
               </>
             ) : null}
@@ -472,8 +532,8 @@ export function EatAnimation({
               className="animate-eat-crumb absolute h-2 w-2 rounded-full"
               style={
                 {
-                  left: `${crumb.x + crumbOriginShift}%`,
-                  top: `${crumb.y - (isBulbasaur ? 4 : 18)}%`,
+                  left: `${isBulbasaur ? crumb.x + (berryHold.x - 21) : crumb.x + crumbOriginShift}%`,
+                  top: `${isBulbasaur ? crumb.y + (berryHold.y - 71) - 4 : crumb.y - 18}%`,
                   backgroundColor: CRUMB_COLORS[species],
                   '--crumb-dx': `${crumb.dx}px`,
                   '--crumb-dy': `${crumb.dy}px`,

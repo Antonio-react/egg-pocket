@@ -7,7 +7,14 @@ import { createCreature } from '../src/game/creature.ts'
 import type { SaveData } from '../src/game/types.ts'
 import { test } from './installedApp.ts'
 import { button, NEW_GAME, openGame, playing } from './savedGame.ts'
-import { hatched, NOON, openScreen, SCREENS, SPECIES } from './screens.ts'
+import {
+  hatched,
+  ivysaur,
+  NOON,
+  openScreen,
+  SCREENS,
+  SPECIES,
+} from './screens.ts'
 
 /** Píxeles del dibujo por cada px de pantalla. Con menos, se ve borroso. */
 const MIN_DENSITY = 2
@@ -16,8 +23,13 @@ const MIN_DENSITY = 2
  * en la mano de Oak), pero se ven bien y se quedan así (#122).
  */
 const MIN_DENSITY_KEPT = 1.7
-const KEPT =
-  /^(eggshell-(bulbasaur|charmander|squirtle)|(bulbasaur|charmander|squirtle)-(day|normal)|charmander-lava)$/
+const KEPT = /^((bulbasaur|charmander|squirtle)-(day|normal)|charmander-lava)$/
+/**
+ * Los restos de cáscara de los bebés (384 px) se amplían con `scale-[1.35]` sobre
+ * el 43 % de 440 px (255 px -> 1,5). Se mantienen sin recomprimir (#25, #122).
+ */
+const MIN_DENSITY_EGGSHELL = 1.5
+const KEPT_EGGSHELL = /^eggshell-(bulbasaur|charmander|squirtle)$/
 /** Con más, el dibujo es mucho más grande de lo que se ve: pesa y no se nota. */
 const MAX_DENSITY = 3
 /** Los que se ven a menos de 50 px pesan poco y pueden ser algo más grandes. */
@@ -159,6 +171,59 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
     })
   }
 
+  // Visita las 11 piezas por capas de Ivysaur (#25): cuerpos, caras, barros y comer.
+  const waitDecoded = (page: Page) =>
+    page.evaluate(async () => {
+      await Promise.all(
+        Array.from(document.images, (img) => img.decode().catch(() => {})),
+      )
+      await new Promise<void>((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
+      )
+    })
+  const ivysaurBase = ivysaur(NOON)
+  const ivysaurNeeds = (
+    satiety: number,
+    hygiene: number,
+    happiness: number,
+  ) => ({
+    ...ivysaurBase,
+    needs: { ...ivysaurBase.needs, satiety, hygiene, happiness },
+  })
+  const ivysaurCases = [
+    playing(ivysaurNeeds(90, 90, 90), NOON), // happy
+    playing(ivysaurNeeds(60, 15, 60), NOON), // dirty (standing mud + dirty face)
+    playing(ivysaurNeeds(15, 15, 15), NOON), // sad-dirty (worried body + worried mud + tears)
+    playing(ivysaurNeeds(60, 15, 60), Date.parse('2026-12-18T23:00+01:00')), // sleeping-dirty
+  ]
+  for (const [index, save] of ivysaurCases.entries()) {
+    const at = index === 3 ? Date.parse('2026-12-18T23:00+01:00') : NOON
+    await visit(async (page) => {
+      await page.clock.setFixedTime(at)
+      await openGame(page, save)
+      await expect(page.locator('[data-layered="true"]')).toBeVisible()
+      await waitDecoded(page)
+      if (index === 3) {
+        // Abre un ojo para medir `ivysaur-face-peeking`.
+        await button(page, /^Despertar a Ivysaur/).click()
+        await expect(page.locator('[data-pose="peeking-dirty"]')).toBeVisible()
+        await waitDecoded(page)
+      }
+    })
+  }
+  await visit(async (page) => {
+    // En Playwright viene `reducedMotion: 'reduce'` y saltaríamos los bocados.
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.clock.setFixedTime(NOON)
+    await openGame(page, playing(ivysaurNeeds(50, 90, 80), NOON))
+    await button(page, /^Comer/).click()
+    await expect(page.locator('[data-phase="bite1"]')).toBeVisible()
+    await waitDecoded(page)
+    await expect(page.locator('[data-phase="chew1"]')).toBeVisible()
+    await waitDecoded(page)
+    await expect(button(page, /^Comer/)).toBeVisible()
+  })
+
   // Si una de estas no sale, la prueba no está mirando lo que cree.
   expect(Object.keys(seen)).toEqual(
     expect.arrayContaining([
@@ -167,6 +232,17 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
       'moon-shadow',
       'sponge',
       'charmander-lava',
+      'ivysaur-body-standing',
+      'ivysaur-body-worried',
+      'ivysaur-body-sleeping',
+      'ivysaur-face-happy',
+      'ivysaur-face-dirty',
+      'ivysaur-face-eat-bite',
+      'ivysaur-face-eat-chew',
+      'ivysaur-face-peeking',
+      'ivysaur-mud-standing',
+      'ivysaur-mud-worried',
+      'ivysaur-mud-sleeping',
       ...SPECIES.flatMap((species) => [
         `${species}-day`,
         `${species}-normal`,
@@ -185,7 +261,12 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
   expect(
     densities.filter(
       ({ name, density }) =>
-        density < (KEPT.test(name) ? MIN_DENSITY_KEPT : MIN_DENSITY),
+        density <
+        (KEPT_EGGSHELL.test(name)
+          ? MIN_DENSITY_EGGSHELL
+          : KEPT.test(name)
+            ? MIN_DENSITY_KEPT
+            : MIN_DENSITY),
     ),
     'Se verían borrosos: hay que hacerlos más grandes',
   ).toEqual([])
@@ -257,6 +338,25 @@ for (const species of SPECIES) {
     })
   }
 }
+
+test('con Ivysaur (fase 2) se baja solo lo suyo y no los sprites de bebé', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(NOON)
+  const downloads = await getDownloads(page, playing(ivysaur(NOON), NOON))
+
+  expect(downloads.some((file) => file.includes('/ivysaur-'))).toBe(true)
+  expect(
+    downloads.filter(
+      (file) =>
+        /charmander|squirtle/.test(file) ||
+        /\/bulbasaur-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)/.test(
+          file,
+        ),
+    ),
+  ).toEqual([])
+  expect(getWeight(downloads)).toBeLessThan(MAX_PLAYING_KB)
+})
 
 test('quien juega no se baja la página de pruebas ni la galería', async ({
   page,

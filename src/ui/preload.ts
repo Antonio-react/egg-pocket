@@ -59,7 +59,7 @@ export function preloadGameAssets(
       oak,
     ])
   }
-  preloadCareAssets(speciesId)
+  preloadCareAssets(speciesId, stage)
   preloadSpeciesAssets(speciesId, stage)
   preloadAll([...landscape, oak])
 }

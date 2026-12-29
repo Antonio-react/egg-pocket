@@ -2,7 +2,8 @@
  * Herramientas de la página de pruebas (`?pruebas`): cambian la partida guardada
  * para ver en un momento lo que en el juego tarda horas. No forman parte del juego.
  */
-import type { Creature, SaveData, Timestamp } from '../game/types.ts'
+import { getSpeciesStage } from '../game/data/species.ts'
+import type { Creature, SaveData, Stage, Timestamp } from '../game/types.ts'
 
 function shift(time: Timestamp, ms: number): Timestamp {
   return time - ms
@@ -61,6 +62,32 @@ export function clearPetCooldown(save: SaveData): SaveData {
     creature: {
       ...save.creature,
       needs: { ...save.creature.needs, lastPettedAt: null },
+    },
+  }
+}
+
+/** Alterna la fase de la criatura entre 1 (bebé) y 2 (juvenil) para probar evoluciones. */
+export function toggleTestStage(save: SaveData): SaveData {
+  if (save.creature === null) {
+    return save
+  }
+
+  const nextStage: Stage = save.creature.stage === 2 ? 1 : 2
+  const previousDefault = getSpeciesStage(
+    save.creature.speciesId,
+    save.creature.stage,
+  ).name
+  const nextDefault = getSpeciesStage(save.creature.speciesId, nextStage).name
+
+  return {
+    ...save,
+    creature: {
+      ...save.creature,
+      stage: nextStage,
+      nickname:
+        save.creature.nickname === previousDefault
+          ? nextDefault
+          : save.creature.nickname,
     },
   }
 }

@@ -8,6 +8,8 @@ import {
   EGGSHELL_ASSETS,
   getBerryAssets,
   getCreatureAsset,
+  getCreatureLayers,
+  getEatCreatureLayers,
   getEatPoseAssets,
   getEggAsset,
   getEggshellAsset,
@@ -34,6 +36,7 @@ import {
   EAT_MESSAGE_DONE,
   extractSpriteCells,
   BULBASAUR_EAT_VINES,
+  getBulbasaurEatVines,
   getCleanDisplayMood,
   getDefaultCreatureCells,
   getEatDisplayMood,
@@ -90,14 +93,85 @@ describe('assets anime en WebP', () => {
     expect(SPONGE_ASSET).toContain('.webp')
   })
 
-  it('usa la fase 1 como respaldo visual cuando se solicitan fases 2 o 3', () => {
+  it('usa la fase 1 como respaldo visual en fases aún sin arte y capas en Ivysaur (bulbasaur fase 2)', () => {
     for (const species of SPECIES) {
       for (const pose of POSES) {
         const baby = getCreatureAsset(species, 1, pose)
-        expect(getCreatureAsset(species, 2, pose)).toBe(baby)
+        if (species === 'bulbasaur') {
+          expect(getCreatureAsset(species, 2, pose)).toContain('ivysaur-body-')
+          expect(getCreatureLayers(species, 2, pose)).not.toBeNull()
+        } else {
+          expect(getCreatureAsset(species, 2, pose)).toBe(baby)
+          expect(getCreatureLayers(species, 2, pose)).toBeNull()
+        }
         expect(getCreatureAsset(species, 3, pose)).toBe(baby)
       }
     }
+  })
+
+  it('compone las 11 poses y las 3 caras de comer de Ivysaur por capas con lágrimas reutilizables', () => {
+    const normal = renderToStaticMarkup(
+      <Creature species="bulbasaur" stage={2} mood={makeMood()} />,
+    )
+    expect(normal).toContain('data-layered="true"')
+    expect(normal).toContain('ivysaur-body-standing')
+    expect(normal).not.toContain('data-layer="creature-face"')
+    expect(normal).not.toContain('data-layer="creature-mud"')
+    expect(normal).not.toContain('data-layer="creature-tears"')
+
+    const happy = renderToStaticMarkup(
+      <Creature
+        species="bulbasaur"
+        stage={2}
+        mood={makeMood({ base: 'happy' })}
+      />,
+    )
+    expect(happy).toContain('ivysaur-face-happy')
+
+    const dirty = renderToStaticMarkup(
+      <Creature
+        species="bulbasaur"
+        stage={2}
+        mood={makeMood({ dirty: true })}
+      />,
+    )
+    expect(dirty).toContain('ivysaur-face-dirty')
+    expect(dirty).toContain('ivysaur-mud-standing')
+
+    const sadDirty = renderToStaticMarkup(
+      <Creature
+        species="bulbasaur"
+        stage={2}
+        mood={makeMood({ base: 'sad', unhappy: true, dirty: true })}
+      />,
+    )
+    expect(sadDirty).toContain('ivysaur-body-worried')
+    expect(sadDirty).toContain('ivysaur-mud-worried')
+    expect(sadDirty).toContain('data-layer="creature-tears"')
+
+    const peekingDirty = renderToStaticMarkup(
+      <Creature
+        species="bulbasaur"
+        stage={2}
+        mood={makeMood({ sleeping: true, peeking: true, dirty: true })}
+      />,
+    )
+    expect(peekingDirty).toContain('ivysaur-body-sleeping')
+    expect(peekingDirty).toContain('ivysaur-face-peeking')
+    expect(peekingDirty).toContain('ivysaur-mud-sleeping')
+
+    const eatBite = getEatCreatureLayers('bulbasaur', 2, 'bite', true)
+    expect(eatBite?.body).toContain('ivysaur-body-standing')
+    expect(eatBite?.face).toContain('ivysaur-face-eat-bite')
+    expect(eatBite?.mud).toContain('ivysaur-mud-standing')
+
+    const eatChew = getEatCreatureLayers('bulbasaur', 2, 'chew', false)
+    expect(eatChew?.face).toContain('ivysaur-face-eat-chew')
+    expect(eatChew?.mud).toBeUndefined()
+
+    const vines = getBulbasaurEatVines(2)
+    expect(vines.berryHold.y).toBeLessThan(vines.berryGround.y)
+    expect(vines.outlineWidth).toBe(3.4)
   })
 
   it('devuelve 3 huevos distintos y capas de fogata encendida y apagada distintas', () => {

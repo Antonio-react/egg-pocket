@@ -9,7 +9,7 @@ import {
 } from 'react'
 import { getCreaturePose } from '../../game/needs.ts'
 import type { Mood, SpeciesId, Stage, TimeOfDay } from '../../game/types.ts'
-import { getCreatureAsset, SPONGE_ASSET } from './assets.ts'
+import { getCreatureAsset, getCreatureLayers, SPONGE_ASSET } from './assets.ts'
 import { Creature } from './Creature.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
 import {
@@ -140,6 +140,7 @@ export function CleanInteraction({
   const [initialPose] = useState(() =>
     getCreaturePose({ ...mood, sleeping: false, peeking: false }),
   )
+  const canvasSizeRef = useRef(CANVAS_SIZE)
 
   const onApplyRef = useRef(onApply)
   const onCompleteRef = useRef(onComplete)
@@ -156,6 +157,10 @@ export function CleanInteraction({
   const [progress, setProgress] = useState(0)
   const [bubbles, setBubbles] = useState<FoamBubble[]>([])
 
+  const initialLayers = useMemo(
+    () => getCreatureLayers(species, stage, initialPose),
+    [initialPose, species, stage],
+  )
   const isNight = timeOfDay === 'night'
   const displayedMood = useMemo(
     () => getCleanDisplayMood(mood, phase),
@@ -170,9 +175,56 @@ export function CleanInteraction({
   // Muestrea la silueta real de la criatura y, si empezó sucia, dibuja su capa borrable.
   useEffect(() => {
     let cancelled = false
+    const layers = getCreatureLayers(species, stage, initialPose)
+    const loadImage = (src: string) =>
+      new Promise<HTMLImageElement>((resolve, reject) => {
+        const img = new Image()
+        img.onload = () => resolve(img)
+        img.onerror = reject
+        img.src = src
+      })
+
+    if (layers) {
+      const mudUrls = layers.mud ? [layers.mud] : []
+      Promise.all([loadImage(layers.body), ...mudUrls.map(loadImage)])
+        .then(([bodyImg, mudImg]) => {
+          if (cancelled) return
+          const size = Math.max(
+            CANVAS_SIZE,
+            bodyImg.naturalWidth || CANVAS_SIZE,
+          )
+          canvasSizeRef.current = size
+
+          const sampleCanvas = document.createElement('canvas')
+          sampleCanvas.width = size
+          sampleCanvas.height = size
+          const sampleCtx = sampleCanvas.getContext('2d')
+          if (!sampleCtx) return
+          sampleCtx.drawImage(bodyImg, 0, 0, size, size)
+          const data = sampleCtx.getImageData(0, 0, size, size).data
+          targetCellsRef.current = extractSpriteCells(data, size, size)
+
+          if (!initialDirty || !mudImg) return
+          const canvas = canvasRef.current
+          if (!canvas) return
+          canvas.width = size
+          canvas.height = size
+          const ctx = canvas.getContext('2d')
+          if (!ctx) return
+          ctx.globalCompositeOperation = 'source-over'
+          ctx.clearRect(0, 0, size, size)
+          ctx.drawImage(mudImg, 0, 0, size, size)
+        })
+        .catch(() => undefined)
+      return () => {
+        cancelled = true
+      }
+    }
+
     const img = new Image()
     img.onload = () => {
       if (cancelled) return
+      canvasSizeRef.current = CANVAS_SIZE
       const sampleCanvas = initialDirty
         ? canvasRef.current
         : document.createElement('canvas')
@@ -224,9 +276,10 @@ export function CleanInteraction({
     if (!canvas) return
     const ctx = canvas.getContext('2d')
     if (!ctx) return
-    const cx = (xPct / 100) * CANVAS_SIZE
-    const cy = (yPct / 100) * CANVAS_SIZE
-    const r = BRUSH_RADIUS * radiusScale
+    const size = canvasSizeRef.current
+    const cx = (xPct / 100) * size
+    const cy = (yPct / 100) * size
+    const r = BRUSH_RADIUS * (size / CANVAS_SIZE) * radiusScale
     const gradient = ctx.createRadialGradient(cx, cy, r * 0.25, cx, cy, r)
     gradient.addColorStop(0, 'rgba(0,0,0,1)')
     gradient.addColorStop(0.7, 'rgba(0,0,0,0.92)')
@@ -395,6 +448,20 @@ export function CleanInteraction({
         >
           <EggshellBits species={species} timeOfDay={timeOfDay} />
         </div>
+      ) : null}
+
+      {/* En criaturas por capas, la cara incómoda se mantiene entera mientras se borra solo el barro */}
+      {initialDirty && phase === 'scrub' && initialLayers?.face ? (
+        <img
+          src={initialLayers.face}
+          alt=""
+          aria-hidden="true"
+          data-layer="creature-face"
+          draggable={false}
+          className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${
+            isNight ? 'brightness-[0.82] saturate-[0.92]' : ''
+          }`.trim()}
+        />
       ) : null}
 
       {/* Capa sucia borrable con la esponja */}

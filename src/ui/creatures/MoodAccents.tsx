@@ -1,18 +1,12 @@
-import type { Mood, SpeciesId } from '../../game/types.ts'
+import type { Mood, SpeciesId, Stage } from '../../game/types.ts'
 import { HungryBubble } from './HungryBubble.tsx'
+import { getSleepingZzzOrigin } from './metadata.ts'
 
 export interface MoodAccentsProps {
   species: SpeciesId
+  stage?: Stage
   mood: Mood
   animated: boolean
-}
-
-const SLEEPING_ZZZ_ORIGIN: Readonly<
-  Record<SpeciesId, { readonly x: number; readonly y: number }>
-> = {
-  bulbasaur: { x: 16, y: 31 },
-  charmander: { x: 48, y: 39 },
-  squirtle: { x: 48, y: 50 },
 }
 
 /**
@@ -21,7 +15,12 @@ const SLEEPING_ZZZ_ORIGIN: Readonly<
  * suciedad no llevan acento: ya se ven en el dibujo.
  * Usa `overflow-visible` para no cortar los elementos flotantes.
  */
-export function MoodAccents({ species, mood, animated }: MoodAccentsProps) {
+export function MoodAccents({
+  species,
+  stage = 1,
+  mood,
+  animated,
+}: MoodAccentsProps) {
   const showSparkles = !mood.sleeping && mood.base === 'happy'
   const showZzz = mood.sleeping && !mood.peeking
   const showHungry = mood.hungry
@@ -32,7 +31,7 @@ export function MoodAccents({ species, mood, animated }: MoodAccentsProps) {
 
   const twinkleClass = animated ? 'animate-anime-twinkle' : undefined
   const zzzClass = animated ? 'animate-anime-zzz' : undefined
-  const origin = SLEEPING_ZZZ_ORIGIN[species]
+  const origin = getSleepingZzzOrigin(species, stage)
 
   return (
     <>
@@ -99,6 +98,7 @@ export function MoodAccents({ species, mood, animated }: MoodAccentsProps) {
       {showHungry && (
         <HungryBubble
           species={species}
+          stage={stage}
           curled={mood.sleeping}
           animated={animated}
         />

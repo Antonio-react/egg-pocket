@@ -21,6 +21,7 @@ import type {
   Needs,
   NeedsState,
   SpeciesId,
+  Stage,
   TimeOfDay,
 } from './game/types.ts'
 import { HabitatBackground, Moon } from './ui/backgrounds/index.ts'
@@ -213,6 +214,7 @@ export function Gallery() {
   const [bgPanelOpen, setBgPanelOpen] = useState(false)
 
   const [selectedPresetId, setSelectedPresetId] = useState<string>('happy')
+  const [creatureStagePreview, setCreatureStagePreview] = useState<Stage>(1)
   const [creatureNightPreview, setCreatureNightPreview] = useState(false)
   const [creatureEggshellPreview, setCreatureEggshellPreview] = useState(false)
   const [warming, setWarming] = useState(true)
@@ -244,6 +246,7 @@ export function Gallery() {
     for (const species of SPECIES_LIST) {
       preloadSpeciesAssets(species.id, 1)
     }
+    preloadSpeciesAssets('bulbasaur', 2)
   }, [])
 
   function handleCareAction(action: CareAction) {
@@ -358,11 +361,15 @@ export function Gallery() {
               <div className="flex justify-center pb-[10%]">
                 <Creature
                   species={bgSpecies}
-                  stage={1}
+                  stage={creatureStagePreview}
                   mood={selectedMood}
                   timeOfDay={bgTimeOfDay}
                   animated={animated}
-                  className="h-36 w-36"
+                  className={
+                    creatureStagePreview === 2 && bgSpecies === 'bulbasaur'
+                      ? 'h-44 w-44'
+                      : 'h-36 w-36'
+                  }
                 />
               </div>
             </div>
@@ -497,6 +504,19 @@ export function Gallery() {
           <div className="flex gap-1.5">
             <button
               type="button"
+              onClick={() =>
+                setCreatureStagePreview((current) => (current === 1 ? 2 : 1))
+              }
+              className={`min-h-11 rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
+                creatureStagePreview === 2
+                  ? 'bg-emerald-600 text-white'
+                  : 'border border-slate-200 bg-white text-slate-700'
+              }`}
+            >
+              {creatureStagePreview === 2 ? 'Fase: Ivysaur' : 'Fase: Bebé'}
+            </button>
+            <button
+              type="button"
               onClick={() => setCreatureEggshellPreview((current) => !current)}
               className={`min-h-11 rounded-xl px-2.5 py-1.5 text-xs font-semibold ${
                 creatureEggshellPreview
@@ -556,14 +576,18 @@ export function Gallery() {
             >
               <Creature
                 species={species.id}
-                stage={1}
+                stage={creatureStagePreview}
                 mood={selectedMood}
                 timeOfDay={creatureNightPreview ? 'night' : 'day'}
                 animated={animated}
                 eggshell={creatureEggshellPreview}
                 className="h-28 w-28"
               />
-              <span className="mt-1 text-xs font-semibold">{species.name}</span>
+              <span className="mt-1 text-xs font-semibold">
+                {species.id === 'bulbasaur' && creatureStagePreview === 2
+                  ? 'Ivysaur'
+                  : species.name}
+              </span>
             </article>
           ))}
         </div>
