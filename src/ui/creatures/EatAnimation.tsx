@@ -339,6 +339,7 @@ export function EatAnimation({
     outlineWidth,
     fillWidth,
     hideBehindMaxY,
+    nearHideBehindMaxY,
   } = vines
   const bulbaBerryLayerClass = !animated
     ? ''
@@ -487,9 +488,14 @@ export function EatAnimation({
                   stage={vineStage}
                   side="near"
                   timeOfDay={timeOfDay}
+                  hideBehindSrc={
+                    nearHideBehindMaxY === undefined
+                      ? undefined
+                      : (eatLayers?.body ?? eatPoseSrc)
+                  }
                   outlineWidth={outlineWidth}
                   fillWidth={fillWidth}
-                  hideBehindMaxY={hideBehindMaxY}
+                  hideBehindMaxY={nearHideBehindMaxY}
                 />
               </>
             ) : null}

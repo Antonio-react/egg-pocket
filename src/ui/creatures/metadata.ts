@@ -241,7 +241,7 @@ export const HUNGRY_BUBBLE_POSITION_BY_STAGE: Partial<
   bulbasaur: {
     2: {
       awake: { right: 89, bottom: 68 },
-      curled: { right: 89, bottom: 68 },
+      curled: { right: 91, bottom: 56 },
     },
   },
 }
@@ -266,7 +266,7 @@ export const SLEEPING_ZZZ_ORIGIN_BY_STAGE: Partial<
   Record<SpeciesId, Partial<Record<Stage, BoxPoint>>>
 > = {
   bulbasaur: {
-    2: { x: 14, y: 29 },
+    2: { x: 20, y: 27 },
   },
 }
 
@@ -386,6 +386,8 @@ export interface BulbasaurEatVines {
   readonly fillWidth?: number
   /** Hasta qué altura la cabeza oculta el látigo de detrás (por defecto, 58). */
   readonly hideBehindMaxY?: number
+  /** Si el de delante nace debajo de una hoja, hasta qué altura lo tapa el dibujo. */
+  readonly nearHideBehindMaxY?: number
 }
 
 /**
@@ -596,10 +598,15 @@ export function getHitCellsAtPoint(
 }
 
 export interface TearEyeSpec {
-  readonly x: number
+  readonly x0: number
+  readonly x1: number
   readonly y: number
-  readonly width: number
   readonly dropLength: number
+  readonly looseDrop?: {
+    readonly dx: number
+    readonly dy: number
+    readonly scale?: number
+  }
 }
 
 export interface CreatureTearsSpec {
@@ -626,8 +633,14 @@ export const CREATURE_TEARS_POSITION: Partial<
 > = {
   bulbasaur: {
     2: {
-      leftEye: { x: 11.2, y: 52.8, width: 4.5, dropLength: 8.5 },
-      rightEye: { x: 31.8, y: 53.4, width: 8.4, dropLength: 8.8 },
+      leftEye: { x0: 9.0, x1: 12.8, y: 53.7, dropLength: 6.2 },
+      rightEye: {
+        x0: 27.1,
+        x1: 37.9,
+        y: 54.2,
+        dropLength: 7.0,
+        looseDrop: { dx: -1.7, dy: 2.1, scale: 1 },
+      },
     },
   },
 }
@@ -645,25 +658,24 @@ export const BULBASAUR_EAT_VINES_BY_STAGE: Partial<
 > = {
   2: {
     near: {
-      origin: { x: 65, y: 52 },
+      origin: { x: 56, y: 48 },
       linecap: 'round',
-      ground: 'M 65 52 C 82 77, 55 88, 42 86 L 31 84',
-      hold: 'M 65 52 C 79 74, 52 75, 39 73 L 28 71',
-      holdSway: 'M 65 52 C 80 75, 52 76, 39 73 L 28 71',
+      ground: 'M 56 48 C 80 76, 55 88, 42 86 L 31 84',
+      hold: 'M 56 48 C 80 75, 52 75, 39 73 L 28 71',
+      holdSway: 'M 56 48 C 81 76, 52 76, 39 73 L 28 71',
     },
     far: {
-      origin: { x: 20, y: 42 },
+      origin: { x: 20, y: 51 },
       linecap: 'round',
-      ground: 'M 20 42 C 1 44, -1 83, 5 85 L 14 84',
-      hold: 'M 20 42 C 1 43, -4 70, 2 72 L 11 71',
-      holdSway: 'M 20 42 C 2 44, -4 70, 2 72 L 11 71',
+      ground: 'M 20 51 C -4 53, -8 88.2, 3.6 86 L 14 84',
+      hold: 'M 20 51 C -4 53, -10 75, 0.6 73 L 11 71',
+      holdSway: 'M 20 51 C -3 54, -10 75, 0.6 73 L 11 71',
     },
     berryGround: { x: 25, y: 80 },
     berryHold: { x: 22, y: 67 },
     berrySize: 23,
-    outlineWidth: 3.4,
-    fillWidth: 2.2,
-    hideBehindMaxY: 54,
+    hideBehindMaxY: 60,
+    nearHideBehindMaxY: 54.3,
   },
 }
 

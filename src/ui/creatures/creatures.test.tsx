@@ -171,7 +171,29 @@ describe('assets anime en WebP', () => {
 
     const vines = getBulbasaurEatVines(2)
     expect(vines.berryHold.y).toBeLessThan(vines.berryGround.y)
-    expect(vines.outlineWidth).toBe(3.4)
+  })
+
+  it('los látigos de Ivysaur llegan al capullo seguidos, sin pico ni escalón', () => {
+    const { near, far, outlineWidth, fillWidth } = getBulbasaurEatVines(2)
+    // El capullo está dibujado para el grosor por defecto: con otro, sale un escalón.
+    expect([outlineWidth, fillWidth]).toEqual([undefined, undefined])
+
+    for (const path of [near, far].flatMap((vine) => [
+      vine.ground,
+      vine.hold,
+      vine.holdSway,
+    ])) {
+      const [controlX, controlY, bendX, bendY, tipX, tipY] = (
+        path.match(/-?[\d.]+/g) ?? []
+      )
+        .map(Number)
+        .slice(-6)
+      // El capullo es recto y mide 10: el tramo recto del final no puede ser más corto.
+      expect(Math.hypot(tipX - bendX, tipY - bendY), path).toBeGreaterThan(10)
+      const curve = Math.atan2(bendY - controlY, bendX - controlX)
+      const tip = Math.atan2(tipY - bendY, tipX - bendX)
+      expect(Math.abs(Math.sin(curve - tip)), path).toBeLessThan(0.07)
+    }
   })
 
   it('devuelve 3 huevos distintos y capas de fogata encendida y apagada distintas', () => {
