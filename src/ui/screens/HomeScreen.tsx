@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
+import { getCurrentEnergy } from '../../game/energy.ts'
 import {
   calculateMood,
   getCurrentNeeds,
@@ -73,7 +74,7 @@ export function HomeScreen({
   const [careMessage, setCareMessage] = useState('')
 
   const needs = getCurrentNeeds(creature.needs, now)
-  const energy = creature.energy.current
+  const energy = getCurrentEnergy(creature.energy, now)
   // El día que nace es una excepción: no se duerme mientras sigas en el juego.
   const sleepTime = !justHatched && isSleepTime(now, energy)
   const peeking = peekUntil !== null && now < peekUntil
@@ -98,7 +99,7 @@ export function HomeScreen({
     const result = touchCreature({
       now: touchedAt,
       needs: getCurrentNeeds(creature.needs, touchedAt),
-      energy,
+      energy: getCurrentEnergy(creature.energy, touchedAt),
       awakeUntil,
     })
     setPeekUntil(result.peekUntil)
@@ -140,7 +141,7 @@ export function HomeScreen({
     const plan = planCareStart({
       now: pressedAt,
       needs: getCurrentNeeds(creature.needs, pressedAt),
-      energy,
+      energy: getCurrentEnergy(creature.energy, pressedAt),
       awakeUntil,
       peekUntil,
       justHatched,
@@ -161,7 +162,7 @@ export function HomeScreen({
       const result = touchCreature({
         now: doneAt,
         needs: getCurrentNeeds(creature.needs, doneAt),
-        energy,
+        energy: getCurrentEnergy(creature.energy, doneAt),
         awakeUntil,
       })
       setAwakeUntil(result.awakeUntil)
