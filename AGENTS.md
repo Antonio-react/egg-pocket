@@ -133,6 +133,11 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Se propone antes de empezar,** no cuando ya está hecho: qué se puede reutilizar, cuánto trabajo ahorra y qué pegas tiene. Decide el equipo.
   - **Lo que ya está hecho no se rehace** solo por esto, sin preguntar.
   - **Ejemplo:** las lágrimas y el bocadillo del hambre sirven para todas las criaturas. El barro se hace a medida, porque así queda mejor (#25).
+- **Lo que se ve en pantalla se enseña con fotos, no solo con texto.** Vale para las PR, las revisiones y las respuestas en GitHub.
+  - **Si se pide un cambio,** la foto lleva marcado el fallo y, si es pequeño, esa zona ampliada.
+  - **Si se arregla algo,** el antes y el después, juntos.
+  - **Se mira cada foto antes de publicarla,** para comprobar que se ve lo que se dice.
+  - **Dónde se suben:** si no se pueden adjuntar, a la rama `imagenes`, que solo guarda fotos y no se fusiona nunca. Ahí se añaden, no se borran.
 - **Si creas, mueves o borras archivos, actualiza `PROJECT_STRUCTURE.md` en el mismo PR.**
 - Si cambias una mecánica o un número del juego, actualiza el documento de diseño en el mismo PR.
 - No digas que algo funciona sin haberlo comprobado (tests, build o ejecutándolo).
