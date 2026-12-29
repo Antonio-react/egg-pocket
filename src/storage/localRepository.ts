@@ -33,8 +33,7 @@ function parseJson(text: string): unknown {
 
 function isSaveData(value: unknown): value is SaveData {
   return (
-    typeof value === 'object' &&
-    value !== null &&
+    isRecord(value) &&
     'version' in value &&
     value.version === CURRENT_VERSION &&
     'playerName' in value &&
@@ -97,6 +96,8 @@ function isCreature(value: unknown): value is Creature {
     typeof value.nickname === 'string' &&
     (value.stage === 1 || value.stage === 2 || value.stage === 3) &&
     typeof value.level === 'number' &&
+    Number.isInteger(value.level) &&
+    value.level >= 1 &&
     typeof value.xp === 'number' &&
     (value.egg === null || isEggState(value.egg)) &&
     isNeedsState(value.needs) &&

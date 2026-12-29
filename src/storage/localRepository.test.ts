@@ -223,6 +223,9 @@ describe('load con la criatura incompleta o estropeada: empieza de cero', () => 
   it.each([
     ['una especie que no existe', 'speciesId', 'pikachu'],
     ['una fase que no existe', 'stage', 4],
+    ['el nivel 0', 'level', 0],
+    ['un nivel negativo', 'level', -3],
+    ['un nivel con decimales', 'level', 2.5],
     ['un movimiento que no es un texto', 'moveIds', ['latigo', 7]],
   ])('si tiene %s', async (_case, path, value) => {
     expect(await loadWithCreatureField(path, value)).toEqual(NEW_GAME)
