@@ -52,6 +52,24 @@ test.describe('con «reducir movimiento»', () => {
     await expect(page.locator('canvas')).toHaveCount(0)
   })
 
+  // El navegador avisa del tamaño cuando puede: la imagen no espera a ese aviso.
+  test('con el nombre ya sale el dibujo, aunque no llegue el aviso del tamaño', async ({
+    page,
+  }) => {
+    await page.addInitScript(() => {
+      window.ResizeObserver = class {
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+    })
+    await openIntro(page)
+    await expect(button(page, /Toca para empezar/)).toBeVisible()
+
+    const [red, green, blue] = await readColor(page, 0.5, 0.7)
+    expect(Math.min(red, green, blue)).toBeGreaterThan(150)
+  })
+
   test('los textos caben en la pantalla y no se pisan', async ({ page }) => {
     await openIntro(page)
     const title = page.getByText('EggPocket', { exact: true })

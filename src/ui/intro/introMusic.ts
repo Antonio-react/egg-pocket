@@ -25,6 +25,7 @@ export function createIntroMusic(getTime: () => number): IntroMusic {
   let context: AudioContext | null = null
   let volume: GainNode | null = null
   let music: AudioBuffer | null = null
+  let loading = false
   let playing: AudioBufferSourceNode | null = null
   /** Momento del reloj del sonido en el que habría empezado desde el principio. */
   let origin = 0
@@ -53,14 +54,18 @@ export function createIntroMusic(getTime: () => number): IntroMusic {
     origin = context.currentTime - at
   }
 
-  /** Si algo falla, la intro sigue igual, pero sin música. */
+  /** Si falla, la intro sigue sin música, y al volver a encenderla se intenta otra vez. */
   async function load(audio: AudioContext) {
+    if (loading || music !== null) return
+    loading = true
     try {
       const response = await fetch(musicUrl)
       music = await audio.decodeAudioData(await response.arrayBuffer())
       start()
     } catch {
       music = null
+    } finally {
+      loading = false
     }
   }
 
@@ -82,8 +87,8 @@ export function createIntroMusic(getTime: () => number): IntroMusic {
         volume = context.createGain()
         volume.connect(context.destination)
         document.addEventListener('visibilitychange', handleVisibility)
-        void load(context)
       }
+      void load(context)
       void context.resume().then(start, () => {})
     },
     finish() {
