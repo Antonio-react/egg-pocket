@@ -10,6 +10,7 @@ import {
   createRoll,
   createSpots3d,
   crestAt,
+  DIP,
   EGG,
   EGG_OUTLINE,
   FALLEN,
@@ -21,7 +22,6 @@ import {
   pathAt,
   rimPoint,
   support,
-  TOP,
   UPPER_SPOTS,
 } from './egg.ts'
 import type { Spot } from './egg.ts'
@@ -1387,7 +1387,7 @@ export function createIntro(
     drawLeaves(t)
     ctx.restore()
     // Hasta que sube la colina pequeña, el huevo va por detrás de ella.
-    const behind = during(t, TIMES.roll) < PATH[TOP][0]
+    const behind = during(t, TIMES.roll) < DIP.to
     let egg = behind ? drawEgg(t) : null
     ctx.save()
     ctx.transform(
