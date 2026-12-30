@@ -97,4 +97,18 @@ describe('preloadGameAssets', () => {
 
     expect(new Set(urls).size).toBe(urls.length)
   })
+
+  it('con Ivysaur (fase 2) solo adelanta sus piezas por capas y no baja sprites de bebé', async () => {
+    const urls = await loadedBy({ speciesId: 'bulbasaur', stage: 2, egg: null })
+
+    expect(urls).toContain('ivysaur-body-standing')
+    expect(urls).toContain('ivysaur-face-eat-bite')
+    expect(urls).toContain('ivysaur-mud-sleeping')
+    expect(urls).toContain('tears-left')
+    expect(urls).toContain('tears-right')
+    expect(urls.join()).not.toMatch(
+      /bulbasaur-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)|eggshell-bulbasaur/,
+    )
+    expect(new Set(urls).size).toBe(urls.length)
+  })
 })

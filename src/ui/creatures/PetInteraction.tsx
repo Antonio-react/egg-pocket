@@ -13,7 +13,7 @@ import { Creature } from './Creature.tsx'
 import {
   getPetDisplayMood,
   getPetDoneMessage,
-  PET_HEAD_ZONE,
+  getPetHeadZone,
   PET_MESSAGE_GUIDE,
 } from './metadata.ts'
 
@@ -134,7 +134,7 @@ export function PetInteraction({
     onMessageChangeRef.current = onMessageChange
   }, [onApply, onComplete, onMessageChange])
 
-  const head = PET_HEAD_ZONE[species]
+  const head = getPetHeadZone(species, stage)
   const headCenterX = head.x + head.width / 2
   const headCenterY = head.y + head.height / 2
 

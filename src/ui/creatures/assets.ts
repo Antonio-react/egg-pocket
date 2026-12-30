@@ -45,6 +45,17 @@ import charmanderSleeping from '../../assets/creatures/charmander-sleeping.webp'
 import eggBulbasaur from '../../assets/creatures/egg-bulbasaur.webp'
 import eggCharmander from '../../assets/creatures/egg-charmander.webp'
 import eggSquirtle from '../../assets/creatures/egg-squirtle.webp'
+import ivysaurBodySleeping from '../../assets/creatures/ivysaur-body-sleeping.webp'
+import ivysaurBodyStanding from '../../assets/creatures/ivysaur-body-standing.webp'
+import ivysaurBodyWorried from '../../assets/creatures/ivysaur-body-worried.webp'
+import ivysaurFaceDirty from '../../assets/creatures/ivysaur-face-dirty.webp'
+import ivysaurFaceEatBite from '../../assets/creatures/ivysaur-face-eat-bite.webp'
+import ivysaurFaceEatChew from '../../assets/creatures/ivysaur-face-eat-chew.webp'
+import ivysaurFaceHappy from '../../assets/creatures/ivysaur-face-happy.webp'
+import ivysaurFacePeeking from '../../assets/creatures/ivysaur-face-peeking.webp'
+import ivysaurMudSleeping from '../../assets/creatures/ivysaur-mud-sleeping.webp'
+import ivysaurMudStanding from '../../assets/creatures/ivysaur-mud-standing.webp'
+import ivysaurMudWorried from '../../assets/creatures/ivysaur-mud-worried.webp'
 import eggshellBulbasaur from '../../assets/creatures/eggshell-bulbasaur.webp'
 import eggshellCharmander from '../../assets/creatures/eggshell-charmander.webp'
 import eggshellSquirtle from '../../assets/creatures/eggshell-squirtle.webp'
@@ -69,6 +80,9 @@ import squirtleSadDirty from '../../assets/creatures/squirtle-sad-dirty.webp'
 import squirtleSad from '../../assets/creatures/squirtle-sad.webp'
 import squirtleSleepingDirty from '../../assets/creatures/squirtle-sleeping-dirty.webp'
 import squirtleSleeping from '../../assets/creatures/squirtle-sleeping.webp'
+// Sin `?no-inline`, Vite las metería en el código por pesar poco y las bajaría todo el mundo.
+import tearsLeft from '../../assets/creatures/tears-left.webp?no-inline'
+import tearsRight from '../../assets/creatures/tears-right.webp?no-inline'
 import type { CreaturePose, SpeciesId, Stage } from '../../game/types.ts'
 import { resolveAvailableStage } from './metadata.ts'
 
@@ -155,23 +169,170 @@ export const CREATURE_ASSETS: Readonly<Record<SpeciesId, SpeciesStageAssets>> =
     },
   }
 
+export interface LayeredCreatureAssetSet {
+  readonly bodies: {
+    readonly standing: string
+    readonly worried: string
+    readonly sleeping: string
+  }
+  readonly faces: {
+    readonly happy: string
+    readonly dirty: string
+    readonly eatBite: string
+    readonly eatChew: string
+    readonly peeking: string
+  }
+  readonly mud: {
+    readonly standing: string
+    readonly worried: string
+    readonly sleeping: string
+  }
+}
+
+export interface CreatureVisualLayers {
+  readonly body: string
+  readonly face?: string
+  readonly mud?: string
+  readonly tears?: boolean
+}
+
+/**
+ * Evoluciones compuestas por capas (#25): 3 cuerpos, 5 caras y 3 capas de barro
+ * a medida (+ lágrimas SVG reutilizables). Los bebés (fase 1) conservan sus sprites completos.
+ */
+export const LAYERED_CREATURE_ASSETS: Partial<
+  Record<SpeciesId, Partial<Record<2 | 3, LayeredCreatureAssetSet>>>
+> = {
+  bulbasaur: {
+    2: {
+      bodies: {
+        standing: ivysaurBodyStanding,
+        worried: ivysaurBodyWorried,
+        sleeping: ivysaurBodySleeping,
+      },
+      faces: {
+        happy: ivysaurFaceHappy,
+        dirty: ivysaurFaceDirty,
+        eatBite: ivysaurFaceEatBite,
+        eatChew: ivysaurFaceEatChew,
+        peeking: ivysaurFacePeeking,
+      },
+      mud: {
+        standing: ivysaurMudStanding,
+        worried: ivysaurMudWorried,
+        sleeping: ivysaurMudSleeping,
+      },
+    },
+  },
+}
+
+/** Devuelve las capas WebP/SVG de una pose si la especie y fase van por capas. */
+export function getCreatureLayers(
+  species: SpeciesId,
+  stage: Stage,
+  pose: CreaturePose,
+): CreatureVisualLayers | null {
+  if (stage === 1) return null
+  const set = LAYERED_CREATURE_ASSETS[species]?.[stage]
+  if (!set) return null
+
+  switch (pose) {
+    case 'normal':
+      return { body: set.bodies.standing }
+    case 'happy':
+      return { body: set.bodies.standing, face: set.faces.happy }
+    case 'dirty':
+      return {
+        body: set.bodies.standing,
+        face: set.faces.dirty,
+        mud: set.mud.standing,
+      }
+    case 'hungry':
+      return { body: set.bodies.worried }
+    case 'hungry-dirty':
+      return { body: set.bodies.worried, mud: set.mud.worried }
+    case 'sad':
+      return { body: set.bodies.worried, tears: true }
+    case 'sad-dirty':
+      return { body: set.bodies.worried, mud: set.mud.worried, tears: true }
+    case 'sleeping':
+      return { body: set.bodies.sleeping }
+    case 'sleeping-dirty':
+      return { body: set.bodies.sleeping, mud: set.mud.sleeping }
+    case 'peeking':
+      return { body: set.bodies.sleeping, face: set.faces.peeking }
+    case 'peeking-dirty':
+      return {
+        body: set.bodies.sleeping,
+        face: set.faces.peeking,
+        mud: set.mud.sleeping,
+      }
+  }
+}
+
+/** Devuelve las capas de una pose de «Comer» si la especie y fase van por capas. */
+export function getEatCreatureLayers(
+  species: SpeciesId,
+  stage: Stage,
+  pose: 'bite' | 'chew' | 'happy',
+  dirty: boolean,
+): CreatureVisualLayers | null {
+  if (stage === 1) return null
+  const set = LAYERED_CREATURE_ASSETS[species]?.[stage]
+  if (!set) return null
+
+  const face =
+    pose === 'bite'
+      ? set.faces.eatBite
+      : pose === 'chew'
+        ? set.faces.eatChew
+        : set.faces.happy
+  return {
+    body: set.bodies.standing,
+    face,
+    mud: dirty ? set.mud.standing : undefined,
+  }
+}
+
 /** Devuelve la URL del sprite WebP para una especie, fase y pose. */
 export function getCreatureAsset(
   species: SpeciesId,
   stage: Stage,
   pose: CreaturePose,
 ): string {
+  const layered = getCreatureLayers(species, stage, pose)
+  if (layered) return layered.body
   const availableStage = resolveAvailableStage(stage)
   const byStage = CREATURE_ASSETS[species]
   const stageAssets = byStage[availableStage] ?? byStage[1]
   return stageAssets[pose]
 }
 
-/** Devuelve las URLs únicas de las 11 poses de una especie/fase para precargarlas. */
+/** Devuelve las URLs únicas de las poses de una especie/fase para precargarlas. */
 export function getSpeciesMoodAssets(
   species: SpeciesId,
   stage: Stage,
 ): readonly string[] {
+  if (stage !== 1) {
+    const layered = LAYERED_CREATURE_ASSETS[species]?.[stage]
+    if (layered) {
+      return Array.from(
+        new Set([
+          layered.bodies.standing,
+          layered.bodies.worried,
+          layered.bodies.sleeping,
+          layered.faces.happy,
+          layered.faces.dirty,
+          layered.faces.peeking,
+          layered.mud.standing,
+          layered.mud.worried,
+          layered.mud.sleeping,
+          TEAR_ASSETS.left,
+          TEAR_ASSETS.right,
+        ]),
+      )
+    }
+  }
   const availableStage = resolveAvailableStage(stage)
   const byStage = CREATURE_ASSETS[species]
   const stageAssets = byStage[availableStage] ?? byStage[1]
@@ -190,6 +351,13 @@ export function preloadSpeciesAssets(
     preloadUrl(url)
   }
 }
+
+/**
+ * Lágrimas de Bulbasaur, sacadas de su propio dibujo: `bulbasaur-sad` menos
+ * `bulbasaur-hungry`, que tienen la misma cara. Sirven para todas las evoluciones
+ * por capas; dónde va cada una está en `CREATURE_TEARS_POSITION`.
+ */
+export const TEAR_ASSETS = { left: tearsLeft, right: tearsRight } as const
 
 /** Sprite WebP de la esponja con espuma para la acción de «Limpiar». */
 export const SPONGE_ASSET = spongeAsset
@@ -284,15 +452,27 @@ export function getEatPoseAssets(species: SpeciesId): EatPoseAssetSet {
 
 /**
  * Precarga una sola vez los sprites auxiliares de cuidados (esponja y, si se indica
- * especie, sus bayas, poses de comer limpias/sucias y restos de cáscara).
+ * especie, sus bayas, poses de comer limpias/sucias y restos de cáscara en fase 1).
+ * Para fases por capas solo adelanta sus piezas de comer, sin bajar sprites de bebé.
  */
-export function preloadCareAssets(species?: SpeciesId): void {
+export function preloadCareAssets(species?: SpeciesId, stage: Stage = 1): void {
   preloadUrl(SPONGE_ASSET)
   if (!species) return
   const berry = BERRY_ASSETS[species]
   preloadUrl(berry.whole)
   if (berry.bitten) preloadUrl(berry.bitten)
   if (berry.last) preloadUrl(berry.last)
+  if (stage !== 1) {
+    const layered = LAYERED_CREATURE_ASSETS[species]?.[stage]
+    if (layered) {
+      preloadUrl(layered.bodies.standing)
+      preloadUrl(layered.mud.standing)
+      preloadUrl(layered.faces.eatBite)
+      preloadUrl(layered.faces.eatChew)
+      preloadUrl(layered.faces.happy)
+      return
+    }
+  }
   const eatPoses = EAT_POSE_ASSETS[species]
   preloadUrl(eatPoses.bite)
   preloadUrl(eatPoses.chew)

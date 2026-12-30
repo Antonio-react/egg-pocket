@@ -1,9 +1,10 @@
-import type { SpeciesId } from '../../game/types.ts'
+import type { SpeciesId, Stage } from '../../game/types.ts'
 import { PixelIcon } from '../components/PixelIcon.tsx'
-import { HUNGRY_BUBBLE_POSITION } from './metadata.ts'
+import { getHungryBubblePosition } from './metadata.ts'
 
 export interface HungryBubbleProps {
   species: SpeciesId
+  stage?: Stage
   curled: boolean
   animated: boolean
 }
@@ -16,9 +17,15 @@ export interface HungryBubbleProps {
  * píxel, y si fueran dos piezas cada una se redondearía por su lado y quedaría una raya
  * entre el cuadrado y el rabito.
  */
-export function HungryBubble({ species, curled, animated }: HungryBubbleProps) {
-  const { right, bottom } =
-    HUNGRY_BUBBLE_POSITION[species][curled ? 'curled' : 'awake']
+export function HungryBubble({
+  species,
+  stage = 1,
+  curled,
+  animated,
+}: HungryBubbleProps) {
+  const { right, bottom } = getHungryBubblePosition(species, stage)[
+    curled ? 'curled' : 'awake'
+  ]
 
   return (
     <div

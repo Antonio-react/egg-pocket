@@ -7,7 +7,7 @@ import {
   pet,
 } from '../game/needs.ts'
 import type { SaveData } from '../game/types.ts'
-import { advanceTime, clearPetCooldown } from './timeTravel.ts'
+import { advanceTime, clearPetCooldown, toggleTestStage } from './timeTravel.ts'
 
 const NOW = 1_800_000_000_000
 const HOUR = 60 * 60 * 1000
@@ -144,5 +144,36 @@ describe('clearPetCooldown', () => {
     const save = saveWith(null)
 
     expect(clearPetCooldown(save)).toBe(save)
+  })
+})
+
+describe('toggleTestStage', () => {
+  it('cambia entre fase 1 y fase 2 actualizando el nombre si era el de por defecto', () => {
+    const born = hatchCreature(
+      createCreature('c1', 'bulbasaur', NOW - HOUR),
+      NOW,
+    )
+    const juvenile = toggleTestStage(saveWith(born)).creature
+
+    expect(juvenile?.stage).toBe(2)
+    expect(juvenile?.nickname).toBe('Ivysaur')
+
+    const back = toggleTestStage(saveWith(juvenile ?? null)).creature
+    expect(back?.stage).toBe(1)
+    expect(back?.nickname).toBe('Bulbasaur')
+  })
+
+  it('conserva el apodo personalizado y no hace nada sin criatura', () => {
+    const born = {
+      ...hatchCreature(createCreature('c1', 'bulbasaur', NOW - HOUR), NOW),
+      nickname: 'Lechuga',
+    }
+    const juvenile = toggleTestStage(saveWith(born)).creature
+
+    expect(juvenile?.stage).toBe(2)
+    expect(juvenile?.nickname).toBe('Lechuga')
+
+    const empty = saveWith(null)
+    expect(toggleTestStage(empty)).toBe(empty)
   })
 })

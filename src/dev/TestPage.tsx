@@ -10,7 +10,7 @@ import {
 } from '../ui/components/metadata.ts'
 import { getNextMoment, TEST_MOMENTS } from './testClock.ts'
 import { getTestGameUrl } from './testGame.ts'
-import { advanceTime, clearPetCooldown } from './timeTravel.ts'
+import { advanceTime, clearPetCooldown, toggleTestStage } from './timeTravel.ts'
 
 const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
@@ -228,6 +228,15 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
                 </span>
               ))}
             </span>
+          </button>
+          <button
+            type="button"
+            className={`${BUTTON_CLASS} col-span-6`}
+            onClick={() =>
+              change('Fase cambiada (bebé / juvenil).', toggleTestStage)
+            }
+          >
+            Cambiar fase (bebé / juvenil)
           </button>
           <button
             type="button"

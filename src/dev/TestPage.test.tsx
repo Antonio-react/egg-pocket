@@ -47,6 +47,7 @@ describe('TestPage', () => {
       '12 horas',
       'Quitar espera Mimar',
       'Día Tarde Noche',
+      'Cambiar fase (bebé / juvenil)',
       'Simular actualización',
     ])
     for (const button of buttons) {

@@ -36,6 +36,22 @@ export function hatched(species: SpeciesId, now: number): Creature {
   return hatchCreature(readyToHatch, now)
 }
 
+export function ivysaur(
+  now: number,
+  overrides: Partial<Creature> = {},
+): Creature {
+  const base = hatched('bulbasaur', now)
+  return {
+    ...base,
+    stage: 2,
+    level: 16,
+    nickname: 'Ivysaur',
+    // A nivel 16 ya no quedan restos de cáscara del nacimiento.
+    needs: { ...base.needs, hygiene: 80 },
+    ...overrides,
+  }
+}
+
 export interface ScreenCase {
   /** Archivo de `src/ui/screens/`. */
   file: string
@@ -122,6 +138,14 @@ export const SCREENS: ScreenCase[] = [
         ),
     })),
   ),
+  {
+    file: 'HomeScreen.tsx',
+    name: 'Casa de ivysaur, de día',
+    save: playing(ivysaur(NOON), NOON),
+    now: NOON,
+    landmark: (page: Page) =>
+      page.locator('[data-species="bulbasaur"][data-time-of-day="day"]'),
+  },
   {
     file: 'UpdateScreen.tsx',
     name: 'Actualización',

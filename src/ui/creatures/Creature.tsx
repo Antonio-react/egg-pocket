@@ -7,11 +7,12 @@ import type {
   Stage,
   TimeOfDay,
 } from '../../game/types.ts'
-import { getCreatureAsset } from './assets.ts'
+import { getCreatureAsset, getCreatureLayers } from './assets.ts'
 import { CharmanderSprite, FlameGroundLight } from './CharmanderSprite.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
 import { POSE_ANIMATION_CLASS, getMoodLabelEs } from './metadata.ts'
 import { MoodAccents } from './MoodAccents.tsx'
+import { SadTears } from './SadTears.tsx'
 
 export interface CreatureProps {
   species: SpeciesId
@@ -78,14 +79,17 @@ export function Creature({
 }: CreatureProps) {
   const stageName = getSpeciesStage(species, stage).name
   const pose = getCreaturePose(mood)
-  const asset = getCreatureAsset(species, stage, pose)
+  const layers = getCreatureLayers(species, stage, pose)
+  const asset = layers?.body ?? getCreatureAsset(species, stage, pose)
   const bodyAnimation = animated ? POSE_ANIMATION_CLASS[pose] : ''
   const isNight = timeOfDay === 'night'
+  const nightFilterClass = isNight ? 'brightness-[0.82] saturate-[0.92]' : ''
   const alt = `${stageName} ${getMoodLabelEs(mood)}`
 
   return (
     <div
       data-pose={pose}
+      data-layered={layers ? 'true' : undefined}
       className={`relative inline-flex select-none items-center justify-center ${className}`.trim()}
     >
       <GroundShadow species={species} pose={pose} />
@@ -108,13 +112,41 @@ export function Creature({
             alt={alt}
             draggable={false}
             decoding="async"
-            className={`h-full w-full object-contain ${
-              isNight ? 'brightness-[0.82] saturate-[0.92]' : ''
-            }`.trim()}
+            className={`h-full w-full object-contain ${nightFilterClass}`.trim()}
           />
         )}
+        {layers?.face && (
+          <img
+            src={layers.face}
+            alt=""
+            aria-hidden="true"
+            data-layer="creature-face"
+            draggable={false}
+            decoding="async"
+            className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+          />
+        )}
+        {layers?.mud && (
+          <img
+            src={layers.mud}
+            alt=""
+            aria-hidden="true"
+            data-layer="creature-mud"
+            draggable={false}
+            decoding="async"
+            className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+          />
+        )}
+        {layers?.tears && (
+          <SadTears species={species} stage={stage} timeOfDay={timeOfDay} />
+        )}
       </div>
-      <MoodAccents species={species} mood={mood} animated={animated} />
+      <MoodAccents
+        species={species}
+        stage={stage}
+        mood={mood}
+        animated={animated}
+      />
     </div>
   )
 }

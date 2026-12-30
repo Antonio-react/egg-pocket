@@ -179,4 +179,24 @@ describe('HomeScreen', () => {
     expect(renderHome(creature, at(13))).toContain('data-pose="sleeping"')
     expect(renderHome(creature, at(14))).toContain('data-pose="normal"')
   })
+
+  it('escala el cuadro de la criatura según su fase (#25: 43 %, 50 % y 80 %)', () => {
+    const baby = newborn(DAY)
+    const juvenile: Creature = {
+      ...baby,
+      speciesId: 'bulbasaur',
+      stage: 2,
+      nickname: 'Ivysaur',
+    }
+    const adult: Creature = {
+      ...baby,
+      speciesId: 'bulbasaur',
+      stage: 3,
+      nickname: 'Venusaur',
+    }
+
+    expect(renderHome(baby, DAY)).toContain('w-[43cqw] aspect-square')
+    expect(renderHome(juvenile, DAY)).toContain('w-[50cqw] aspect-square')
+    expect(renderHome(adult, DAY)).toContain('w-[80cqw] aspect-square')
+  })
 })

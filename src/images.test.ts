@@ -7,7 +7,11 @@ const MAX_BYTES_PER_PIXEL = 0.25
  * Las que pueden pasar del límite, con el suyo: solo si más comprimidas se ven peor.
  * En la PR se enseña la comparación con el original (#122).
  */
-const HEAVIER_ON_PURPOSE: Readonly<Record<string, number>> = {}
+const HEAVIER_ON_PURPOSE: Readonly<Record<string, number>> = {
+  // Miden 48 y 68 px: casi todo es transparencia fina, y entre las dos pesan 5 KB.
+  'creatures/tears-left.webp': 0.9,
+  'creatures/tears-right.webp': 0.75,
+}
 
 /** Los dibujos del juego. Los de `icons/` son los originales del icono: nadie los baja. */
 const images = Object.entries(

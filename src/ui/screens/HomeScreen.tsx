@@ -31,6 +31,7 @@ import {
   Creature,
   EatAnimation,
   getEatStartMessage,
+  HOME_CREATURE_SIZE_CLASS,
   PET_MESSAGE_GUIDE,
   PetInteraction,
 } from '../creatures/index.ts'
@@ -170,6 +171,8 @@ export function HomeScreen({
     setActiveCare(null)
   }
 
+  const creatureSizeClass = HOME_CREATURE_SIZE_CLASS[creature.stage]
+
   const careActionNode =
     activeCare === 'feed' ? (
       <EatAnimation
@@ -179,7 +182,7 @@ export function HomeScreen({
         mood={mood}
         timeOfDay={timeOfDay}
         eggshell={eggshell}
-        className="h-40 w-40"
+        className={creatureSizeClass}
         onMessageChange={setCareMessage}
         onApply={() => onCareAction('feed')}
         onComplete={handleCareComplete}
@@ -191,7 +194,7 @@ export function HomeScreen({
         mood={mood}
         timeOfDay={timeOfDay}
         eggshell={eggshell}
-        className="h-40 w-40"
+        className={creatureSizeClass}
         onMessageChange={setCareMessage}
         onApply={() => onCareAction('clean')}
         onComplete={handleCareComplete}
@@ -204,7 +207,7 @@ export function HomeScreen({
         mood={mood}
         timeOfDay={timeOfDay}
         eggshell={eggshell}
-        className="h-40 w-40"
+        className={creatureSizeClass}
         onMessageChange={setCareMessage}
         onApply={() => onCareAction('pet')}
         onComplete={handleCareComplete}
@@ -218,13 +221,13 @@ export function HomeScreen({
       mood={mood}
       timeOfDay={timeOfDay}
       eggshell={eggshell}
-      className="h-40 w-40"
+      className={creatureSizeClass}
     />
   )
 
   return (
     <main
-      className={`mx-auto flex h-full w-full max-w-md flex-col ${SCREEN_BACKGROUND_CLASS}`}
+      className={`@container mx-auto flex h-full w-full max-w-md flex-col ${SCREEN_BACKGROUND_CLASS}`}
     >
       <HabitatBackground
         species={creature.speciesId}
