@@ -672,6 +672,45 @@ export function getBulbasaurEatVines(stage: Stage): BulbasaurEatVines {
   return BULBASAUR_EAT_VINES_BY_STAGE[stage] ?? BULBASAUR_EAT_VINES
 }
 
+/** Miguita que salta al morder: sale de `x`, `y` (% del recuadro) y se mueve `dx`, `dy` px. */
+export interface EatCrumb extends BoxPoint {
+  readonly dx: number
+  readonly dy: number
+  readonly delay: number
+}
+
+const HAND_EAT_CRUMBS: readonly EatCrumb[] = [
+  { x: 36, y: 44, dx: -14, dy: -16, delay: 0 },
+  { x: 42, y: 42, dx: 12, dy: -20, delay: 0.08 },
+  { x: 38, y: 46, dx: -8, dy: 8, delay: 0.14 },
+  { x: 44, y: 44, dx: 14, dy: 6, delay: 0.2 },
+]
+
+/**
+ * Las de Bulbasaur e Ivysaur, contadas desde el centro de la baya. Tienen la boca
+ * justo encima: si saltaran hacia arriba les pasarían por los ojos, así que caen.
+ */
+const VINE_EAT_CRUMBS: readonly EatCrumb[] = [
+  { x: 9, y: -7, dx: 8, dy: 20, delay: 0 },
+  { x: -14, y: -5, dx: -10, dy: 18, delay: 0.08 },
+  { x: 12, y: -4, dx: 16, dy: 14, delay: 0.14 },
+  { x: 6, y: -8, dx: 14, dy: 26, delay: 0.2 },
+]
+
+/** De dónde salen y hacia dónde van las miguitas en cada bocado. */
+export function getEatCrumbs(
+  species: SpeciesId,
+  stage: Stage,
+): readonly EatCrumb[] {
+  if (species !== 'bulbasaur') return HAND_EAT_CRUMBS
+  const { berryHold } = getBulbasaurEatVines(stage)
+  return VINE_EAT_CRUMBS.map((crumb) => ({
+    ...crumb,
+    x: berryHold.x + crumb.x,
+    y: berryHold.y + crumb.y,
+  }))
+}
+
 /**
  * Resuelve la fase visual disponible para una criatura con sprites completos (no por capas).
  * Las fases aún sin arte completo caen a la fase 1 (bebé).
