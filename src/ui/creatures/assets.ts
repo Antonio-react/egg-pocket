@@ -102,6 +102,11 @@ export function preloadUrl(url: string): void {
   image.decode?.().catch(() => undefined)
 }
 
+/** Devuelve las URLs ya precargadas en memoria durante esta sesión. */
+export function getPreloadedUrls(): string[] {
+  return [...preloadedImages.keys()]
+}
+
 /**
  * Sprites WebP estilo anime con fondo transparente por especie, fase evolutiva y pose.
  * En la Fase 1 está poblada la fase 1 (bebé, 11 poses por especie); las fases 2 y 3 se añadirán en la tarea 2.9.
