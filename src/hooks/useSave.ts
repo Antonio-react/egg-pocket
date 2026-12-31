@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { fixFutureTimes } from '../game/clock.ts'
 import { registerVisit } from '../game/startScreen.ts'
 import type { SaveData, Timestamp } from '../game/types.ts'
 import type { SaveRepository } from '../storage/SaveRepository.ts'
@@ -25,7 +26,7 @@ export function useSave(repository: SaveRepository) {
         }
 
         const openedAt = Date.now()
-        const save = registerVisit(stored, openedAt)
+        const save = registerVisit(fixFutureTimes(stored, openedAt), openedAt)
         setOpened({ save, openedAt })
 
         if (save !== stored) {

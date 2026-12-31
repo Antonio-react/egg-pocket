@@ -181,6 +181,14 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
         requestAnimationFrame(() => requestAnimationFrame(() => resolve())),
       )
     })
+  // Cada bocado dura menos de medio segundo y `toBeVisible` puede tardar eso en volver a
+  // mirar, así que a veces se lo salta. `waitForFunction` mira en cada fotograma.
+  const waitPhase = (page: Page, phase: string) =>
+    page.waitForFunction(
+      (phase) => document.querySelector(`[data-phase="${phase}"]`) !== null,
+      phase,
+      { timeout: 10_000 },
+    )
   const ivysaurBase = ivysaur(NOON)
   const ivysaurNeeds = (
     satiety: number,
@@ -217,9 +225,9 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
     await page.clock.setFixedTime(NOON)
     await openGame(page, playing(ivysaurNeeds(50, 90, 80), NOON))
     await button(page, /^Comer/).click()
-    await expect(page.locator('[data-phase="bite1"]')).toBeVisible()
+    await waitPhase(page, 'bite1')
     await waitDecoded(page)
-    await expect(page.locator('[data-phase="chew1"]')).toBeVisible()
+    await waitPhase(page, 'chew1')
     await waitDecoded(page)
     await expect(button(page, /^Comer/)).toBeVisible()
   })
