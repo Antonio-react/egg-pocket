@@ -8,6 +8,8 @@
   "previews": {},
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "single-page-application",
+    // Lo que no existe da un 404. Con «single-page-application» llegaría la página principal como si
+    // fuera el dibujo o el código, y el móvil se la guardaría un año. El juego solo tiene la ruta `/`.
+    "not_found_handling": "none",
   },
 }

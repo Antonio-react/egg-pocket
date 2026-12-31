@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import {
   createRoll,
+  DIP,
   FALLEN,
   LEAN,
+  meadowAt,
   pathAt,
   rimPoint,
   support,
-  TOP,
-  PATH,
 } from './egg.ts'
 import { spinRight, STILL } from './math.ts'
 
@@ -52,13 +52,21 @@ describe('el huevo baja por la colina', () => {
     },
   )
 
-  it('se mete detrás de la colina pequeña y luego la sube', () => {
-    const { W, H, eggWidth } = SCREENS[2]
-    const valley = pathAt(PATH[TOP - 1][0], W, H, eggWidth)
-    const top = pathAt(PATH[TOP][0], W, H, eggWidth)
+  it.each(SCREENS)(
+    'en $W × $H se esconde detrás de la colina pequeña y se nota que la sube',
+    ({ W, H, eggWidth }) => {
+      const [arrives, low, top] = [DIP.from, DIP.low, DIP.to].map((p) => {
+        const egg = pathAt(p, W, H, eggWidth)
+        return { ...egg, hidden: egg.y - meadowAt(egg.x, W, H, eggWidth) }
+      })
 
-    expect(top.y).toBeLessThan(valley.y)
-  })
+      // Empieza a hundirse al llegar a la colina, no antes.
+      expect(Math.abs(arrives.hidden)).toBeLessThan(arrives.size * 0.1)
+      expect(low.hidden).toBeGreaterThan(low.size * 0.35)
+      expect(top.hidden).toBeLessThan(top.size * 0.05)
+      expect(low.y - top.y).toBeGreaterThan(W * 0.12)
+    },
+  )
 })
 
 describe('el huevo rueda', () => {

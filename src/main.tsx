@@ -14,6 +14,8 @@ import { getSaveKey, getVersionKey } from './dev/testGame.ts'
 import { createLocalVersionStore } from './storage/appVersion.ts'
 import { getBrowserStorage } from './storage/browserStorage.ts'
 import { createLocalRepository } from './storage/localRepository.ts'
+import { registerServiceWorker } from './sw/register.ts'
+import { getPreloadedUrls } from './ui/creatures/assets.ts'
 
 const query = new URLSearchParams(window.location.search)
 const localRepository = createLocalRepository(
@@ -49,6 +51,9 @@ if (query.has('galeria')) {
     show(<TestPage repository={repository} versionStore={versionStore} />),
   )
 } else {
+  if (!query.has('partida-de-pruebas')) {
+    registerServiceWorker({ getPreloadedUrls })
+  }
   show(
     <App
       repository={repository}
