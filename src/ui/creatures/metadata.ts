@@ -175,6 +175,89 @@ export const CHARMANDER_EAT_FLAME: Readonly<
   happyDirty: HAPPY_EAT_FLAME,
 }
 
+const CHARMELEON_STANDING_FLAME: CharmanderFlameSpec = {
+  outline: [
+    '75.5% 31%',
+    '93.5% 31%',
+    '93.5% 63.5%',
+    '85.8% 63.5%',
+    '84.5% 59.5%',
+    '82.8% 63.5%',
+    '75.5% 63.5%',
+  ],
+  tip: { x: 84.5, y: 59.5 },
+  tilt: 0,
+  light: { x: 85.1, y: 48.1 },
+}
+
+const CHARMELEON_WORRIED_FLAME: CharmanderFlameSpec = {
+  outline: [
+    '77% 35%',
+    '92.5% 35%',
+    '92.5% 63.5%',
+    '85.8% 63.5%',
+    '84.5% 59.5%',
+    '82.8% 63.5%',
+    '77% 63.5%',
+  ],
+  tip: { x: 84.5, y: 59.5 },
+  tilt: 0,
+  light: { x: 84.8, y: 49.8 },
+}
+
+const CHARMELEON_CURLED_FLAME: CharmanderFlameSpec = {
+  outline: [
+    '30% 79%',
+    '56.5% 79%',
+    '56.5% 81%',
+    '58.5% 85%',
+    '55.2% 88.2%',
+    '58.5% 91.5%',
+    '58.5% 96%',
+    '30% 96%',
+  ],
+  tip: { x: 55.2, y: 88.2 },
+  tilt: -70,
+  light: { x: 49.2, y: 88.3 },
+}
+
+/** Llama de la cola de la línea Charmander en evoluciones por capas (en % del sprite). */
+export const CHARMANDER_FLAME_BY_STAGE: Partial<
+  Record<Stage, Readonly<Record<CreaturePose, CharmanderFlameSpec>>>
+> = {
+  2: {
+    happy: CHARMELEON_STANDING_FLAME,
+    normal: CHARMELEON_STANDING_FLAME,
+    sad: CHARMELEON_WORRIED_FLAME,
+    hungry: CHARMELEON_WORRIED_FLAME,
+    dirty: CHARMELEON_STANDING_FLAME,
+    'sad-dirty': CHARMELEON_WORRIED_FLAME,
+    'hungry-dirty': CHARMELEON_WORRIED_FLAME,
+    sleeping: CHARMELEON_CURLED_FLAME,
+    'sleeping-dirty': CHARMELEON_CURLED_FLAME,
+    peeking: CHARMELEON_CURLED_FLAME,
+    'peeking-dirty': CHARMELEON_CURLED_FLAME,
+  },
+}
+
+/** Devuelve el recorte de la llama de Charmander/Charmeleon para una fase y pose. */
+export function getCharmanderFlame(
+  stage: Stage,
+  pose: CreaturePose,
+): CharmanderFlameSpec {
+  return CHARMANDER_FLAME_BY_STAGE[stage]?.[pose] ?? CHARMANDER_FLAME[pose]
+}
+
+/** Devuelve el recorte de la llama de comer para una fase y pose. */
+export function getCharmanderEatFlame(
+  stage: Stage,
+  eatPoseKey: CharmanderEatPoseKey,
+): CharmanderFlameSpec {
+  return (
+    CHARMANDER_FLAME_BY_STAGE[stage]?.normal ?? CHARMANDER_EAT_FLAME[eatPoseKey]
+  )
+}
+
 export interface PetHeadZone {
   readonly x: number
   readonly y: number
@@ -197,6 +280,9 @@ export const PET_HEAD_ZONE_BY_STAGE: Partial<
 > = {
   bulbasaur: {
     2: { x: 6, y: 31, width: 44, height: 33 },
+  },
+  charmander: {
+    2: { x: 18, y: 6, width: 36, height: 34 },
   },
 }
 
@@ -244,6 +330,12 @@ export const HUNGRY_BUBBLE_POSITION_BY_STAGE: Partial<
       curled: { right: 95, bottom: 56 },
     },
   },
+  charmander: {
+    2: {
+      awake: { right: 82, bottom: 72 },
+      curled: { right: 84, bottom: 63 },
+    },
+  },
 }
 
 export function getHungryBubblePosition(
@@ -267,6 +359,9 @@ export const SLEEPING_ZZZ_ORIGIN_BY_STAGE: Partial<
 > = {
   bulbasaur: {
     2: { x: 20, y: 22 },
+  },
+  charmander: {
+    2: { x: 46, y: 31 },
   },
 }
 
@@ -621,7 +716,7 @@ export const HOME_CREATURE_SIZE_CLASS: Readonly<Record<Stage, string>> = {
 
 /**
  * Dónde van las lágrimas de las evoluciones por capas. El agua se apoya en el borde
- * de abajo de cada ojo. De momento, solo Ivysaur (#25).
+ * de abajo de cada ojo.
  */
 export const CREATURE_TEARS_POSITION: Partial<
   Record<SpeciesId, Partial<Record<Stage, CreatureTearsSpec>>>
@@ -630,6 +725,12 @@ export const CREATURE_TEARS_POSITION: Partial<
     2: {
       left: { left: 6.6, top: 51.3, width: 8.3 },
       right: { left: 25.4, top: 50.3, width: 14.2 },
+    },
+  },
+  charmander: {
+    2: {
+      left: { left: 26.0, top: 26.6, width: 5.8 },
+      right: { left: 37.8, top: 26.0, width: 9.8 },
     },
   },
 }
@@ -672,6 +773,32 @@ export function getBulbasaurEatVines(stage: Stage): BulbasaurEatVines {
   return BULBASAUR_EAT_VINES_BY_STAGE[stage] ?? BULBASAUR_EAT_VINES
 }
 
+/** Posición, tamaño y rotación de la baya en las manos para evoluciones por capas. */
+export interface HandEatBerrySpec {
+  readonly center: BoxPoint
+  readonly size: number
+  readonly rotateDeg: number
+}
+
+export const HAND_EAT_BERRY_BY_STAGE: Partial<
+  Record<SpeciesId, Partial<Record<Stage, HandEatBerrySpec>>>
+> = {
+  charmander: {
+    2: {
+      center: { x: 29, y: 48.7 },
+      size: 26,
+      rotateDeg: 175,
+    },
+  },
+}
+
+export function getHandEatBerry(
+  species: SpeciesId,
+  stage: Stage,
+): HandEatBerrySpec | null {
+  return HAND_EAT_BERRY_BY_STAGE[species]?.[stage] ?? null
+}
+
 /** Miguita que salta al morder: sale de `x`, `y` (% del recuadro) y se mueve `dx`, `dy` px. */
 export interface EatCrumb extends BoxPoint {
   readonly dx: number
@@ -684,6 +811,14 @@ const HAND_EAT_CRUMBS: readonly EatCrumb[] = [
   { x: 42, y: 42, dx: 12, dy: -20, delay: 0.08 },
   { x: 38, y: 46, dx: -8, dy: 8, delay: 0.14 },
   { x: 44, y: 44, dx: 14, dy: 6, delay: 0.2 },
+]
+
+/** Miguitas de Charmeleon: salen de la baya en sus manos y caen sin pasar por los ojos. */
+const CHARMELEON_EAT_CRUMBS: readonly EatCrumb[] = [
+  { x: 31, y: 39, dx: -16, dy: 14, delay: 0 },
+  { x: 36, y: 39, dx: 18, dy: 12, delay: 0.08 },
+  { x: 30, y: 42, dx: -12, dy: 22, delay: 0.14 },
+  { x: 37, y: 41, dx: 14, dy: 24, delay: 0.2 },
 ]
 
 /**
@@ -702,6 +837,7 @@ export function getEatCrumbs(
   species: SpeciesId,
   stage: Stage,
 ): readonly EatCrumb[] {
+  if (species === 'charmander' && stage === 2) return CHARMELEON_EAT_CRUMBS
   if (species !== 'bulbasaur') return HAND_EAT_CRUMBS
   const { berryHold } = getBulbasaurEatVines(stage)
   return VINE_EAT_CRUMBS.map((crumb) => ({

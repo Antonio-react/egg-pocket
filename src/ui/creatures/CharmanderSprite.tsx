@@ -1,11 +1,13 @@
 import type { CSSProperties } from 'react'
-import type { CreaturePose } from '../../game/types.ts'
-import { CHARMANDER_FLAME, type CharmanderFlameSpec } from './metadata.ts'
+import type { CreaturePose, Stage } from '../../game/types.ts'
+import { getCharmanderFlame, type CharmanderFlameSpec } from './metadata.ts'
 
 export interface CharmanderSpriteProps {
   src: string
   alt: string
   pose: CreaturePose
+  /** Fase evolutiva (por defecto 1, Charmander bebé). */
+  stage?: Stage
   /** Recorte opcional de la llama (p. ej., poses de comer con sprite propio). */
   flameCut?: CharmanderFlameSpec
   isNight: boolean
@@ -24,17 +26,25 @@ function isCurledPose(pose: CreaturePose): boolean {
   )
 }
 
-/** Luz tenue que la llama de Charmander deja en el suelo de noche. */
+/** Luz tenue que la llama de Charmander/Charmeleon deja en el suelo de noche. */
 export function FlameGroundLight({
   pose,
+  stage = 1,
   animated,
 }: {
   pose: CreaturePose
+  stage?: Stage
   animated: boolean
 }) {
-  const positionClass = isCurledPose(pose)
-    ? 'top-[92%] left-[44%] h-[30%] w-[120%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.34),rgba(255,135,50,0.2)_30%,rgba(255,120,40,0.08)_60%,transparent)]'
-    : 'top-[93%] left-[80%] h-[17%] w-[84%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.24),rgba(255,135,50,0.14)_30%,rgba(255,120,40,0.055)_60%,transparent)]'
+  const curled = isCurledPose(pose)
+  const positionClass =
+    stage === 2
+      ? curled
+        ? 'top-[92%] left-[48%] h-[30%] w-[120%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.34),rgba(255,135,50,0.2)_30%,rgba(255,120,40,0.08)_60%,transparent)]'
+        : 'top-[93%] left-[83%] h-[17%] w-[84%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.24),rgba(255,135,50,0.14)_30%,rgba(255,120,40,0.055)_60%,transparent)]'
+      : curled
+        ? 'top-[92%] left-[44%] h-[30%] w-[120%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.34),rgba(255,135,50,0.2)_30%,rgba(255,120,40,0.08)_60%,transparent)]'
+        : 'top-[93%] left-[80%] h-[17%] w-[84%] bg-[radial-gradient(closest-side,rgba(255,150,65,0.24),rgba(255,135,50,0.14)_30%,rgba(255,120,40,0.055)_60%,transparent)]'
 
   return (
     <div
@@ -56,11 +66,13 @@ export function CharmanderSprite({
   src,
   alt,
   pose,
+  stage = 1,
   flameCut,
   isNight,
   animated,
 }: CharmanderSpriteProps) {
-  const { outline, tip, light, tilt } = flameCut ?? CHARMANDER_FLAME[pose]
+  const { outline, tip, light, tilt } =
+    flameCut ?? getCharmanderFlame(stage, pose)
   const flameClip = `polygon(${outline.join(', ')})`
   // Todo el dibujo menos la llama: rectángulo completo con el contorno de la llama como hueco.
   const bodyClip = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${outline.join(', ')}, ${outline[0]}, 0% 0%)`

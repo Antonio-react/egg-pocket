@@ -3,7 +3,7 @@
  * en la URL de previsualización. Se abre con `/?galeria`, aparte del juego.
  */
 import { useEffect, useState } from 'react'
-import { SPECIES_LIST, getSpecies } from './game/data/species.ts'
+import { getSpecies, SPECIES_LIST } from './game/data/species.ts'
 import { WARM_COOLDOWN_MS } from './game/egg.ts'
 import { MOON_PHASES, getMoonPhaseById } from './game/moon.ts'
 import {
@@ -366,7 +366,8 @@ export function Gallery() {
                   timeOfDay={bgTimeOfDay}
                   animated={animated}
                   className={
-                    creatureStagePreview === 2 && bgSpecies === 'bulbasaur'
+                    creatureStagePreview === 2 &&
+                    (bgSpecies === 'bulbasaur' || bgSpecies === 'charmander')
                       ? 'h-44 w-44'
                       : 'h-36 w-36'
                   }
@@ -513,7 +514,7 @@ export function Gallery() {
                   : 'border border-slate-200 bg-white text-slate-700'
               }`}
             >
-              {creatureStagePreview === 2 ? 'Fase: Ivysaur' : 'Fase: Bebé'}
+              {creatureStagePreview === 2 ? 'Fase: Juvenil' : 'Fase: Bebé'}
             </button>
             <button
               type="button"
@@ -584,8 +585,9 @@ export function Gallery() {
                 className="h-28 w-28"
               />
               <span className="mt-1 text-xs font-semibold">
-                {species.id === 'bulbasaur' && creatureStagePreview === 2
-                  ? 'Ivysaur'
+                {creatureStagePreview === 2 &&
+                (species.id === 'bulbasaur' || species.id === 'charmander')
+                  ? getSpecies(species.id).stages[2].name
                   : species.name}
               </span>
             </article>

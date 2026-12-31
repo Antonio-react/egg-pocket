@@ -1,6 +1,7 @@
 import berryBulbasaurBitten from '../../assets/creatures/berry-bulbasaur-bitten.webp'
 import berryBulbasaurLast from '../../assets/creatures/berry-bulbasaur-last.webp'
 import berryBulbasaurWhole from '../../assets/creatures/berry-bulbasaur-whole.webp'
+import berryCharmanderBitten from '../../assets/creatures/berry-charmander-bitten.webp'
 import berryCharmanderWhole from '../../assets/creatures/berry-charmander-whole.webp'
 import berrySquirtleWhole from '../../assets/creatures/berry-squirtle-whole.webp'
 import bulbasaurDirty from '../../assets/creatures/bulbasaur-dirty.webp'
@@ -42,6 +43,20 @@ import charmanderSadDirty from '../../assets/creatures/charmander-sad-dirty.webp
 import charmanderSad from '../../assets/creatures/charmander-sad.webp'
 import charmanderSleepingDirty from '../../assets/creatures/charmander-sleeping-dirty.webp'
 import charmanderSleeping from '../../assets/creatures/charmander-sleeping.webp'
+import charmeleonBodyEating from '../../assets/creatures/charmeleon-body-eating.webp'
+import charmeleonBodySleeping from '../../assets/creatures/charmeleon-body-sleeping.webp'
+import charmeleonBodyStanding from '../../assets/creatures/charmeleon-body-standing.webp'
+import charmeleonBodyWorried from '../../assets/creatures/charmeleon-body-worried.webp'
+import charmeleonFaceDirty from '../../assets/creatures/charmeleon-face-dirty.webp'
+import charmeleonFaceEatBite from '../../assets/creatures/charmeleon-face-eat-bite.webp'
+import charmeleonFaceEatChew from '../../assets/creatures/charmeleon-face-eat-chew.webp'
+import charmeleonFaceHappy from '../../assets/creatures/charmeleon-face-happy.webp'
+// Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
+import charmeleonFacePeeking from '../../assets/creatures/charmeleon-face-peeking.webp?no-inline'
+import charmeleonMudEating from '../../assets/creatures/charmeleon-mud-eating.webp'
+import charmeleonMudSleeping from '../../assets/creatures/charmeleon-mud-sleeping.webp'
+import charmeleonMudStanding from '../../assets/creatures/charmeleon-mud-standing.webp'
+import charmeleonMudWorried from '../../assets/creatures/charmeleon-mud-worried.webp'
 import eggBulbasaur from '../../assets/creatures/egg-bulbasaur.webp'
 import eggCharmander from '../../assets/creatures/egg-charmander.webp'
 import eggSquirtle from '../../assets/creatures/egg-squirtle.webp'
@@ -179,6 +194,7 @@ export interface LayeredCreatureAssetSet {
     readonly standing: string
     readonly worried: string
     readonly sleeping: string
+    readonly eating?: string
   }
   readonly faces: {
     readonly happy: string
@@ -191,6 +207,7 @@ export interface LayeredCreatureAssetSet {
     readonly standing: string
     readonly worried: string
     readonly sleeping: string
+    readonly eating?: string
   }
 }
 
@@ -202,8 +219,9 @@ export interface CreatureVisualLayers {
 }
 
 /**
- * Evoluciones compuestas por capas (#25): 3 cuerpos, 5 caras y 3 capas de barro
- * a medida (+ lágrimas SVG reutilizables). Los bebés (fase 1) conservan sus sprites completos.
+ * Evoluciones compuestas por capas (#25): 3 cuerpos (+1 extra comiendo si coge
+ * la baya con las manos), 5 caras y su barro a medida (+ lágrimas reutilizables).
+ * Los bebés (fase 1) conservan sus sprites completos.
  */
 export const LAYERED_CREATURE_ASSETS: Partial<
   Record<SpeciesId, Partial<Record<2 | 3, LayeredCreatureAssetSet>>>
@@ -226,6 +244,29 @@ export const LAYERED_CREATURE_ASSETS: Partial<
         standing: ivysaurMudStanding,
         worried: ivysaurMudWorried,
         sleeping: ivysaurMudSleeping,
+      },
+    },
+  },
+  charmander: {
+    2: {
+      bodies: {
+        standing: charmeleonBodyStanding,
+        worried: charmeleonBodyWorried,
+        sleeping: charmeleonBodySleeping,
+        eating: charmeleonBodyEating,
+      },
+      faces: {
+        happy: charmeleonFaceHappy,
+        dirty: charmeleonFaceDirty,
+        eatBite: charmeleonFaceEatBite,
+        eatChew: charmeleonFaceEatChew,
+        peeking: charmeleonFacePeeking,
+      },
+      mud: {
+        standing: charmeleonMudStanding,
+        worried: charmeleonMudWorried,
+        sleeping: charmeleonMudSleeping,
+        eating: charmeleonMudEating,
       },
     },
   },
@@ -281,11 +322,13 @@ export function getEatCreatureLayers(
   stage: Stage,
   pose: 'bite' | 'chew' | 'happy',
   dirty: boolean,
+  holdingBerry = false,
 ): CreatureVisualLayers | null {
   if (stage === 1) return null
   const set = LAYERED_CREATURE_ASSETS[species]?.[stage]
   if (!set) return null
 
+  const eatingBody = holdingBerry ? set.bodies.eating : undefined
   const face =
     pose === 'bite'
       ? set.faces.eatBite
@@ -293,9 +336,13 @@ export function getEatCreatureLayers(
         ? set.faces.eatChew
         : set.faces.happy
   return {
-    body: set.bodies.standing,
+    body: eatingBody ?? set.bodies.standing,
     face,
-    mud: dirty ? set.mud.standing : undefined,
+    mud: dirty
+      ? eatingBody !== undefined
+        ? (set.mud.eating ?? set.mud.standing)
+        : set.mud.standing
+      : undefined,
   }
 }
 
@@ -394,6 +441,7 @@ export const BERRY_ASSETS: Readonly<Record<SpeciesId, BerryAssetSet>> = {
   },
   charmander: {
     whole: berryCharmanderWhole,
+    bitten: berryCharmanderBitten,
   },
   squirtle: {
     whole: berrySquirtleWhole,
@@ -471,7 +519,9 @@ export function preloadCareAssets(species?: SpeciesId, stage: Stage = 1): void {
     const layered = LAYERED_CREATURE_ASSETS[species]?.[stage]
     if (layered) {
       preloadUrl(layered.bodies.standing)
+      if (layered.bodies.eating) preloadUrl(layered.bodies.eating)
       preloadUrl(layered.mud.standing)
+      if (layered.mud.eating) preloadUrl(layered.mud.eating)
       preloadUrl(layered.faces.eatBite)
       preloadUrl(layered.faces.eatChew)
       preloadUrl(layered.faces.happy)

@@ -94,7 +94,7 @@ export function Creature({
     >
       <GroundShadow species={species} pose={pose} />
       {species === 'charmander' && isNight && (
-        <FlameGroundLight pose={pose} animated={animated} />
+        <FlameGroundLight pose={pose} stage={stage} animated={animated} />
       )}
       {eggshell && <EggshellBits species={species} timeOfDay={timeOfDay} />}
       <div className={`relative h-full w-full ${bodyAnimation}`.trim()}>
@@ -103,6 +103,7 @@ export function Creature({
             src={asset}
             alt={alt}
             pose={pose}
+            stage={stage}
             isNight={isNight}
             animated={animated}
           />

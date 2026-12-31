@@ -99,12 +99,17 @@ describe('assets anime en WebP', () => {
     expect(SPONGE_ASSET).toContain('.webp')
   })
 
-  it('usa la fase 1 como respaldo visual en fases aún sin arte y capas en Ivysaur (bulbasaur fase 2)', () => {
+  it('usa la fase 1 como respaldo visual en fases aún sin arte y capas en Ivysaur y Charmeleon', () => {
     for (const species of SPECIES) {
       for (const pose of POSES) {
         const baby = getCreatureAsset(species, 1, pose)
         if (species === 'bulbasaur') {
           expect(getCreatureAsset(species, 2, pose)).toContain('ivysaur-body-')
+          expect(getCreatureLayers(species, 2, pose)).not.toBeNull()
+        } else if (species === 'charmander') {
+          expect(getCreatureAsset(species, 2, pose)).toContain(
+            'charmeleon-body-',
+          )
           expect(getCreatureLayers(species, 2, pose)).not.toBeNull()
         } else {
           expect(getCreatureAsset(species, 2, pose)).toBe(baby)
@@ -112,6 +117,71 @@ describe('assets anime en WebP', () => {
         }
         expect(getCreatureAsset(species, 3, pose)).toBe(baby)
       }
+    }
+  })
+
+  it('compone las 11 poses, la baya mordida y el cuerpo comiendo de Charmeleon por capas', () => {
+    const normal = renderToStaticMarkup(
+      <Creature species="charmander" stage={2} mood={makeMood()} />,
+    )
+    expect(normal).toContain('data-layered="true"')
+    expect(normal).toContain('charmeleon-body-standing')
+    expect(normal).toContain('data-layer="tail-flame"')
+    expect(normal).not.toContain('data-layer="creature-face"')
+    expect(normal).not.toContain('data-layer="creature-mud"')
+
+    const nightSadDirty = renderToStaticMarkup(
+      <Creature
+        species="charmander"
+        stage={2}
+        mood={makeMood({ base: 'sad', unhappy: true, dirty: true })}
+        timeOfDay="night"
+      />,
+    )
+    expect(nightSadDirty).toContain('charmeleon-body-worried')
+    expect(nightSadDirty).toContain('charmeleon-mud-worried')
+    expect(nightSadDirty).toContain('data-layer="creature-tears"')
+    expect(nightSadDirty).toContain('data-testid="charmander-ground-light"')
+    expect(nightSadDirty).toContain('data-testid="charmander-skin-light"')
+
+    const peekingDirty = renderToStaticMarkup(
+      <Creature
+        species="charmander"
+        stage={2}
+        mood={makeMood({ sleeping: true, peeking: true, dirty: true })}
+      />,
+    )
+    expect(peekingDirty).toContain('charmeleon-body-sleeping')
+    expect(peekingDirty).toContain('charmeleon-face-peeking')
+    expect(peekingDirty).toContain('charmeleon-mud-sleeping')
+
+    const holdBite = getEatCreatureLayers('charmander', 2, 'bite', true, true)
+    expect(holdBite?.body).toContain('charmeleon-body-eating')
+    expect(holdBite?.face).toContain('charmeleon-face-eat-bite')
+    expect(holdBite?.mud).toContain('charmeleon-mud-eating')
+
+    const noBerryChew = getEatCreatureLayers(
+      'charmander',
+      2,
+      'chew',
+      true,
+      false,
+    )
+    expect(noBerryChew?.body).toContain('charmeleon-body-standing')
+    expect(noBerryChew?.face).toContain('charmeleon-face-eat-chew')
+    expect(noBerryChew?.mud).toContain('charmeleon-mud-standing')
+
+    expect(getBerryAssets('charmander').bitten).toContain(
+      'berry-charmander-bitten',
+    )
+  })
+
+  it('en Charmeleon, las miguitas caen desde la baya sin pasar por los ojos', () => {
+    const crumbs = getEatCrumbs('charmander', 2)
+    expect(crumbs).toHaveLength(4)
+    for (const crumb of crumbs) {
+      expect(crumb.y).toBeGreaterThan(35)
+      expect(crumb.dy).toBeGreaterThan(0)
     }
   })
 

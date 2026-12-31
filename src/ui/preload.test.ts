@@ -111,4 +111,26 @@ describe('preloadGameAssets', () => {
     )
     expect(new Set(urls).size).toBe(urls.length)
   })
+
+  it('con Charmeleon (fase 2) solo adelanta sus piezas por capas y la baya mordida, sin sprites de bebé', async () => {
+    const urls = await loadedBy({
+      speciesId: 'charmander',
+      stage: 2,
+      egg: null,
+    })
+
+    expect(urls).toContain('charmeleon-body-standing')
+    expect(urls).toContain('charmeleon-body-eating')
+    expect(urls).toContain('charmeleon-face-eat-bite')
+    expect(urls).toContain('charmeleon-mud-eating')
+    expect(urls).toContain('charmeleon-mud-sleeping')
+    expect(urls).toContain('berry-charmander-whole')
+    expect(urls).toContain('berry-charmander-bitten')
+    expect(urls).toContain('tears-left')
+    expect(urls).toContain('tears-right')
+    expect(urls.join()).not.toMatch(
+      /charmander-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)|eggshell-charmander/,
+    )
+    expect(new Set(urls).size).toBe(urls.length)
+  })
 })
