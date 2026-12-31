@@ -69,6 +69,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `sleep.ts`        | ✅        | Cuándo duerme y qué pasa al tocarla dormida                               |
 | `creature.ts`     | ✅        | Crea la criatura dentro de su huevo y la saca al eclosionar               |
 | `energy.ts`       | ✅        | Energía: gasto, recarga con el tiempo y lo que falta para la siguiente    |
+| `clock.ts`        | ✅        | Corrige las horas guardadas que aún no han llegado                        |
 | `xp.ts`           | ✅        | Experiencia, niveles, multiplicador de bienestar                          |
 | `training.ts`     | 🕐 Fase 2 | Barras por estadística (en cuartos) y extra al subir de nivel             |
 | `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                           |
@@ -83,6 +84,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | ----------------------- | --------- | ------------------------------------------------------------------------------- |
 | `SaveRepository.ts`     | ✅        | Interfaz: cargar, guardar y avisar si la partida cambia en otra pestaña         |
 | `localRepository.ts`    | ✅        | Implementación con `localStorage`                                               |
+| `browserStorage.ts`     | ✅        | `localStorage`, o uno que avisa si está bloqueado                               |
 | `appVersion.ts`         | ✅        | Versión vista (aparte de la partida) y regla de cuándo mostrar la actualización |
 | `supabaseRepository.ts` | 🕐 Fase 4 | Implementación con Supabase                                                     |
 
