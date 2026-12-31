@@ -403,6 +403,33 @@ describe('con el juego abierto en dos pestañas', () => {
     expect(await old.load()).toEqual(BORN)
   })
 
+  it.each([
+    ['un dato roto', '{{{'],
+    [
+      'una partida con algo que este código no conoce',
+      storedWith({ creature: { ...BORN.creature, speciesId: 'mewtwo' } }),
+    ],
+  ])(
+    'si la otra guarda %s, pide recargar y no lo toca',
+    async (_, unknownSave) => {
+      const { storage, old } = await openTwoTabs(EGG)
+      storage.setItem(SAVE_KEY, unknownSave)
+
+      await expect(old.load()).rejects.toThrow(UnsupportedVersionError)
+      await expect(old.save(BORN)).rejects.toThrow(StaleSaveError)
+      expect(storage.getItem(SAVE_KEY)).toBe(unknownSave)
+    },
+  )
+
+  it('si el dato ya estaba roto al abrir, cargar dos veces no falla', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, '{{{')
+    const repository = createLocalRepository(storage)
+
+    expect(await repository.load()).toEqual(NEW_GAME)
+    expect(await repository.load()).toEqual(NEW_GAME)
+  })
+
   it('una sola pestaña guarda todas las veces que quiera', async () => {
     const { old } = await openTwoTabs(NEW_GAME)
 

@@ -135,7 +135,7 @@ test('aunque no le llegue el aviso, elegir huevo no borra la criatura', async ({
   await button(page, '¡Te elijo a ti!').click()
 
   // Pasa a la criatura que ya había, y lo guardado no ha cambiado.
-  await expect(button(page, /Squirtle/)).toBeVisible()
+  await expect(button(page, /^Comer/)).toBeVisible()
   await expect(page.getByRole('alert')).toHaveCount(0)
   expect((await readSave(page)).creature).toEqual(HOME.creature)
 })
@@ -154,4 +154,68 @@ test('si el huevo nace en una pestaña, la otra pasa a la casa', async ({
 
   await expect(button(page, /^Comer/)).toBeVisible()
   expect((await readSave(page)).creature).toEqual(HOME.creature)
+})
+
+for (const [title, saved, expected] of [
+  ['el huevo ya ha nacido', HOME, /^Comer/],
+  [
+    'se ha elegido otro huevo',
+    playing(createCreature('c2', 'bulbasaur', NOW), NOW),
+    /^Dar calor/,
+  ],
+] as const) {
+  test(`si Oak está dando el huevo y en la otra ${title}, pasa al juego`, async ({
+    page,
+  }) => {
+    const other = await openTwoTabs(page, { ...NEW_GAME, playerName: 'Ana' })
+    await button(page, 'Huevo de Squirtle').click()
+    await button(page, '¡Te elijo a ti!').click()
+    await expect(button(page, /¡Buena elección, Ana!/)).toBeVisible()
+
+    await other.evaluate(
+      (save) => localStorage.setItem('egg-pocket:save', save),
+      JSON.stringify(saved),
+    )
+
+    await expect(button(page, /¡Buena elección, Ana!/)).toHaveCount(0)
+    await expect(button(page, expected)).toBeVisible()
+    expect((await readSave(page)).creature).toEqual(saved.creature)
+  })
+}
+
+test('si en la otra se guarda algo que esta no entiende, pide recargar y no lo toca', async ({
+  page,
+}) => {
+  const other = await openTwoTabs(page, HOME)
+  await expect(button(page, /^Comer/)).toBeVisible()
+  const unknown = { ...HOME, creature: { ...HOME.creature, speciesId: 'mew' } }
+
+  await other.evaluate(
+    (save) => localStorage.setItem('egg-pocket:save', save),
+    JSON.stringify(unknown),
+  )
+
+  await expect(page.getByRole('alert')).toContainText('Recarga la página')
+  expect(await readSave(page)).toEqual(unknown)
+})
+
+test('si el huevo está naciendo y en la otra se ha elegido otro, enseña el otro', async ({
+  page,
+}) => {
+  const ready = createCreature('c1', 'squirtle', NOW - HATCH_DURATION_MS)
+  const chosen = createCreature('c2', 'bulbasaur', NOW)
+  const other = await openTwoTabs(page, playing(ready, NOW))
+  await button(page, 'Abrir el huevo').click()
+  await expect(button(page, /ha salido del cascarón/)).toBeVisible()
+
+  await other.evaluate(
+    (save) => localStorage.setItem('egg-pocket:save', save),
+    JSON.stringify(playing(chosen, NOW)),
+  )
+
+  await expect(button(page, /ha salido del cascarón/)).toHaveCount(0)
+  await button(page, /^Dar calor/).click()
+  await expect
+    .poll(async () => (await readSave(page)).creature?.egg?.lastWarmedAt)
+    .toBe(NOW)
 })

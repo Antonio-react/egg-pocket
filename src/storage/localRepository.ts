@@ -154,10 +154,16 @@ export function createLocalRepository(
 
   return {
     async load() {
-      known = storage.getItem(key)
-      const data = parseStored(known)
+      const changed = hasChangedOutside()
+      const text = storage.getItem(key)
+      const data = parseStored(text)
+      const save = isSaveData(data) ? data : null
 
-      return isSaveData(data) ? data : createNewGame()
+      // La otra pestaña puede ser más nueva: lo que esta no entiende no se da por roto.
+      if (save === null && changed) throw new UnsupportedVersionError()
+
+      known = text
+      return save ?? createNewGame()
     },
 
     async save(data) {

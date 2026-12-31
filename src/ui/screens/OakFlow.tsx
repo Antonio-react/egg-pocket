@@ -1,7 +1,7 @@
 import { type ReactNode, useState } from 'react'
 import type { PlayerAction } from '../../game/playerAction.ts'
-import { getStartScreen } from '../../game/startScreen.ts'
-import type { StartScreen } from '../../game/startScreen.ts'
+import { getStartScreen, isOakScreenOutdated } from '../../game/startScreen.ts'
+import type { OakScreen } from '../../game/startScreen.ts'
 import type { SaveData, SpeciesId, Timestamp } from '../../game/types.ts'
 import { ChooseEggScreen } from './ChooseEggScreen.tsx'
 import { EggIntroScreen } from './EggIntroScreen.tsx'
@@ -20,14 +20,15 @@ export interface OakFlowProps {
 
 /** Encadena las pantallas de Oak y avisa de lo que el jugador decide en ellas. */
 export function OakFlow({ save, now, onAction, children }: OakFlowProps) {
-  const [screen, setScreen] = useState<StartScreen | 'eggIntro'>(() =>
+  const [screen, setScreen] = useState<OakScreen>(() =>
     getStartScreen(save, now),
   )
-  // Si en otra pestaña ya se ha puesto el nombre o elegido huevo, no se pregunta otra vez.
-  const answeredOutside =
-    (screen === 'welcome' && save.playerName !== null) ||
-    (screen === 'chooseEgg' && save.creature !== null)
-  if (answeredOutside) setScreen(getStartScreen(save, now))
+  /** La criatura elegida en esta pestaña, por si en otra se ha elegido otra. */
+  const [chosenId, setChosenId] = useState<string | null>(null)
+  // Si otra pestaña se ha adelantado, Oak no repite lo que ya está hecho.
+  if (isOakScreenOutdated(screen, save, chosenId)) {
+    setScreen(getStartScreen(save, now))
+  }
 
   const playerName = save.playerName ?? ''
 
@@ -37,7 +38,9 @@ export function OakFlow({ save, now, onAction, children }: OakFlowProps) {
   }
 
   function handleEgg(species: SpeciesId) {
-    onAction({ type: 'chooseEgg', species, creatureId: crypto.randomUUID() })
+    const creatureId = crypto.randomUUID()
+    onAction({ type: 'chooseEgg', species, creatureId })
+    setChosenId(creatureId)
     setScreen('eggIntro')
   }
 

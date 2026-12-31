@@ -156,6 +156,8 @@ export function App({
             >
               {creature?.egg ? (
                 <EggScreen
+                  // Otro huevo (elegido en otra pestaña) empieza de cero, sin la eclosión del anterior.
+                  key={creature.id}
                   species={creature.speciesId}
                   egg={creature.egg}
                   now={now}
