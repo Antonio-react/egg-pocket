@@ -42,6 +42,7 @@ import {
   getCleanDisplayMood,
   getCreatureTearsPosition,
   getDefaultCreatureCells,
+  getEatCrumbs,
   getEatDisplayMood,
   getEatPhasesForSpecies,
   getEatStartMessage,
@@ -1061,6 +1062,21 @@ describe('CleanInteraction y PetInteraction', () => {
           const leave = Math.atan2(after.y - joint.y, after.x - joint.x)
           expect(Math.abs(Math.sin(leave - enter))).toBeLessThan(0.07)
           expect(Math.cos(leave - enter)).toBeGreaterThan(0)
+        }
+      },
+    )
+
+    it.each<Stage>([1, 2])(
+      'en la fase %i las miguitas salen de la baya y caen, sin pasar por la cara',
+      (stage) => {
+        const { berryHold, berrySize } = getBulbasaurEatVines(stage)
+        const crumbs = getEatCrumbs('bulbasaur', stage)
+        expect(crumbs).toHaveLength(4)
+        for (const crumb of crumbs) {
+          expect(crumb.y).toBeGreaterThan(berryHold.y - berrySize / 2)
+          expect(crumb.y).toBeLessThan(berryHold.y)
+          expect(Math.abs(crumb.x - berryHold.x)).toBeLessThan(berrySize * 0.65)
+          expect(crumb.dy).toBeGreaterThan(0)
         }
       },
     )

@@ -1,6 +1,7 @@
 /** El huevo de la intro: su forma, cómo rueda y por dónde baja. */
 import {
   clamp,
+  during,
   lerp,
   smooth,
   spinAround,
@@ -274,7 +275,13 @@ export const PATH: readonly (readonly [
 ]
 /** En qué paso del camino está el hueco entre las colinas y en cuál lo alto de la pequeña. */
 const VALLEY = 5
-export const TOP = 6
+const TOP = 6
+/**
+ * El hueco entre las dos colinas. Al llegar a la pequeña (`from`) sigue bajando por detrás hasta `low` y la sube
+ * hasta `to`. `depth` es cuánto baja de más, en partes de lo que mide el huevo al final.
+ * Solo cambia la altura: ni el resto de la bajada ni el giro dependen de esto.
+ */
+export const DIP = { from: 0.71, low: 0.81, to: 0.89, depth: 0.16 }
 /** La altura de la colina pequeña en cada punto. */
 export const meadowAt = (x: number, W: number, H: number, eggWidth: number) =>
   H * 0.755 - eggWidth * 0.13 + ((x - W / 2) / W) ** 2 * 0.16 * W
@@ -313,7 +320,14 @@ export function pathAt(p: number, W: number, H: number, eggWidth: number) {
     u * (1 - u) ** 2 * gap * pull(i, k) +
     u * u * (3 - 2 * u) * b[k] +
     u * u * (u - 1) * gap * pull(i + 1, k)
-  return { x: value(1), y: value(2), size: value(3) }
+  const dip =
+    smooth(during(p, [DIP.from, DIP.low])) *
+    (1 - smooth(during(p, [DIP.low, DIP.to])))
+  return {
+    x: value(1),
+    y: value(2) + dip * DIP.depth * eggWidth,
+    size: value(3),
+  }
 }
 
 /**
