@@ -10,6 +10,8 @@ import {
 import type { AppVersionStore } from './storage/appVersion.ts'
 import { UnsupportedVersionError } from './storage/SaveRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
+import { syncPreloadedAssets } from './sw/register.ts'
+import { getPreloadedUrls } from './ui/creatures/assets.ts'
 import { preloadGameAssets } from './ui/preload.ts'
 import { EggScreen } from './ui/screens/EggScreen.tsx'
 import { ErrorScreen } from './ui/screens/ErrorScreen.tsx'
@@ -82,7 +84,10 @@ export function App({
   const speciesId = loadedCreature?.speciesId
   const stage = loadedCreature?.stage
   const isEgg = Boolean(loadedCreature?.egg)
-  const preloadNext = useEffectEvent(() => preloadGameAssets(loadedCreature))
+  const preloadNext = useEffectEvent(() => {
+    preloadGameAssets(loadedCreature)
+    syncPreloadedAssets(getPreloadedUrls())
+  })
   useEffect(() => {
     if (!isOpen) return
     // Se espera a que el navegador esté libre para no retrasar lo que ya se ve.
