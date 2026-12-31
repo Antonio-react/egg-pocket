@@ -12,15 +12,16 @@ import {
 import { SKIP_INTRO_PARAM } from './dev/skipIntro.ts'
 import { getSaveKey, getVersionKey } from './dev/testGame.ts'
 import { createLocalVersionStore } from './storage/appVersion.ts'
+import { getBrowserStorage } from './storage/browserStorage.ts'
 import { createLocalRepository } from './storage/localRepository.ts'
 
 const query = new URLSearchParams(window.location.search)
 const localRepository = createLocalRepository(
-  window.localStorage,
+  getBrowserStorage(),
   getSaveKey(query),
 )
 const versionStore = createLocalVersionStore(
-  window.localStorage,
+  getBrowserStorage(),
   getVersionKey(query),
 )
 let repository = localRepository

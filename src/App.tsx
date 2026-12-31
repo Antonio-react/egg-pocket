@@ -8,6 +8,10 @@ import {
   shouldShowUpdateScreen,
 } from './storage/appVersion.ts'
 import type { AppVersionStore } from './storage/appVersion.ts'
+import {
+  getBrowserStorage,
+  StorageBlockedError,
+} from './storage/browserStorage.ts'
 import { UnsupportedVersionError } from './storage/SaveRepository.ts'
 import type { SaveRepository } from './storage/SaveRepository.ts'
 import { preloadGameAssets } from './ui/preload.ts'
@@ -30,10 +34,17 @@ export interface AppProps {
 }
 
 function getDefaultVersionStore(): AppVersionStore {
-  if (typeof window === 'undefined' || !('localStorage' in window)) {
-    return { getSeenVersion: () => null, setSeenVersion: () => {} }
+  return createLocalVersionStore(getBrowserStorage())
+}
+
+function getErrorMessage(error: unknown): string {
+  if (error instanceof UnsupportedVersionError) {
+    return 'Hay una versión nueva del juego. Recarga la página para seguir por donde ibas.'
   }
-  return createLocalVersionStore(window.localStorage)
+  if (error instanceof StorageBlockedError) {
+    return 'El navegador no deja guardar la partida. Permite las cookies y los datos de esta página en sus ajustes y recárgala.'
+  }
+  return 'No se ha podido abrir o guardar la partida. Recarga la página para volver a intentarlo.'
 }
 
 /** Abre la partida guardada y enseña la pantalla que toca. */
@@ -100,13 +111,7 @@ export function App({
   if (error !== null) {
     return (
       <ScreenFrame>
-        <ErrorScreen
-          message={
-            error instanceof UnsupportedVersionError
-              ? 'Hay una versión nueva del juego. Recarga la página para seguir por donde ibas.'
-              : 'No se ha podido abrir o guardar la partida. Recarga la página para volver a intentarlo.'
-          }
-        />
+        <ErrorScreen message={getErrorMessage(error)} />
       </ScreenFrame>
     )
   }

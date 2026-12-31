@@ -617,6 +617,10 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 
 **Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. Se pide al jugador que recargue la página para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
 
+**Si el móvil tenía la hora adelantada y se corrige,** quedan guardadas horas que aún no han llegado. `fixFutureTimes` (`src/game/clock.ts`) las cambia por la de ese momento, al abrir y con el juego abierto: lo que «aún no ha pasado» cuenta como si acabara de pasar. Así mimar espera 30 minutos como mucho y el huevo tarda 60 como mucho, y la energía y las barras siguen su ritmo. No se quita nada de lo conseguido.
+
+**Si el navegador no deja guardar datos,** la partida no se puede abrir: se explica en la pantalla de error (`StorageBlockedError`).
+
 **Antes de publicar la versión 2 es obligatorio** escribir la migración de la versión 1 a la 2, con su test, para que nadie pierda su partida.
 
 ## 7. Base de datos (Fase 4)

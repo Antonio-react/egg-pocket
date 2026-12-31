@@ -247,3 +247,13 @@ describe('el juego por debajo de la hora en el iPhone', () => {
     expect(viewportWith(undefined)).toBe(viewport)
   })
 })
+
+describe('sin el traductor del navegador, que vaciaba la pantalla', () => {
+  it('toda la página pide que no se traduzca', () => {
+    expect(html).toMatch(/<html [^>]*translate="no"/)
+  })
+
+  it('Chrome no ofrece traducirla', () => {
+    expect(attribute('name="google"', 'content')).toBe('notranslate')
+  })
+})

@@ -15,7 +15,7 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 | `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                                                   |
 | `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                                                |
 | `playwright.config.ts`                             | ✅     | Los móviles en los que se prueban las pantallas (`npm run test:e2e`)                                                                      |
-| `e2e/`                                             | ✅     | Pruebas en la app (imitada): intro, franja, actualización, energía, partida, dibujos, carga y lo que se adelanta. Pantallas: `screens.ts` |
+| `e2e/`                                             | ✅     | Pruebas en la app (imitada): intro, franja, actualización, energía, partida, hora, datos, dibujos, carga y demás. Pantallas: `screens.ts` |
 | `build/appVersion.ts`                              | ✅     | Calcula en el build el hash de versión del juego (excluye docs, tests, `src/dev/` y `Gallery.tsx`)                                        |
 | `index.html`                                       | ✅     | Punto de entrada de Vite. Enlaza el manifest, el icono del iPhone y el color de la barra                                                  |
 | `README.md`                                        | ✅     | Presentación del proyecto                                                                                                                 |
@@ -68,6 +68,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `sleep.ts`        | ✅        | Cuándo duerme y qué pasa al tocarla dormida                               |
 | `creature.ts`     | ✅        | Crea la criatura dentro de su huevo y la saca al eclosionar               |
 | `energy.ts`       | ✅        | Energía: gasto, recarga con el tiempo y lo que falta para la siguiente    |
+| `clock.ts`        | ✅        | Corrige las horas guardadas que aún no han llegado                        |
 | `xp.ts`           | ✅        | Experiencia, niveles, multiplicador de bienestar                          |
 | `training.ts`     | 🕐 Fase 2 | Barras por estadística (en cuartos) y extra al subir de nivel             |
 | `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                           |
@@ -82,6 +83,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | ----------------------- | --------- | ------------------------------------------------------------------------------- |
 | `SaveRepository.ts`     | ✅        | Interfaz: cargar y guardar partida                                              |
 | `localRepository.ts`    | ✅        | Implementación con `localStorage`                                               |
+| `browserStorage.ts`     | ✅        | `localStorage`, o uno que avisa si está bloqueado                               |
 | `appVersion.ts`         | ✅        | Versión vista (aparte de la partida) y regla de cuándo mostrar la actualización |
 | `supabaseRepository.ts` | 🕐 Fase 4 | Implementación con Supabase                                                     |
 

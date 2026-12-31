@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createCreature } from '../game/creature.ts'
 import type { SaveData } from '../game/types.ts'
-import { runPlayerAction } from './useGame.ts'
+import { runClockFix, runPlayerAction } from './useGame.ts'
 
 const NOW = 1_700_000_000_000
 const HOUR_MS = 60 * 60 * 1000
@@ -60,6 +60,30 @@ describe('runPlayerAction', () => {
     expect(
       runPlayerAction(latest, { type: 'warm' }, NOW, (s) => saved.push(s)),
     ).toBe(false)
+    expect(saved).toEqual([])
+  })
+})
+
+describe('runClockFix', () => {
+  it('corrige y guarda una sola vez una partida con horas que no han llegado', () => {
+    const latest = { current: EGG_SAVE }
+    const saved: SaveData[] = []
+    const earlier = NOW - 26 * HOUR_MS
+
+    runClockFix(latest, earlier, (s) => saved.push(s))
+    runClockFix(latest, earlier, (s) => saved.push(s))
+
+    expect(saved).toHaveLength(1)
+    expect(saved[0].lastVisitAt).toBe(earlier)
+    expect(latest.current).toBe(saved[0])
+  })
+
+  it('no guarda nada si las horas están bien o la partida no se ha cargado', () => {
+    const saved: SaveData[] = []
+
+    runClockFix({ current: EGG_SAVE }, NOW, (s) => saved.push(s))
+    runClockFix({ current: null }, NOW, (s) => saved.push(s))
+
     expect(saved).toEqual([])
   })
 })
