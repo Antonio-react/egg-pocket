@@ -15,6 +15,12 @@ export const NETWORK_TIMEOUT_MS = 3_000
 
 const DEV_ASSET_PATTERN = /^\/assets\/(?:TestPage|Gallery)-/
 
+/** Archivos sueltos de `public/`: el manifest y los iconos. */
+const ROOT_FILE_PATTERN = /^\/[^/]+\.[a-z0-9]+$/i
+
+/** El código y los estilos que enlaza `index.html`. */
+const PAGE_ASSET_PATTERN = /(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/g
+
 export interface ServiceWorkerConfig {
   readonly version: string
   readonly shellUrls: readonly string[]
@@ -57,7 +63,12 @@ export function shouldHandleRequest(request: Request, origin: string): boolean {
   }
 
   if (isDevAssetPath(url.pathname)) return false
-  return true
+  // Solo los archivos del juego: los datos de un servidor nunca se guardan.
+  return (
+    request.mode === 'navigate' ||
+    url.pathname.startsWith('/assets/') ||
+    ROOT_FILE_PATTERN.test(url.pathname)
+  )
 }
 
 /** Comprueba en tiempo de ejecución si un mensaje entrante es `CACHE_URLS`. */
@@ -68,11 +79,44 @@ export function isCacheUrlsMessage(data: unknown): data is CacheUrlsMessage {
   return data.urls.every((item) => typeof item === 'string')
 }
 
-async function fetchWithTimeout(
+/**
+ * Ningún archivo de `/assets/` es una página web: si llega una, es que el servidor
+ * no tiene ese archivo y ha contestado con la principal. Guardarla dejaría el juego
+ * sin abrir hasta la siguiente versión.
+ */
+function isAssetResponse(response: Response): boolean {
+  const type = response.headers.get('Content-Type') ?? ''
+  return response.status === 200 && !type.startsWith('text/html')
+}
+
+/** Pide un `/assets/*`. Si el navegador tenía guardada una página web en su lugar, lo vuelve a pedir. */
+async function fetchAsset(
   fetchFn: FetchFn,
-  url: string,
+  input: string | Request,
+  init?: RequestInit,
+): Promise<Response> {
+  const response = await fetchFn(input, init)
+  if (response.status !== 200 || isAssetResponse(response)) return response
+  return fetchFn(input, { ...init, cache: 'reload' })
+}
+
+/** Guarda una copia. Si el móvil no tiene sitio, se sigue jugando, pero sin ella. */
+async function keepCopy(
+  cache: Cache,
+  key: string,
+  response: Response,
+): Promise<void> {
+  try {
+    await cache.put(key, response)
+  } catch {
+    // La respuesta ya ha llegado: que no se pueda guardar no impide usarla.
+  }
+}
+
+/** Corta `task` si tarda más de `timeoutMs`. */
+async function withTimeout(
+  task: (signal: AbortSignal) => Promise<Response>,
   timeoutMs: number,
-  cache?: RequestCache,
 ): Promise<Response> {
   const controller = new AbortController()
   let timerId: ReturnType<typeof setTimeout> | undefined
@@ -85,10 +129,7 @@ async function fetchWithTimeout(
   })
 
   try {
-    return await Promise.race([
-      fetchFn(url, { cache, signal: controller.signal }),
-      timeoutPromise,
-    ])
+    return await Promise.race([task(controller.signal), timeoutPromise])
   } finally {
     if (timerId !== undefined) clearTimeout(timerId)
   }
@@ -115,11 +156,10 @@ export async function installShell(
       }
     }
 
-    const response = await fetchFn(
-      url,
-      isHashedAsset ? undefined : { cache: 'no-cache' },
-    )
-    if (!response.ok) {
+    const response = isHashedAsset
+      ? await fetchAsset(fetchFn, url)
+      : await fetchFn(url, { cache: 'no-cache' })
+    if (!response.ok || (isHashedAsset && !isAssetResponse(response))) {
       throw new Error(`No se pudo cachear ${url} (HTTP ${response.status})`)
     }
     await shellCache.put(url, response)
@@ -155,6 +195,29 @@ export async function activateCaches(
   }
 }
 
+/**
+ * Guarda el código y los estilos que pide una página recién bajada y que aún no
+ * están. Falla si falta alguno: con esa página, el juego se quedaría sin abrir.
+ */
+async function cachePageAssets(
+  html: string,
+  caches: CacheStorage,
+  fetchFn: FetchFn,
+  signal: AbortSignal,
+): Promise<void> {
+  const assetsCache = await caches.open(ASSETS_CACHE_NAME)
+  const urls = [...html.matchAll(PAGE_ASSET_PATTERN)].map((match) => match[1])
+
+  await Promise.all(
+    urls.map(async (url) => {
+      if ((await caches.match(url)) !== undefined) return
+      const response = await fetchAsset(fetchFn, url, { signal })
+      if (!isAssetResponse(response)) throw new Error(`No se pudo bajar ${url}`)
+      await keepCopy(assetsCache, url, response)
+    }),
+  )
+}
+
 async function handleNavigationRequest(
   request: Request,
   caches: CacheStorage,
@@ -173,13 +236,14 @@ async function handleNavigationRequest(
   try {
     // No se sobrescribe `NAVIGATION_KEY` aquí para mantener el shell atómico
     // hasta que el nuevo SW complete su `install`.
-    const response = await fetchWithTimeout(
-      fetchFn,
-      request.url,
-      timeoutMs,
-      'no-cache',
-    )
-    return response.ok ? response : cached
+    // La página nueva solo vale con su código: si no llega a tiempo, se abre la copia.
+    return await withTimeout(async (signal) => {
+      const response = await fetchFn(request.url, { cache: 'no-cache', signal })
+      if (!response.ok) return cached
+      const html = await response.clone().text()
+      await cachePageAssets(html, caches, fetchFn, signal)
+      return response
+    }, timeoutMs)
   } catch {
     return cached
   }
@@ -194,10 +258,10 @@ async function handleAssetRequest(
   const cached = await caches.match(pathname)
   if (cached !== undefined) return cached
 
-  const response = await fetchFn(request)
-  if (response.status === 200) {
+  const response = await fetchAsset(fetchFn, request)
+  if (isAssetResponse(response)) {
     const assetsCache = await caches.open(ASSETS_CACHE_NAME)
-    await assetsCache.put(pathname, response.clone())
+    await keepCopy(assetsCache, pathname, response.clone())
   }
   return response
 }
@@ -214,23 +278,21 @@ async function handleStaticRootRequest(
     const response = await fetchFn(request.url, { cache: 'no-cache' })
     if (response.status === 200) {
       const assetsCache = await caches.open(ASSETS_CACHE_NAME)
-      await assetsCache.put(pathname, response.clone())
+      await keepCopy(assetsCache, pathname, response.clone())
     }
     return response
   }
 
   const timeoutMs = config.networkTimeoutMs ?? NETWORK_TIMEOUT_MS
   try {
-    const response = await fetchWithTimeout(
-      fetchFn,
-      request.url,
+    const response = await withTimeout(
+      (signal) => fetchFn(request.url, { cache: 'no-cache', signal }),
       timeoutMs,
-      'no-cache',
     )
     if (response.status === 200) {
       if (!config.shellUrls.includes(pathname)) {
         const assetsCache = await caches.open(ASSETS_CACHE_NAME)
-        await assetsCache.put(pathname, response.clone())
+        await keepCopy(assetsCache, pathname, response.clone())
       }
       return response
     }
@@ -288,8 +350,8 @@ export async function cacheRuntimeUrls(
       const existing = await caches.match(parsed.pathname)
       if (existing !== undefined) continue
 
-      const response = await fetchFn(parsed.pathname)
-      if (response.status === 200) {
+      const response = await fetchAsset(fetchFn, parsed.pathname)
+      if (isAssetResponse(response)) {
         await assetsCache.put(parsed.pathname, response)
       }
     } catch {

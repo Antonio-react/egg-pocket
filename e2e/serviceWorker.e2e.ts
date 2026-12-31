@@ -1,9 +1,10 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { createServer } from 'node:http'
-import type { AddressInfo } from 'node:net'
+import type { AddressInfo, Socket } from 'node:net'
 import path from 'node:path'
 import { expect, test } from '@playwright/test'
 import type { Page } from '@playwright/test'
+import { getShellCacheName } from '../src/sw/strategy.ts'
 import { createCreature } from '../src/game/creature.ts'
 import { button, CURRENT_VERSION, playing } from './savedGame.ts'
 import { hatched, NOON } from './screens.ts'
@@ -23,8 +24,15 @@ const CONTENT_TYPES: Readonly<Record<string, string>> = {
   '.woff2': 'font/woff2',
 }
 
+/** Qué contesta el servidor al pedir el código de la versión nueva. */
+type NewEntryReply = 'code' | 'page' | 'nothing'
+
 interface DeployServer {
   url: string
+  /** Deja de contestar, como en modo avión. Vale para Chromium y para WebKit. */
+  goOffline: () => void
+  goOnline: () => void
+  setNewEntryReply: (reply: NewEntryReply) => void
   setDelayMs: (ms: number) => void
   activateV2: () => { oldEntryPath: string; newEntryPath: string }
   close: () => Promise<void>
@@ -48,8 +56,18 @@ async function startDistServer(): Promise<DeployServer> {
 
   let htmlDelayMs = 0
   let v2Active = false
+  let isOffline = false
+  let newEntryReply: NewEntryReply = 'code'
+  const sockets = new Set<Socket>()
+  const cutConnections = () => {
+    for (const socket of sockets) socket.destroy()
+  }
 
   const server = createServer((req, res) => {
+    if (isOffline) {
+      req.socket.destroy()
+      return
+    }
     const pathname = new URL(req.url ?? '/', 'http://127.0.0.1').pathname
 
     if (pathname === '/' || pathname === '/index.html') {
@@ -86,6 +104,15 @@ async function startDistServer(): Promise<DeployServer> {
     }
 
     if (v2Active && pathname === newEntryPath) {
+      if (newEntryReply === 'nothing') return
+      if (newEntryReply === 'page') {
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'public, max-age=31556952, immutable',
+        })
+        res.end(v2Html)
+        return
+      }
       res.writeHead(200, {
         'Content-Type': 'text/javascript; charset=utf-8',
         'Cache-Control': 'public, max-age=31556952, immutable',
@@ -108,11 +135,25 @@ async function startDistServer(): Promise<DeployServer> {
     res.end(readFileSync(filePath))
   })
 
+  server.on('connection', (socket) => {
+    sockets.add(socket)
+    socket.on('close', () => sockets.delete(socket))
+  })
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
   const { port } = server.address() as AddressInfo
 
   return {
-    url: `http://127.0.0.1:${port}`,
+    url: `http://localhost:${port}`,
+    goOffline: () => {
+      isOffline = true
+      cutConnections()
+    },
+    goOnline: () => {
+      isOffline = false
+    },
+    setNewEntryReply: (reply) => {
+      newEntryReply = reply
+    },
     setDelayMs: (ms) => {
       htmlDelayMs = ms
     },
@@ -121,9 +162,10 @@ async function startDistServer(): Promise<DeployServer> {
       return { oldEntryPath, newEntryPath }
     },
     close: () =>
-      new Promise<void>((resolve, reject) =>
-        server.close((error) => (error ? reject(error) : resolve())),
-      ),
+      new Promise<void>((resolve, reject) => {
+        server.close((error) => (error ? reject(error) : resolve()))
+        cutConnections()
+      }),
   }
 }
 
@@ -165,6 +207,23 @@ async function listCachedPaths(page: Page): Promise<Record<string, string[]>> {
   })
 }
 
+/** Espera a que acabe de guardarse todo lo adelantado, y entonces corta la conexión. */
+async function goOfflineWhenCached(page: Page) {
+  let previous = 0
+  await expect
+    .poll(
+      async () => {
+        const count = Object.values(await listCachedPaths(page)).flat().length
+        const isDone = count === previous
+        previous = count
+        return isDone
+      },
+      { intervals: [700] },
+    )
+    .toBe(true)
+  server!.goOffline()
+}
+
 async function expectAllImagesLoaded(page: Page) {
   await expect
     .poll(() =>
@@ -177,11 +236,9 @@ async function expectAllImagesLoaded(page: Page) {
     .toBe(true)
 }
 
-// Los service workers en Playwright solo se prueban de forma estable en Chromium.
 test.skip(
-  ({ browserName, viewport }) =>
-    browserName !== 'chromium' || (viewport?.width ?? 0) < 400,
-  'Basta con un Android',
+  ({ viewport }) => (viewport?.width ?? 0) < 400,
+  'Basta con un iPhone y un Android',
 )
 
 let server: DeployServer | undefined
@@ -197,7 +254,6 @@ test.afterEach(async () => {
 
 test('PWA-05: cachea solo lo necesario y arranca en frío sin conexión con criatura nacida', async ({
   page,
-  context,
 }) => {
   const save = playing(hatched('charmander', NOON), NOON)
   await page.clock.setFixedTime(NOON)
@@ -224,7 +280,7 @@ test('PWA-05: cachea solo lo necesario y arranca en frío sin conexión con cria
   expect(cachedPaths.some((p) => p.includes('TestPage-'))).toBe(false)
   expect(cachedPaths.some((p) => p.endsWith('.m4a'))).toBe(false)
 
-  await context.setOffline(true)
+  await goOfflineWhenCached(page)
   await page.reload()
 
   await button(page, /Toca para empezar/).click()
@@ -248,7 +304,6 @@ test('PWA-05: cachea solo lo necesario y arranca en frío sin conexión con cria
 
 test('arranca en frío sin conexión con un huevo y permite dar calor', async ({
   page,
-  context,
 }) => {
   const save = playing(createCreature('c1', 'squirtle', NOON), NOON)
   await page.clock.setFixedTime(NOON)
@@ -266,7 +321,7 @@ test('arranca en frío sin conexión con un huevo y permite dar calor', async ({
     })
     .toBe(true)
 
-  await context.setOffline(true)
+  await goOfflineWhenCached(page)
   await page.reload()
 
   await button(page, /Toca para empezar/).click()
@@ -306,7 +361,6 @@ test('con mala cobertura abre la copia guardada sin quedarse esperando', async (
 
 test('deploy v2: no actualiza en segundo plano, muestra actualización al reabrir y funciona offline', async ({
   page,
-  context,
 }) => {
   const notFoundUrls: string[] = []
   page.on('response', (response) => {
@@ -345,7 +399,7 @@ test('deploy v2: no actualiza en segundo plano, muestra actualización al reabri
       const allPaths = Object.values(cachesByName).flat()
       return (
         shellKeys.length === 1 &&
-        shellKeys[0] === `egg-pocket-shell-${V2_VERSION}` &&
+        shellKeys[0].startsWith(getShellCacheName(V2_VERSION)) &&
         allPaths.includes(newEntryPath) &&
         !allPaths.includes(oldEntryPath)
       )
@@ -353,11 +407,72 @@ test('deploy v2: no actualiza en segundo plano, muestra actualización al reabri
     .toBe(true)
 
   // Ahora v2 también arranca en frío offline sin repetir el aviso de actualización.
-  await context.setOffline(true)
+  await goOfflineWhenCached(page)
   await page.reload()
   await button(page, /Toca para empezar/).click()
   await expect(button(page, /^Comer/)).toBeVisible()
   await expect(page.getByText('Actualizando EggPocket…')).toHaveCount(0)
   await expectAllImagesLoaded(page)
   expect(notFoundUrls).toEqual([])
+})
+
+for (const [reply, title] of [
+  ['nothing', 'el código de la versión nueva no llega'],
+  ['page', 'el servidor contesta con la página en vez del código nuevo'],
+] as const) {
+  test(`si ${title}, abre la copia y después entra la nueva`, async ({
+    page,
+  }) => {
+    const save = playing(hatched('charmander', NOON), NOON)
+    await page.clock.setFixedTime(NOON)
+    await seedSave(page, save)
+    await page.goto(server!.url)
+    await waitForActiveController(page)
+    const loadedEntry = () =>
+      page.evaluate(() =>
+        document.querySelector('script[src]')?.getAttribute('src'),
+      )
+
+    const { oldEntryPath, newEntryPath } = server!.activateV2()
+    server!.setNewEntryReply(reply)
+    await page.reload()
+    await expect(button(page, /Toca para empezar/)).toBeVisible()
+    expect(await loadedEntry()).toBe(oldEntryPath)
+
+    server!.setNewEntryReply('code')
+    await page.reload()
+    await expect(button(page, /Toca para empezar/)).toBeVisible()
+    expect(await loadedEntry()).toBe(newEntryPath)
+  })
+}
+
+test('al volver la conexión entra la versión nueva y se conserva lo jugado sin ella', async ({
+  page,
+}) => {
+  const save = playing(hatched('squirtle', NOON), NOON)
+  await page.clock.setFixedTime(NOON)
+  await seedSave(page, save)
+  await page.goto(server!.url)
+  await waitForActiveController(page)
+  const savedCreature = () =>
+    page.evaluate(() => {
+      const raw = localStorage.getItem('egg-pocket:save') ?? '{}'
+      return JSON.stringify(JSON.parse(raw).creature)
+    })
+
+  const before = await savedCreature()
+  await goOfflineWhenCached(page)
+  await page.reload()
+  await button(page, /Toca para empezar/).click()
+  await button(page, /^Comer/).click()
+  await expect.poll(savedCreature).not.toBe(before)
+  const played = await savedCreature()
+
+  server!.activateV2()
+  server!.goOnline()
+  await page.reload()
+  await button(page, /Toca para empezar/).click()
+  await expect(page.getByText('Actualizando EggPocket…')).toBeVisible()
+  await expect(button(page, /^Comer/)).toBeVisible()
+  expect(await savedCreature()).toBe(played)
 })

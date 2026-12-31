@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   extractShellUrls,
   extractValidAssetUrls,
+  getShellVersion,
 } from './serviceWorkerPlugin.ts'
 
 const SAMPLE_HTML = `<!doctype html>
@@ -74,5 +75,16 @@ describe('extractValidAssetUrls', () => {
       '/assets/intro-shell-bottom-333.webp',
       '/assets/intro-shell-top-444.webp',
     ])
+  })
+})
+
+describe('getShellVersion', () => {
+  it('cambia si cambia index.html, aunque la versión del juego sea la misma', () => {
+    const changed = SAMPLE_HTML.replace('index-ccc.js', 'index-eee.js')
+
+    expect(getShellVersion('v1', changed)).not.toBe(
+      getShellVersion('v1', SAMPLE_HTML),
+    )
+    expect(getShellVersion('v1', SAMPLE_HTML)).toMatch(/^v1-/)
   })
 })

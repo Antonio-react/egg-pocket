@@ -92,6 +92,19 @@ function createMemoryCacheStorage(): {
   return { storage, store }
 }
 
+/** Como el de arriba, pero sin espacio: guardar siempre da error. */
+function createFullStorage(): ReturnType<typeof createMemoryCacheStorage> {
+  const memory = createMemoryCacheStorage()
+  const open = memory.storage.open.bind(memory.storage)
+  memory.storage.open = async (name) => ({
+    ...(await open(name)),
+    async put() {
+      throw new DOMException('Sin espacio', 'QuotaExceededError')
+    },
+  })
+  return memory
+}
+
 function makeConfig(
   overrides?: Partial<ServiceWorkerConfig>,
 ): ServiceWorkerConfig {
@@ -112,6 +125,14 @@ function makeConfig(
     ],
     ...overrides,
   }
+}
+
+/** La página principal, como la devuelve el servidor cuando falta un archivo. */
+function makePage(entry: string): Response {
+  return new Response(`<script type="module" src="${entry}"></script>`, {
+    status: 200,
+    headers: { 'Content-Type': 'text/html' },
+  })
 }
 
 function makeNavigateRequest(path = '/'): Request {
@@ -545,5 +566,194 @@ describe('cacheRuntimeUrls e isCacheUrlsMessage', () => {
       '/assets/already.webp',
       '/assets/charmander-happy.webp',
     ])
+  })
+})
+
+describe('cuando el servidor contesta con la página en vez del archivo', () => {
+  const asPage = async () => makePage('/assets/index-new.js')
+
+  it('no la guarda como si fuera un dibujo', async () => {
+    const { storage, store } = createMemoryCacheStorage()
+
+    await handleFetchRequest(
+      new Request(`${ORIGIN}/assets/charmander-normal-ddd.webp`),
+      storage,
+      asPage,
+      makeConfig(),
+      ORIGIN,
+    )
+    await cacheRuntimeUrls(['/assets/oak.webp'], storage, asPage, ORIGIN)
+
+    expect(store.get(ASSETS_CACHE_NAME)?.size ?? 0).toBe(0)
+  })
+
+  it('no da por buena la instalación', async () => {
+    const { storage } = createMemoryCacheStorage()
+
+    await expect(installShell(storage, asPage, makeConfig())).rejects.toThrow(
+      '/assets/',
+    )
+  })
+
+  it('lo vuelve a pedir sin usar lo que guardó el navegador', async () => {
+    const { storage } = createMemoryCacheStorage()
+
+    const response = await handleFetchRequest(
+      new Request(`${ORIGIN}/assets/index-new.js`),
+      storage,
+      async (_input, init) =>
+        init?.cache === 'reload'
+          ? new Response('código', { status: 200 })
+          : makePage('/assets/index-new.js'),
+      makeConfig(),
+      ORIGIN,
+    )
+
+    expect(await response.text()).toBe('código')
+  })
+})
+
+describe('una página nueva solo se abre con su código', () => {
+  async function openNewVersion(
+    getEntry: (signal?: AbortSignal | null) => Promise<Response>,
+  ) {
+    const { storage, store } = createMemoryCacheStorage()
+    const shell = await storage.open(getShellCacheName('v1'))
+    await shell.put(NAVIGATION_KEY, new Response('copia', { status: 200 }))
+    const response = handleFetchRequest(
+      makeNavigateRequest('/'),
+      storage,
+      async (input, init) =>
+        input === '/assets/index-new.js'
+          ? getEntry(init?.signal)
+          : makePage('/assets/index-new.js'),
+      makeConfig(),
+      ORIGIN,
+    )
+    return { response, store }
+  }
+
+  it('si llega, abre la nueva y guarda el código', async () => {
+    const { response, store } = await openNewVersion(
+      async () => new Response('código', { status: 200 }),
+    )
+
+    expect(await (await response).text()).toContain('/assets/index-new.js')
+    expect(store.get(ASSETS_CACHE_NAME)?.has('/assets/index-new.js')).toBe(true)
+  })
+
+  it.each([
+    ['da error', async () => new Response('', { status: 404 })],
+    ['llega la página en su lugar', async () => makePage('/assets/x.js')],
+    ['se corta la conexión', () => Promise.reject(new TypeError('offline'))],
+  ])('si el código %s, abre la copia', async (_case, getEntry) => {
+    const { response, store } = await openNewVersion(getEntry)
+
+    expect(await (await response).text()).toBe('copia')
+    expect(store.get(ASSETS_CACHE_NAME)?.size ?? 0).toBe(0)
+  })
+
+  it('si el código tarda más de la cuenta, abre la copia', async () => {
+    vi.useFakeTimers()
+    const { response } = await openNewVersion(() => new Promise(() => {}))
+    await vi.advanceTimersByTimeAsync(NETWORK_TIMEOUT_MS)
+
+    expect(await (await response).text()).toBe('copia')
+  })
+})
+
+describe('cuando el móvil no tiene sitio para guardar', () => {
+  it.each([
+    ['un dibujo', '/assets/charmander-normal-ddd.webp'],
+    ['un icono', '/icon-192.png'],
+  ])('%s se ve igual', async (_case, path) => {
+    const { storage } = createFullStorage()
+
+    const response = await handleFetchRequest(
+      new Request(`${ORIGIN}${path}`),
+      storage,
+      async () => new Response('contenido', { status: 200 }),
+      makeConfig(),
+      ORIGIN,
+    )
+
+    expect(await response.text()).toBe('contenido')
+  })
+
+  it('la versión nueva se abre igual', async () => {
+    const { storage, store } = createFullStorage()
+    store.set(
+      getShellCacheName('v1'),
+      new Map([[NAVIGATION_KEY, new Response('copia', { status: 200 })]]),
+    )
+
+    const response = await handleFetchRequest(
+      makeNavigateRequest('/'),
+      storage,
+      async (input) =>
+        input === '/assets/index-new.js'
+          ? new Response('código', { status: 200 })
+          : makePage('/assets/index-new.js'),
+      makeConfig(),
+      ORIGIN,
+    )
+
+    expect(await response.text()).toContain('/assets/index-new.js')
+  })
+})
+
+describe('lo que vendrá: nube, minijuegos y combates', () => {
+  it.each([
+    `${ORIGIN}/api/combates`,
+    `${ORIGIN}/api/partida.json`,
+    'https://proyecto.supabase.co/rest/v1/partidas',
+  ])('no toca los datos de un servidor: %s', (url) => {
+    expect(shouldHandleRequest(new Request(url), ORIGIN)).toBe(false)
+  })
+
+  it('al volver de iniciar sesión, abre el juego sin guardar esa dirección', async () => {
+    const { storage, store } = createMemoryCacheStorage()
+    const shell = await storage.open(getShellCacheName('v1'))
+    await shell.put(NAVIGATION_KEY, new Response('copia', { status: 200 }))
+
+    const response = await handleFetchRequest(
+      makeNavigateRequest('/?code=secreto'),
+      storage,
+      async () => new Response('juego', { status: 200 }),
+      makeConfig(),
+      ORIGIN,
+    )
+
+    expect(await response.text()).toBe('juego')
+    const saved = [...store.values()].flatMap((cache) => [...cache.keys()])
+    expect(saved).toEqual([NAVIGATION_KEY])
+  })
+
+  it('un minijuego que ya se abrió funciona sin conexión y sobrevive a una versión que no lo cambia', async () => {
+    const { storage } = createMemoryCacheStorage()
+    const chunk = '/assets/BerryGame-aaa.js'
+    const open = (fetchFn: () => Promise<Response>) =>
+      handleFetchRequest(
+        new Request(`${ORIGIN}${chunk}`),
+        storage,
+        fetchFn,
+        makeConfig(),
+        ORIGIN,
+      )
+    const offline = () => Promise.reject(new TypeError('offline'))
+
+    await open(async () => new Response('minijuego', { status: 200 }))
+    await activateCaches(
+      storage,
+      makeConfig({ version: 'v2', validAssetUrls: [chunk] }),
+    )
+    expect(await (await open(offline)).text()).toBe('minijuego')
+
+    // Si la versión nueva lo cambia, el viejo se borra.
+    await activateCaches(
+      storage,
+      makeConfig({ version: 'v3', validAssetUrls: ['/assets/BerryGame-b.js'] }),
+    )
+    await expect(open(offline)).rejects.toThrow('offline')
   })
 })

@@ -45,7 +45,7 @@ interface SwGlobalScope {
 const sw = globalThis as unknown as SwGlobalScope
 
 const CONFIG: ServiceWorkerConfig = {
-  version: __APP_VERSION__,
+  version: __SW_SHELL_VERSION__,
   shellUrls: __SW_SHELL_URLS__,
   validAssetUrls: __SW_VALID_ASSET_URLS__,
 }

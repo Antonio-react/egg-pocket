@@ -86,7 +86,13 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `appVersion.ts`         | ✅        | Versión vista (aparte de la partida) y regla de cuándo mostrar la actualización |
 | `supabaseRepository.ts` | 🕐 Fase 4 | Implementación con Supabase                                                     |
 
-| `src/sw/` | ✅ | Service worker para abrir y jugar sin conexión: `strategy.ts` (lógica pura y tests en `strategy.test.ts`), `sw.ts` (entrada del worker) y `register.ts` (registro en producción y sincronización de precarga, tests en `register.test.ts`) |
+## `src/sw/` — service worker (jugar sin conexión)
+
+| Archivo       | Estado | Para qué                                                                  |
+| ------------- | ------ | ------------------------------------------------------------------------- |
+| `strategy.ts` | ✅     | Qué se guarda y cuándo se abre la copia. Lógica pura, con tests           |
+| `sw.ts`       | ✅     | Entrada del service worker                                                |
+| `register.ts` | ✅     | Lo registra en producción y le pasa los dibujos ya adelantados. Con tests |
 
 ## `src/ui/` — interfaz
 

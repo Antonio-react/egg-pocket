@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { build } from 'vite'
@@ -54,6 +55,16 @@ export function extractValidAssetUrls(
 }
 
 /**
+ * Versión de la copia guardada. Lleva también un resumen de `index.html`, porque la
+ * versión del juego no cambia si solo se toca `src/dev/`, pero sus archivos sí. Sin
+ * esto, la copia nueva se escribiría encima de la que se está usando.
+ */
+export function getShellVersion(appVersion: string, indexHtml: string): string {
+  const hash = createHash('sha256').update(indexHtml).digest('hex').slice(0, 8)
+  return `${appVersion}-${hash}`
+}
+
+/**
  * Plugin de build que genera `dist/sw.js` en formato IIFE autocontenido
  * con la versión y las listas exactas de archivos del bundle actual.
  */
@@ -86,7 +97,9 @@ export function serviceWorkerPlugin(appVersion: string): Plugin {
         configFile: false,
         logLevel: 'silent',
         define: {
-          __APP_VERSION__: JSON.stringify(appVersion),
+          __SW_SHELL_VERSION__: JSON.stringify(
+            getShellVersion(appVersion, indexHtml),
+          ),
           __SW_SHELL_URLS__: JSON.stringify(shellUrls),
           __SW_VALID_ASSET_URLS__: JSON.stringify(validAssetUrls),
         },
