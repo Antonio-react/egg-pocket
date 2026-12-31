@@ -18,6 +18,7 @@ const query = new URLSearchParams(window.location.search)
 const localRepository = createLocalRepository(
   window.localStorage,
   getSaveKey(query),
+  window,
 )
 const versionStore = createLocalVersionStore(
   window.localStorage,

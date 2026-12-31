@@ -617,6 +617,8 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 
 **Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. Se pide al jugador que recargue la página para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
 
+**Con el juego abierto en dos pestañas** (en Android, la app instalada y Chrome comparten la partida) manda siempre lo último que se ha guardado. Cuando una guarda, `SaveRepository` avisa a las demás con `subscribe()` y cargan la partida nueva sin avisar al jugador. También lo miran al volver a ellas. Si aun así una se queda atrás, `save()` falla con `StaleSaveError`, no toca lo guardado y carga lo nuevo: se pierde esa última acción, pero nunca la partida.
+
 **Antes de publicar la versión 2 es obligatorio** escribir la migración de la versión 1 a la 2, con su test, para que nadie pierda su partida.
 
 ## 7. Base de datos (Fase 4)

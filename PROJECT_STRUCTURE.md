@@ -15,7 +15,7 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 | `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                                                   |
 | `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                                                |
 | `playwright.config.ts`                             | ✅     | Los móviles en los que se prueban las pantallas (`npm run test:e2e`)                                                                      |
-| `e2e/`                                             | ✅     | Pruebas en la app (imitada): intro, franja, actualización, energía, partida, dibujos, carga y lo que se adelanta. Pantallas: `screens.ts` |
+| `e2e/`                                             | ✅     | Pruebas en la app (imitada): intro, franja, actualización, energía, partida, pestañas, dibujos, carga, adelantos. Pantallas: `screens.ts` |
 | `build/appVersion.ts`                              | ✅     | Calcula en el build el hash de versión del juego (excluye docs, tests, `src/dev/` y `Gallery.tsx`)                                        |
 | `index.html`                                       | ✅     | Punto de entrada de Vite. Enlaza el manifest, el icono del iPhone y el color de la barra                                                  |
 | `README.md`                                        | ✅     | Presentación del proyecto                                                                                                                 |
@@ -80,7 +80,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 | Ruta                    | Estado    | Para qué                                                                        |
 | ----------------------- | --------- | ------------------------------------------------------------------------------- |
-| `SaveRepository.ts`     | ✅        | Interfaz: cargar y guardar partida                                              |
+| `SaveRepository.ts`     | ✅        | Interfaz: cargar, guardar y avisar si la partida cambia en otra pestaña         |
 | `localRepository.ts`    | ✅        | Implementación con `localStorage`                                               |
 | `appVersion.ts`         | ✅        | Versión vista (aparte de la partida) y regla de cuándo mostrar la actualización |
 | `supabaseRepository.ts` | 🕐 Fase 4 | Implementación con Supabase                                                     |
@@ -100,7 +100,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 | Ruta                      | Estado | Para qué                                                                |
 | ------------------------- | ------ | ----------------------------------------------------------------------- |
-| `useSave.ts`              | ✅     | Carga la partida al abrir el juego y la guarda cuando cambia            |
+| `useSave.ts`              | ✅     | Carga la partida (al abrir o si cambia en otra pestaña) y la guarda     |
 | `useNow.ts`               | ✅     | Hora actual que se refresca cada segundo para redibujar                 |
 | `useTypewriter.ts`        | ✅     | Escribe un texto letra a letra                                          |
 | `useThemeColor.ts`        | ✅     | Franja de la hora del color de lo que hay debajo (Android y iPhone app) |

@@ -53,5 +53,6 @@ export function createOffsetRepository(
   return {
     load: async () => advanceTime(await repository.load(), -offset),
     save: (data) => repository.save(advanceTime(data, offset)),
+    subscribe: (onChange) => repository.subscribe(onChange),
   }
 }

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createCreature, hatchCreature } from '../game/creature.ts'
 import { getCurrentNeeds } from '../game/needs.ts'
 import { getTimeOfDay } from '../game/timeOfDay.ts'
@@ -49,6 +49,7 @@ describe('hora de la página de pruebas', () => {
         stored = data
         return Promise.resolve()
       },
+      subscribe: () => () => {},
     }
     return { repository, read: () => stored }
   }
@@ -79,5 +80,22 @@ describe('hora de la página de pruebas', () => {
       await shifted.save(opened)
       expect(read()).toEqual(save)
     }
+  })
+
+  it('también avisa si otra pestaña cambia la partida', () => {
+    const stop = vi.fn<() => void>()
+    const subscribe = vi.fn<SaveRepository['subscribe']>(() => stop)
+    const repository: SaveRepository = {
+      load: () => Promise.reject(new Error('no se usa')),
+      save: () => Promise.reject(new Error('no se usa')),
+      subscribe,
+    }
+    const onChange = vi.fn<() => void>()
+
+    createOffsetRepository(repository, HOUR).subscribe(onChange)()
+
+    subscribe.mock.calls[0][0]()
+    expect(onChange).toHaveBeenCalledTimes(1)
+    expect(stop).toHaveBeenCalledTimes(1)
   })
 })

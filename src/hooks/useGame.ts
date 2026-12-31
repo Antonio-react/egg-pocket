@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { applyPlayerAction } from '../game/playerAction.ts'
 import type { PlayerAction } from '../game/playerAction.ts'
 import type { SaveData, Timestamp } from '../game/types.ts'
@@ -32,16 +31,8 @@ export function runPlayerAction(
  * hora de ese momento, y se guarda. Si la acción no cambia nada, no se guarda.
  */
 export function useGame(repository: SaveRepository) {
-  const { opened, error, updateSave } = useSave(repository)
+  const { opened, error, latestSave, updateSave } = useSave(repository)
   const { now, refresh } = useNow()
-  const latestSave = useRef<SaveData | null>(null)
-
-  // Al cargar la partida, es la última. Después solo la cambia `dispatch`.
-  useEffect(() => {
-    if (opened !== null && latestSave.current === null) {
-      latestSave.current = opened.save
-    }
-  }, [opened])
 
   /** Aplica la acción del jugador. Devuelve si ha cambiado la partida. */
   function dispatch(action: PlayerAction): boolean {

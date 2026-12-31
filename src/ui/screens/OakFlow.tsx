@@ -23,6 +23,12 @@ export function OakFlow({ save, now, onAction, children }: OakFlowProps) {
   const [screen, setScreen] = useState<StartScreen | 'eggIntro'>(() =>
     getStartScreen(save, now),
   )
+  // Si en otra pestaña ya se ha puesto el nombre o elegido huevo, no se pregunta otra vez.
+  const answeredOutside =
+    (screen === 'welcome' && save.playerName !== null) ||
+    (screen === 'chooseEgg' && save.creature !== null)
+  if (answeredOutside) setScreen(getStartScreen(save, now))
+
   const playerName = save.playerName ?? ''
 
   function handleName(name: string) {

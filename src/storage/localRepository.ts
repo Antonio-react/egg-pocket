@@ -1,4 +1,4 @@
-import { UnsupportedVersionError } from './SaveRepository.ts'
+import { StaleSaveError, UnsupportedVersionError } from './SaveRepository.ts'
 import type { SaveRepository } from './SaveRepository.ts'
 import type {
   Creature,
@@ -118,13 +118,31 @@ function isNewerVersion(value: unknown): boolean {
   )
 }
 
-/** `key` es el nombre con el que se guarda: cada nombre es una partida distinta. */
+/**
+ * Cuándo se mira si otra pestaña ha guardado: en el momento (`storage`) y al volver
+ * a esta, porque un móvil la congela de fondo y puede perderse el aviso.
+ */
+const CHECK_EVENTS = ['storage', 'visibilitychange', 'pageshow']
+
+/**
+ * `key` es el nombre con el que se guarda: cada nombre es una partida distinta.
+ * `page` es la ventana, que avisa de lo que guardan las demás pestañas.
+ */
 export function createLocalRepository(
   storage: Pick<Storage, 'getItem' | 'setItem'>,
   key = SAVE_KEY,
+  page?: Pick<EventTarget, 'addEventListener' | 'removeEventListener'>,
 ): SaveRepository {
-  function readStored(): unknown {
+  // Lo último que ha leído o escrito esta pestaña; `undefined` si aún no ha cargado.
+  let known: string | null | undefined
+
+  /** Si se han borrado los datos no hay partida mejor que la abierta: no cuenta. */
+  function hasChangedOutside(): boolean {
     const text = storage.getItem(key)
+    return known !== undefined && text !== null && text !== known
+  }
+
+  function parseStored(text: string | null): unknown {
     const data = text === null ? null : parseJson(text)
 
     if (isNewerVersion(data)) {
@@ -136,15 +154,32 @@ export function createLocalRepository(
 
   return {
     async load() {
-      const data = readStored()
+      known = storage.getItem(key)
+      const data = parseStored(known)
 
       return isSaveData(data) ? data : createNewGame()
     },
 
     async save(data) {
       // Otra pestaña ya actualizada puede haber guardado con un formato más nuevo.
-      readStored()
-      storage.setItem(key, JSON.stringify(data))
+      parseStored(storage.getItem(key))
+      if (hasChangedOutside()) {
+        throw new StaleSaveError()
+      }
+
+      const text = JSON.stringify(data)
+      storage.setItem(key, text)
+      known = text
+    },
+
+    subscribe(onChange) {
+      function check() {
+        if (hasChangedOutside()) onChange()
+      }
+
+      CHECK_EVENTS.forEach((event) => page?.addEventListener(event, check))
+      return () =>
+        CHECK_EVENTS.forEach((event) => page?.removeEventListener(event, check))
     },
   }
 }
