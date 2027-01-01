@@ -52,6 +52,22 @@ export function ivysaur(
   }
 }
 
+export function wartortle(
+  now: number,
+  overrides: Partial<Creature> = {},
+): Creature {
+  const base = hatched('squirtle', now)
+  return {
+    ...base,
+    stage: 2,
+    level: 16,
+    nickname: 'Wartortle',
+    // A nivel 16 ya no quedan restos de cáscara del nacimiento.
+    needs: { ...base.needs, hygiene: 80 },
+    ...overrides,
+  }
+}
+
 export interface ScreenCase {
   /** Archivo de `src/ui/screens/`. */
   file: string
@@ -145,6 +161,14 @@ export const SCREENS: ScreenCase[] = [
     now: NOON,
     landmark: (page: Page) =>
       page.locator('[data-species="bulbasaur"][data-time-of-day="day"]'),
+  },
+  {
+    file: 'HomeScreen.tsx',
+    name: 'Casa de wartortle, de día',
+    save: playing(wartortle(NOON), NOON),
+    now: NOON,
+    landmark: (page: Page) =>
+      page.locator('[data-species="squirtle"][data-time-of-day="day"]'),
   },
   {
     file: 'UpdateScreen.tsx',

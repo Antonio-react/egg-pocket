@@ -198,6 +198,9 @@ export const PET_HEAD_ZONE_BY_STAGE: Partial<
   bulbasaur: {
     2: { x: 6, y: 31, width: 44, height: 33 },
   },
+  squirtle: {
+    2: { x: 20, y: 16, width: 36, height: 33 },
+  },
 }
 
 export function getPetHeadZone(species: SpeciesId, stage: Stage): PetHeadZone {
@@ -244,6 +247,12 @@ export const HUNGRY_BUBBLE_POSITION_BY_STAGE: Partial<
       curled: { right: 95, bottom: 56 },
     },
   },
+  squirtle: {
+    2: {
+      awake: { right: 86, bottom: 75 },
+      curled: { right: 87, bottom: 63 },
+    },
+  },
 }
 
 export function getHungryBubblePosition(
@@ -267,6 +276,9 @@ export const SLEEPING_ZZZ_ORIGIN_BY_STAGE: Partial<
 > = {
   bulbasaur: {
     2: { x: 20, y: 22 },
+  },
+  squirtle: {
+    2: { x: 46, y: 40 },
   },
 }
 
@@ -621,7 +633,7 @@ export const HOME_CREATURE_SIZE_CLASS: Readonly<Record<Stage, string>> = {
 
 /**
  * Dónde van las lágrimas de las evoluciones por capas. El agua se apoya en el borde
- * de abajo de cada ojo. De momento, solo Ivysaur (#25).
+ * de abajo de cada ojo.
  */
 export const CREATURE_TEARS_POSITION: Partial<
   Record<SpeciesId, Partial<Record<Stage, CreatureTearsSpec>>>
@@ -630,6 +642,12 @@ export const CREATURE_TEARS_POSITION: Partial<
     2: {
       left: { left: 6.6, top: 51.3, width: 8.3 },
       right: { left: 25.4, top: 50.3, width: 14.2 },
+    },
+  },
+  squirtle: {
+    2: {
+      left: { left: 20.4, top: 30.2, width: 7.4 },
+      right: { left: 38.0, top: 32.0, width: 11.4 },
     },
   },
 }
@@ -672,6 +690,32 @@ export function getBulbasaurEatVines(stage: Stage): BulbasaurEatVines {
   return BULBASAUR_EAT_VINES_BY_STAGE[stage] ?? BULBASAUR_EAT_VINES
 }
 
+/** Posición, tamaño y rotación de la baya en las manos para evoluciones por capas. */
+export interface HandEatBerrySpec {
+  readonly center: BoxPoint
+  readonly size: number
+  readonly rotateDeg: number
+}
+
+export const HAND_EAT_BERRY_BY_STAGE: Partial<
+  Record<SpeciesId, Partial<Record<Stage, HandEatBerrySpec>>>
+> = {
+  squirtle: {
+    2: {
+      center: { x: 30.0, y: 51.5 },
+      size: 25,
+      rotateDeg: 0,
+    },
+  },
+}
+
+export function getHandEatBerry(
+  species: SpeciesId,
+  stage: Stage,
+): HandEatBerrySpec | null {
+  return HAND_EAT_BERRY_BY_STAGE[species]?.[stage] ?? null
+}
+
 /** Miguita que salta al morder: sale de `x`, `y` (% del recuadro) y se mueve `dx`, `dy` px. */
 export interface EatCrumb extends BoxPoint {
   readonly dx: number
@@ -684,6 +728,14 @@ const HAND_EAT_CRUMBS: readonly EatCrumb[] = [
   { x: 42, y: 42, dx: 12, dy: -20, delay: 0.08 },
   { x: 38, y: 46, dx: -8, dy: 8, delay: 0.14 },
   { x: 44, y: 44, dx: 14, dy: 6, delay: 0.2 },
+]
+
+/** Miguitas de Wartortle: salen del borde superior de la baya en sus manos y caen sin pasar por los ojos. */
+const WARTORTLE_EAT_CRUMBS: readonly EatCrumb[] = [
+  { x: 25, y: 44, dx: -14, dy: 14, delay: 0 },
+  { x: 33, y: 44, dx: 16, dy: 12, delay: 0.08 },
+  { x: 24, y: 47, dx: -10, dy: 22, delay: 0.14 },
+  { x: 34, y: 46, dx: 14, dy: 24, delay: 0.2 },
 ]
 
 /**
@@ -702,6 +754,7 @@ export function getEatCrumbs(
   species: SpeciesId,
   stage: Stage,
 ): readonly EatCrumb[] {
+  if (species === 'squirtle' && stage === 2) return WARTORTLE_EAT_CRUMBS
   if (species !== 'bulbasaur') return HAND_EAT_CRUMBS
   const { berryHold } = getBulbasaurEatVines(stage)
   return VINE_EAT_CRUMBS.map((crumb) => ({

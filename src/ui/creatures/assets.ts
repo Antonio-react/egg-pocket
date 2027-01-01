@@ -2,6 +2,7 @@ import berryBulbasaurBitten from '../../assets/creatures/berry-bulbasaur-bitten.
 import berryBulbasaurLast from '../../assets/creatures/berry-bulbasaur-last.webp'
 import berryBulbasaurWhole from '../../assets/creatures/berry-bulbasaur-whole.webp'
 import berryCharmanderWhole from '../../assets/creatures/berry-charmander-whole.webp'
+import berrySquirtleBitten from '../../assets/creatures/berry-squirtle-bitten.webp'
 import berrySquirtleWhole from '../../assets/creatures/berry-squirtle-whole.webp'
 import bulbasaurDirty from '../../assets/creatures/bulbasaur-dirty.webp'
 import bulbasaurEatBiteDirty from '../../assets/creatures/bulbasaur-eat-bite-dirty.webp'
@@ -83,6 +84,20 @@ import squirtleSleeping from '../../assets/creatures/squirtle-sleeping.webp'
 // Sin `?no-inline`, Vite las metería en el código por pesar poco y las bajaría todo el mundo.
 import tearsLeft from '../../assets/creatures/tears-left.webp?no-inline'
 import tearsRight from '../../assets/creatures/tears-right.webp?no-inline'
+import wartortleBodyEating from '../../assets/creatures/wartortle-body-eating.webp'
+import wartortleBodySleeping from '../../assets/creatures/wartortle-body-sleeping.webp'
+import wartortleBodyStanding from '../../assets/creatures/wartortle-body-standing.webp'
+import wartortleBodyWorried from '../../assets/creatures/wartortle-body-worried.webp'
+import wartortleFaceDirty from '../../assets/creatures/wartortle-face-dirty.webp'
+import wartortleFaceEatBite from '../../assets/creatures/wartortle-face-eat-bite.webp'
+import wartortleFaceEatChew from '../../assets/creatures/wartortle-face-eat-chew.webp'
+import wartortleFaceHappy from '../../assets/creatures/wartortle-face-happy.webp'
+// Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
+import wartortleFacePeeking from '../../assets/creatures/wartortle-face-peeking.webp?no-inline'
+import wartortleMudEating from '../../assets/creatures/wartortle-mud-eating.webp'
+import wartortleMudSleeping from '../../assets/creatures/wartortle-mud-sleeping.webp'
+import wartortleMudStanding from '../../assets/creatures/wartortle-mud-standing.webp'
+import wartortleMudWorried from '../../assets/creatures/wartortle-mud-worried.webp'
 import type { CreaturePose, SpeciesId, Stage } from '../../game/types.ts'
 import { resolveAvailableStage } from './metadata.ts'
 
@@ -179,6 +194,7 @@ export interface LayeredCreatureAssetSet {
     readonly standing: string
     readonly worried: string
     readonly sleeping: string
+    readonly eating?: string
   }
   readonly faces: {
     readonly happy: string
@@ -191,6 +207,7 @@ export interface LayeredCreatureAssetSet {
     readonly standing: string
     readonly worried: string
     readonly sleeping: string
+    readonly eating?: string
   }
 }
 
@@ -202,8 +219,9 @@ export interface CreatureVisualLayers {
 }
 
 /**
- * Evoluciones compuestas por capas (#25): 3 cuerpos, 5 caras y 3 capas de barro
- * a medida (+ lágrimas SVG reutilizables). Los bebés (fase 1) conservan sus sprites completos.
+ * Evoluciones compuestas por capas (#25): 3 cuerpos (+1 extra comiendo si coge
+ * la baya con las manos), 5 caras y su barro a medida (+ lágrimas reutilizables).
+ * Los bebés (fase 1) conservan sus sprites completos.
  */
 export const LAYERED_CREATURE_ASSETS: Partial<
   Record<SpeciesId, Partial<Record<2 | 3, LayeredCreatureAssetSet>>>
@@ -226,6 +244,29 @@ export const LAYERED_CREATURE_ASSETS: Partial<
         standing: ivysaurMudStanding,
         worried: ivysaurMudWorried,
         sleeping: ivysaurMudSleeping,
+      },
+    },
+  },
+  squirtle: {
+    2: {
+      bodies: {
+        standing: wartortleBodyStanding,
+        worried: wartortleBodyWorried,
+        sleeping: wartortleBodySleeping,
+        eating: wartortleBodyEating,
+      },
+      faces: {
+        happy: wartortleFaceHappy,
+        dirty: wartortleFaceDirty,
+        eatBite: wartortleFaceEatBite,
+        eatChew: wartortleFaceEatChew,
+        peeking: wartortleFacePeeking,
+      },
+      mud: {
+        standing: wartortleMudStanding,
+        worried: wartortleMudWorried,
+        sleeping: wartortleMudSleeping,
+        eating: wartortleMudEating,
       },
     },
   },
@@ -281,11 +322,13 @@ export function getEatCreatureLayers(
   stage: Stage,
   pose: 'bite' | 'chew' | 'happy',
   dirty: boolean,
+  holdingBerry = false,
 ): CreatureVisualLayers | null {
   if (stage === 1) return null
   const set = LAYERED_CREATURE_ASSETS[species]?.[stage]
   if (!set) return null
 
+  const eatingBody = holdingBerry ? set.bodies.eating : undefined
   const face =
     pose === 'bite'
       ? set.faces.eatBite
@@ -293,9 +336,13 @@ export function getEatCreatureLayers(
         ? set.faces.eatChew
         : set.faces.happy
   return {
-    body: set.bodies.standing,
+    body: eatingBody ?? set.bodies.standing,
     face,
-    mud: dirty ? set.mud.standing : undefined,
+    mud: dirty
+      ? eatingBody !== undefined
+        ? (set.mud.eating ?? set.mud.standing)
+        : set.mud.standing
+      : undefined,
   }
 }
 
@@ -397,6 +444,7 @@ export const BERRY_ASSETS: Readonly<Record<SpeciesId, BerryAssetSet>> = {
   },
   squirtle: {
     whole: berrySquirtleWhole,
+    bitten: berrySquirtleBitten,
   },
 }
 
@@ -465,13 +513,18 @@ export function preloadCareAssets(species?: SpeciesId, stage: Stage = 1): void {
   if (!species) return
   const berry = BERRY_ASSETS[species]
   preloadUrl(berry.whole)
-  if (berry.bitten) preloadUrl(berry.bitten)
-  if (berry.last) preloadUrl(berry.last)
+  // En fase 1, Charmander y Squirtle ya llevan la baya mordida dentro de sus sprites de comer.
+  if (stage !== 1 || species === 'bulbasaur') {
+    if (berry.bitten) preloadUrl(berry.bitten)
+    if (berry.last) preloadUrl(berry.last)
+  }
   if (stage !== 1) {
     const layered = LAYERED_CREATURE_ASSETS[species]?.[stage]
     if (layered) {
       preloadUrl(layered.bodies.standing)
+      if (layered.bodies.eating) preloadUrl(layered.bodies.eating)
       preloadUrl(layered.mud.standing)
+      if (layered.mud.eating) preloadUrl(layered.mud.eating)
       preloadUrl(layered.faces.eatBite)
       preloadUrl(layered.faces.eatChew)
       preloadUrl(layered.faces.happy)

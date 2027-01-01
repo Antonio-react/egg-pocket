@@ -85,6 +85,7 @@ describe('preloadGameAssets', () => {
 
     expect(urls).toContain('squirtle-sleeping')
     expect(urls).toContain('oak')
+    expect(urls).not.toContain('berry-squirtle-bitten')
     expect(urls.join()).not.toMatch(/campfire|egg-squirtle/)
   })
 
@@ -108,6 +109,24 @@ describe('preloadGameAssets', () => {
     expect(urls).toContain('tears-right')
     expect(urls.join()).not.toMatch(
       /bulbasaur-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)|eggshell-bulbasaur/,
+    )
+    expect(new Set(urls).size).toBe(urls.length)
+  })
+
+  it('con Wartortle (fase 2) solo adelanta sus piezas por capas y la baya mordida, sin sprites de bebé', async () => {
+    const urls = await loadedBy({ speciesId: 'squirtle', stage: 2, egg: null })
+
+    expect(urls).toContain('wartortle-body-standing')
+    expect(urls).toContain('wartortle-body-eating')
+    expect(urls).toContain('wartortle-face-eat-bite')
+    expect(urls).toContain('wartortle-mud-eating')
+    expect(urls).toContain('wartortle-mud-sleeping')
+    expect(urls).toContain('berry-squirtle-whole')
+    expect(urls).toContain('berry-squirtle-bitten')
+    expect(urls).toContain('tears-left')
+    expect(urls).toContain('tears-right')
+    expect(urls.join()).not.toMatch(
+      /squirtle-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)|eggshell-squirtle/,
     )
     expect(new Set(urls).size).toBe(urls.length)
   })
