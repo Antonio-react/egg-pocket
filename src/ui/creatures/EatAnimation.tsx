@@ -24,6 +24,7 @@ import {
   getEatDisplayMood,
   getEatStartMessage,
   getHandEatBerry,
+  getLayeredHeldBerrySrc,
   TYPE_SPARK_COLORS,
 } from './metadata.ts'
 
@@ -325,12 +326,13 @@ export function EatAnimation({
 
   // Baya subiendo en Charmander y Squirtle durante `appear` hacia sus manos.
   const showHandRisingBerry = !isBulbasaur && phase === 'appear'
+  const layeredHeldBerrySrc = getLayeredHeldBerrySrc(phase, berries)
   const showLayeredHeldBerry =
-    !isBulbasaur && holdingBerry && eatLayers !== null && handBerry !== null
-  const layeredHeldBerrySrc =
-    phase === 'chew1' || phase === 'bite2'
-      ? (berries.bitten ?? berries.whole)
-      : berries.whole
+    !isBulbasaur &&
+    holdingBerry &&
+    eatLayers !== null &&
+    handBerry !== null &&
+    layeredHeldBerrySrc !== null
 
   // Capa de la baya de Bulbasaur: ocupa todo el recuadro para que los % de su
   // `translate` sean % del recuadro. La baya está dibujada en la boca y se lleva
@@ -460,7 +462,7 @@ export function EatAnimation({
                     className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
                   />
                 ) : null}
-                {showLayeredHeldBerry && handBerry ? (
+                {showLayeredHeldBerry && handBerry && layeredHeldBerrySrc ? (
                   <img
                     src={layeredHeldBerrySrc}
                     alt=""
@@ -551,13 +553,14 @@ export function EatAnimation({
           } ${animated ? 'animate-eat-berry-rise-hand' : ''} ${nightFilterClass}`.trim()}
           style={
             handBerry
-              ? {
+              ? ({
                   left: `${handBerry.center.x - handBerry.size / 2}%`,
                   top: `${handBerry.center.y - handBerry.size / 2}%`,
                   width: `${handBerry.size}%`,
                   height: `${handBerry.size}%`,
                   transform: `rotate(${handBerry.rotateDeg}deg)`,
-                }
+                  '--berry-rotate': `${handBerry.rotateDeg}deg`,
+                } as CSSProperties & Record<'--berry-rotate', string>)
               : undefined
           }
         />

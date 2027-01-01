@@ -272,6 +272,8 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
     await waitDecoded(page)
     await waitPhase(page, 'chew1')
     await waitDecoded(page)
+    await waitPhase(page, 'bite2')
+    await waitDecoded(page)
     await expect(button(page, /^Comer/)).toBeVisible()
   })
 
@@ -308,6 +310,7 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
       'wartortle-mud-worried',
       'wartortle-mud-sleeping',
       'berry-squirtle-bitten',
+      'berry-squirtle-last',
       'tears-left',
       'tears-right',
       ...SPECIES.flatMap((species) => [

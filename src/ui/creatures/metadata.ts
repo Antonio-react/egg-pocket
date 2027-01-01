@@ -690,6 +690,21 @@ export function getBulbasaurEatVines(stage: Stage): BulbasaurEatVines {
   return BULBASAUR_EAT_VINES_BY_STAGE[stage] ?? BULBASAUR_EAT_VINES
 }
 
+/** Devuelve la baya que sostiene en las manos una evolución por capas en cada fase. */
+export function getLayeredHeldBerrySrc(
+  phase: EatPhase,
+  berries: {
+    readonly whole: string
+    readonly bitten?: string
+    readonly last?: string
+  },
+): string | null {
+  if (phase === 'bite1') return berries.whole
+  if (phase === 'chew1') return berries.bitten ?? berries.whole
+  if (phase === 'bite2') return berries.last ?? berries.bitten ?? berries.whole
+  return null
+}
+
 /** Posición, tamaño y rotación de la baya en las manos para evoluciones por capas. */
 export interface HandEatBerrySpec {
   readonly center: BoxPoint

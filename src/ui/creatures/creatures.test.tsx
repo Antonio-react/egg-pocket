@@ -48,6 +48,7 @@ import {
   getEatStartMessage,
   getHitCellsAtPoint,
   getHungryBubblePosition,
+  getLayeredHeldBerrySrc,
   getPetDisplayMood,
   getPetDoneMessage,
   getSleepingZzzOrigin,
@@ -164,6 +165,33 @@ describe('assets anime en WebP', () => {
     expect(noBerryChew?.mud).toContain('wartortle-mud-standing')
 
     expect(getBerryAssets('squirtle').bitten).toContain('berry-squirtle-bitten')
+    expect(getBerryAssets('squirtle').last).toContain('berry-squirtle-last')
+  })
+
+  it('en Wartortle usa los 3 dibujos de la baya Aranja y conserva --berry-rotate al subir', () => {
+    const appear = renderToStaticMarkup(
+      <EatAnimation
+        species="squirtle"
+        stage={2}
+        name="Wartortle"
+        onApply={() => {}}
+        onComplete={() => {}}
+      />,
+    )
+    expect(appear).toContain('--berry-rotate:0deg')
+    expect(appear).toContain('berry-squirtle-whole')
+
+    const berries = getBerryAssets('squirtle')
+    expect(getLayeredHeldBerrySrc('bite1', berries)).toContain(
+      'berry-squirtle-whole',
+    )
+    expect(getLayeredHeldBerrySrc('chew1', berries)).toContain(
+      'berry-squirtle-bitten',
+    )
+    expect(getLayeredHeldBerrySrc('bite2', berries)).toContain(
+      'berry-squirtle-last',
+    )
+    expect(getLayeredHeldBerrySrc('chew2', berries)).toBeNull()
   })
 
   it('en Wartortle, las miguitas caen desde la baya sin pasar por los ojos', () => {

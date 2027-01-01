@@ -3,6 +3,8 @@ import berryBulbasaurLast from '../../assets/creatures/berry-bulbasaur-last.webp
 import berryBulbasaurWhole from '../../assets/creatures/berry-bulbasaur-whole.webp'
 import berryCharmanderWhole from '../../assets/creatures/berry-charmander-whole.webp'
 import berrySquirtleBitten from '../../assets/creatures/berry-squirtle-bitten.webp'
+// Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
+import berrySquirtleLast from '../../assets/creatures/berry-squirtle-last.webp?no-inline'
 import berrySquirtleWhole from '../../assets/creatures/berry-squirtle-whole.webp'
 import bulbasaurDirty from '../../assets/creatures/bulbasaur-dirty.webp'
 import bulbasaurEatBiteDirty from '../../assets/creatures/bulbasaur-eat-bite-dirty.webp'
@@ -445,6 +447,7 @@ export const BERRY_ASSETS: Readonly<Record<SpeciesId, BerryAssetSet>> = {
   squirtle: {
     whole: berrySquirtleWhole,
     bitten: berrySquirtleBitten,
+    last: berrySquirtleLast,
   },
 }
 

@@ -86,6 +86,7 @@ describe('preloadGameAssets', () => {
     expect(urls).toContain('squirtle-sleeping')
     expect(urls).toContain('oak')
     expect(urls).not.toContain('berry-squirtle-bitten')
+    expect(urls).not.toContain('berry-squirtle-last')
     expect(urls.join()).not.toMatch(/campfire|egg-squirtle/)
   })
 
@@ -123,6 +124,7 @@ describe('preloadGameAssets', () => {
     expect(urls).toContain('wartortle-mud-sleeping')
     expect(urls).toContain('berry-squirtle-whole')
     expect(urls).toContain('berry-squirtle-bitten')
+    expect(urls).toContain('berry-squirtle-last')
     expect(urls).toContain('tears-left')
     expect(urls).toContain('tears-right')
     expect(urls.join()).not.toMatch(
