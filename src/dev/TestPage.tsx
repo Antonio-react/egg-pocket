@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import { SPECIES_LIST } from '../game/data/species.ts'
 import { getTimeOfDay } from '../game/timeOfDay.ts'
 import type { SaveData, TimeOfDay } from '../game/types.ts'
 import { APP_VERSION, hasSavedProgress } from '../storage/appVersion.ts'
@@ -8,9 +9,20 @@ import {
   RETRO_BUTTON_ENABLED_CLASS,
   RETRO_FRAME_CLASS,
 } from '../ui/components/metadata.ts'
+import { LAYERED_CREATURE_ASSETS } from '../ui/creatures/assets.ts'
 import { getNextMoment, TEST_MOMENTS } from './testClock.ts'
 import { getTestGameUrl } from './testGame.ts'
-import { advanceTime, clearPetCooldown, toggleTestStage } from './timeTravel.ts'
+import {
+  advanceTime,
+  clearPetCooldown,
+  placeTestJuvenile,
+  toggleTestStage,
+} from './timeTravel.ts'
+
+/** Juveniles que ya tienen dibujos. Las nuevas entran solas al añadir los suyos. */
+const JUVENILES = SPECIES_LIST.filter(
+  ({ id }) => LAYERED_CREATURE_ASSETS[id]?.[2] !== undefined,
+).map(({ id, stages }) => ({ id, name: stages[2].name }))
 
 const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
@@ -110,6 +122,7 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
   const [phone, setPhone] = useState<PhoneId>(() =>
     window.innerWidth < 500 ? 'full' : 'base',
   )
+  const gameRef = useRef<HTMLIFrameElement>(null)
   // Cada cambio de partida vuelve a abrir el juego, como al cerrar y abrir la app.
   const [round, setRound] = useState(0)
   const [notice, setNotice] = useState('')
@@ -247,6 +260,34 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
           </button>
         </div>
 
+        <div
+          role="group"
+          aria-labelledby="evolutions-title"
+          className="flex flex-col gap-1"
+        >
+          <h2 id="evolutions-title" className="text-sm font-bold">
+            Evoluciones
+          </h2>
+          <div className="flex gap-2">
+            {JUVENILES.map(({ id, name }) => (
+              <button
+                key={id}
+                type="button"
+                className={BUTTON_CLASS}
+                onClick={() => {
+                  void change(`${name}, en la casa.`, (save) =>
+                    placeTestJuvenile(save, id, Date.now()),
+                  )
+                  // Baja hasta el juego, para verlo entero a su tamaño.
+                  gameRef.current?.scrollIntoView()
+                }}
+              >
+                {name}
+              </button>
+            ))}
+          </div>
+        </div>
+
         <label className="flex flex-col gap-1 text-sm font-bold">
           Tamaño del móvil
           <select
@@ -270,12 +311,14 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
 
       <iframe
         key={round}
+        ref={gameRef}
         title="El juego"
         src={getTestGameUrl(moment, skipIntro)}
         className={
           size
             ? 'box-content rounded-[28px] border-8 border-[#191b29] bg-[#2b2b2e]'
-            : 'h-[85dvh] w-full rounded-xl border-4 border-[#191b29] bg-[#2b2b2e]'
+            : // Sin marco y de lado a lado: todo sale al tamaño que tiene en el juego.
+              '-mx-3 h-dvh w-[calc(100%+1.5rem)] bg-[#2b2b2e]'
         }
         width={size?.width}
         height={size?.height}

@@ -2,8 +2,16 @@
  * Herramientas de la página de pruebas (`?pruebas`): cambian la partida guardada
  * para ver en un momento lo que en el juego tarda horas. No forman parte del juego.
  */
+import { createCreature, hatchCreature } from '../game/creature.ts'
 import { getSpeciesStage } from '../game/data/species.ts'
-import type { Creature, SaveData, Stage, Timestamp } from '../game/types.ts'
+import { HATCH_DURATION_MS } from '../game/egg.ts'
+import type {
+  Creature,
+  SaveData,
+  SpeciesId,
+  Stage,
+  Timestamp,
+} from '../game/types.ts'
 
 function shift(time: Timestamp, ms: number): Timestamp {
   return time - ms
@@ -62,6 +70,43 @@ export function clearPetCooldown(save: SaveData): SaveData {
     creature: {
       ...save.creature,
       needs: { ...save.creature.needs, lastPettedAt: null },
+    },
+  }
+}
+
+/** Barras de las casas de prueba: está normal y se puede comer, limpiar y mimar. */
+const TEST_JUVENILE_NEED = 60
+
+/**
+ * Pone en la casa la juvenil de una especie (Ivysaur, Charmeleon…), sin pasar por
+ * el huevo ni por los niveles. Si no había nombre de jugador, pone uno.
+ */
+export function placeTestJuvenile(
+  save: SaveData,
+  speciesId: SpeciesId,
+  now: Timestamp,
+): SaveData {
+  const stage = getSpeciesStage(speciesId, 2)
+  const born = hatchCreature(
+    createCreature('test', speciesId, now - HATCH_DURATION_MS),
+    now,
+  )
+
+  return {
+    ...save,
+    playerName: save.playerName ?? 'Pruebas',
+    lastVisitAt: now,
+    creature: {
+      ...born,
+      stage: 2,
+      level: stage.minLevel,
+      nickname: stage.name,
+      needs: {
+        ...born.needs,
+        satiety: TEST_JUVENILE_NEED,
+        hygiene: TEST_JUVENILE_NEED,
+        happiness: TEST_JUVENILE_NEED,
+      },
     },
   }
 }

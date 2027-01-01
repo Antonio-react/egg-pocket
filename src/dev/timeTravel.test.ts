@@ -7,7 +7,12 @@ import {
   pet,
 } from '../game/needs.ts'
 import type { SaveData } from '../game/types.ts'
-import { advanceTime, clearPetCooldown, toggleTestStage } from './timeTravel.ts'
+import {
+  advanceTime,
+  clearPetCooldown,
+  placeTestJuvenile,
+  toggleTestStage,
+} from './timeTravel.ts'
 
 const NOW = 1_800_000_000_000
 const HOUR = 60 * 60 * 1000
@@ -144,6 +149,50 @@ describe('clearPetCooldown', () => {
     const save = saveWith(null)
 
     expect(clearPetCooldown(save)).toBe(save)
+  })
+})
+
+describe('placeTestJuvenile', () => {
+  it.each([
+    ['bulbasaur', 'Ivysaur'],
+    ['charmander', 'Charmeleon'],
+    ['squirtle', 'Wartortle'],
+  ] as const)(
+    'desde cero, pone la juvenil de %s en la casa con su nombre',
+    (speciesId, name) => {
+      const empty = { ...saveWith(null), playerName: null, lastVisitAt: null }
+      const save = placeTestJuvenile(empty, speciesId, NOW)
+
+      expect(save.playerName).toBe('Pruebas')
+      // Visita reciente: sale la casa directamente, sin el saludo de Oak.
+      expect(save.lastVisitAt).toBe(NOW)
+      expect(save.creature).toMatchObject({
+        speciesId,
+        stage: 2,
+        level: 16,
+        nickname: name,
+        egg: null,
+      })
+    },
+  )
+
+  it('se puede comer, limpiar y mimar nada más abrirla', () => {
+    const { creature } = placeTestJuvenile(saveWith(null), 'charmander', NOW)
+
+    expect(creature && getCurrentNeeds(creature.needs, NOW)).toMatchObject({
+      satiety: 60,
+      hygiene: 60,
+      happiness: 60,
+    })
+    expect(creature && getPetCooldownRemainingMs(creature.needs, NOW)).toBe(0)
+  })
+
+  it('cambia la criatura que hubiera y conserva el nombre del jugador', () => {
+    const before = saveWith(createCreature('c1', 'squirtle', NOW))
+    const save = placeTestJuvenile(before, 'bulbasaur', NOW)
+
+    expect(save.playerName).toBe('Ana')
+    expect(save.creature?.speciesId).toBe('bulbasaur')
   })
 })
 

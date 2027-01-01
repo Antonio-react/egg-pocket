@@ -1,5 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { SPECIES_LIST } from '../game/data/species.ts'
+import { LAYERED_CREATURE_ASSETS } from '../ui/creatures/assets.ts'
 import type { SaveRepository } from '../storage/SaveRepository.ts'
 import { getTestGameUrl } from './testGame.ts'
 import { TestPage } from './TestPage.tsx'
@@ -50,10 +52,23 @@ describe('TestPage', () => {
       'Día Tarde Noche',
       'Cambiar fase (bebé / juvenil)',
       'Simular actualización',
+      // Cada juvenil con dibujos entra sola: no hay que tocar esta lista.
+      ...SPECIES_LIST.filter(
+        ({ id }) => LAYERED_CREATURE_ASSETS[id]?.[2] !== undefined,
+      ).map(({ stages }) => stages[2].name),
     ])
     for (const button of buttons) {
       expect(button).toContain('min-h-12 w-full')
     }
+  })
+
+  it('tiene un apartado «Evoluciones» con las juveniles que ya hay', () => {
+    vi.stubGlobal('window', { innerWidth: 390 })
+    const html = renderToStaticMarkup(<TestPage repository={repository} />)
+    const section = html.slice(html.indexOf('Evoluciones'))
+
+    expect(section).toContain('>Ivysaur</button>')
+    expect(section).toContain('>Charmeleon</button>')
   })
 
   it('empieza con la hora real y marca el momento del día en el que está', () => {
