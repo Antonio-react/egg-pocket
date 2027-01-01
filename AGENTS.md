@@ -100,8 +100,11 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Píxel a píxel:** se amplía cada dibujo al menos 4 veces, sin suavizar, y se recorre entero, sobre todo los bordes y las uniones entre capas. No puede haber motas, rayas, contornos dobles, bordes dentados ni restos de otro color. Lo que no cambia entre dos posturas, como las patas y la cola de pie y comiendo, tiene que coincidir.
   - **Fotograma a fotograma:** se para cada animación (comer, limpiar, mimar, dormir, llorar y los cambios de un estado a otro) y se mira cada fotograma ampliado, al lado de sus otras posturas y del oficial. Ningún detalle puede cambiar, partirse, moverse de sitio ni desaparecer de golpe.
   - **En su sitio:** se mira también sobre un fondo liso de un color fuerte, donde se ven los restos blancos o transparentes, y en la casa, a su tamaño real, de día, de tarde y de noche, en iPhone y en Android.
+  - **Mismo tamaño en todas las posturas:** se miden la cabeza y el cuerpo, no se calcula a ojo. Al cambiar de postura, la criatura no puede crecer, encoger ni dar un salto.
+  - **Al arreglar un fallo,** se busca también en las demás posturas y capas, y se vuelve a mirar el dibujo entero: un arreglo puede dejar restos o cortes nuevos. Se arregla en el original y se comprime una sola vez.
+  - **Las demás criaturas no cambian.** Si se toca algo que comparten, como la animación de comer, se comprueba que las otras siguen igual.
   - **Si algo se cambia a propósito,** se dice en la PR y por qué.
-  - **En la PR,** una foto con el oficial y todas las posturas juntas.
+  - **En la PR,** una foto con el oficial y todas las posturas juntas, y una lista de lo que se ha mirado y lo que no.
   - **Ejemplo:** el primer Wartortle tenía en triste la cola y la barriga de Squirtle, y los ojos demasiado redondos (#168).
 - **Todo está listo antes de que se vea.** Vale para todo el juego: pantallas, cuidados, evoluciones, minijuegos, combates y vitrina. Nada puede salir tarde, a trozos o con un color raro en medio.
   - **Se calcula antes de programarlo:** qué dibujos, letras y código hacen falta, desde qué pantalla se llega y cuánto tiempo hay para bajarlos. Se explica en la PR.
