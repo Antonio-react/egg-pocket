@@ -96,6 +96,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Entre sus posturas:** de pie, comiendo, triste y dormida es la misma criatura. No cambian las uñas, la cola, las líneas ni los colores. Solo cambian la postura y la expresión.
   - **Con las de su misma fase:** tienen el mismo aire. Por ejemplo, las evoluciones tienen la mirada más seria que las crías.
   - **Capas:** cada una lleva solo lo suyo. La del barro, solo barro, sin trozos de piel ni de contorno. Se mira cada estado montado, también sucio y comiendo, y en movimiento.
+  - **Píxel a píxel:** se amplía cada dibujo al menos 4 veces, sin suavizar, y se recorre entero, sobre todo los bordes y las uniones entre capas. No puede haber motas, rayas, contornos dobles, bordes dentados ni restos de otro color. Lo que no cambia entre dos posturas, como las patas y la cola de pie y comiendo, tiene que coincidir.
   - **Fotograma a fotograma:** se para cada animación (comer, limpiar, mimar, dormir, llorar y los cambios de un estado a otro) y se mira cada fotograma ampliado, al lado de sus otras posturas y del oficial. Ningún detalle puede cambiar, partirse, moverse de sitio ni desaparecer de golpe.
   - **Si algo se cambia a propósito,** se dice en la PR y por qué.
   - **En la PR,** una foto con el oficial y todas las posturas juntas.
