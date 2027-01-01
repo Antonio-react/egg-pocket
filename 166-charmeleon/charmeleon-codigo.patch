@@ -1,0 +1,192 @@
+diff --git a/e2e/assets.e2e.ts b/e2e/assets.e2e.ts
+index 7839eba..8c0321e 100644
+--- a/e2e/assets.e2e.ts
++++ b/e2e/assets.e2e.ts
+@@ -307,6 +307,7 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
+       'charmeleon-face-peeking',
+       'charmeleon-mud-standing',
+       'charmeleon-mud-eating',
++      'charmeleon-hands-eating-dirty',
+       'charmeleon-mud-worried',
+       'charmeleon-mud-sleeping',
+       'berry-charmander-bitten',
+diff --git a/src/ui/creatures/EatAnimation.tsx b/src/ui/creatures/EatAnimation.tsx
+index f929a95..18afaa1 100644
+--- a/src/ui/creatures/EatAnimation.tsx
++++ b/src/ui/creatures/EatAnimation.tsx
+@@ -483,6 +483,17 @@ export function EatAnimation({
+                     }}
+                   />
+                 ) : null}
++                {showLayeredHeldBerry && eatLayers.hands ? (
++                  <img
++                    src={eatLayers.hands}
++                    alt=""
++                    aria-hidden="true"
++                    data-layer="creature-hands"
++                    draggable={false}
++                    decoding="async"
++                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
++                  />
++                ) : null}
+               </>
+             ) : isCharmander ? (
+               <CharmanderSprite
+diff --git a/src/ui/creatures/SadTears.tsx b/src/ui/creatures/SadTears.tsx
+index aa42531..6287db7 100644
+--- a/src/ui/creatures/SadTears.tsx
++++ b/src/ui/creatures/SadTears.tsx
+@@ -30,7 +30,7 @@ export function SadTears({ species, stage, timeOfDay = 'day' }: SadTearsProps) {
+       className={`pointer-events-none absolute inset-0 ${nightFilterClass}`.trim()}
+     >
+       {EYES.map((eye) => {
+-        const { left, top, width } = tears[eye]
++        const { left, top, width, clipPath } = tears[eye]
+         return (
+           <img
+             key={eye}
+@@ -39,7 +39,12 @@ export function SadTears({ species, stage, timeOfDay = 'day' }: SadTearsProps) {
+             draggable={false}
+             decoding="async"
+             className="absolute h-auto max-w-none"
+-            style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}
++            style={{
++              left: `${left}%`,
++              top: `${top}%`,
++              width: `${width}%`,
++              clipPath,
++            }}
+           />
+         )
+       })}
+diff --git a/src/ui/creatures/assets.ts b/src/ui/creatures/assets.ts
+index 2de5a19..0a48764 100644
+--- a/src/ui/creatures/assets.ts
++++ b/src/ui/creatures/assets.ts
+@@ -55,6 +55,8 @@ import charmeleonFaceEatChew from '../../assets/creatures/charmeleon-face-eat-ch
+ import charmeleonFaceHappy from '../../assets/creatures/charmeleon-face-happy.webp'
+ // Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
+ import charmeleonFacePeeking from '../../assets/creatures/charmeleon-face-peeking.webp?no-inline'
++import charmeleonHandsEatingDirty from '../../assets/creatures/charmeleon-hands-eating-dirty.webp'
++import charmeleonHandsEating from '../../assets/creatures/charmeleon-hands-eating.webp'
+ import charmeleonMudEating from '../../assets/creatures/charmeleon-mud-eating.webp'
+ import charmeleonMudSleeping from '../../assets/creatures/charmeleon-mud-sleeping.webp'
+ import charmeleonMudStanding from '../../assets/creatures/charmeleon-mud-standing.webp'
+@@ -211,12 +213,16 @@ export interface LayeredCreatureAssetSet {
+     readonly sleeping: string
+     readonly eating?: string
+   }
++  /** Solo las garras, para pintarlas por delante de la baya (limpias y con barro). */
++  readonly hands?: { readonly clean: string; readonly dirty: string }
+ }
+ 
+ export interface CreatureVisualLayers {
+   readonly body: string
+   readonly face?: string
+   readonly mud?: string
++  /** Garras que van por delante de la baya, solo mientras la sostiene. */
++  readonly hands?: string
+   readonly tears?: boolean
+ }
+ 
+@@ -270,6 +276,10 @@ export const LAYERED_CREATURE_ASSETS: Partial<
+         sleeping: charmeleonMudSleeping,
+         eating: charmeleonMudEating,
+       },
++      hands: {
++        clean: charmeleonHandsEating,
++        dirty: charmeleonHandsEatingDirty,
++      },
+     },
+   },
+ }
+@@ -345,6 +355,12 @@ export function getEatCreatureLayers(
+         ? (set.mud.eating ?? set.mud.standing)
+         : set.mud.standing
+       : undefined,
++    hands:
++      eatingBody === undefined
++        ? undefined
++        : dirty
++          ? set.hands?.dirty
++          : set.hands?.clean,
+   }
+ }
+ 
+@@ -528,6 +544,10 @@ export function preloadCareAssets(species?: SpeciesId, stage: Stage = 1): void {
+       if (layered.bodies.eating) preloadUrl(layered.bodies.eating)
+       preloadUrl(layered.mud.standing)
+       if (layered.mud.eating) preloadUrl(layered.mud.eating)
++      if (layered.hands) {
++        preloadUrl(layered.hands.clean)
++        preloadUrl(layered.hands.dirty)
++      }
+       preloadUrl(layered.faces.eatBite)
+       preloadUrl(layered.faces.eatChew)
+       preloadUrl(layered.faces.happy)
+diff --git a/src/ui/creatures/creatures.test.tsx b/src/ui/creatures/creatures.test.tsx
+index 599fcc7..20e609d 100644
+--- a/src/ui/creatures/creatures.test.tsx
++++ b/src/ui/creatures/creatures.test.tsx
+@@ -160,6 +160,9 @@ describe('assets anime en WebP', () => {
+     expect(holdBite?.body).toContain('charmeleon-body-eating')
+     expect(holdBite?.face).toContain('charmeleon-face-eat-bite')
+     expect(holdBite?.mud).toContain('charmeleon-mud-eating')
++    expect(holdBite?.hands).toContain('charmeleon-hands-eating-dirty')
++    const holdClean = getEatCreatureLayers('charmander', 2, 'bite', false, true)
++    expect(holdClean?.hands).toMatch(/charmeleon-hands-eating(?!-dirty)/)
+ 
+     const noBerryChew = getEatCreatureLayers(
+       'charmander',
+@@ -171,6 +174,7 @@ describe('assets anime en WebP', () => {
+     expect(noBerryChew?.body).toContain('charmeleon-body-standing')
+     expect(noBerryChew?.face).toContain('charmeleon-face-eat-chew')
+     expect(noBerryChew?.mud).toContain('charmeleon-mud-standing')
++    expect(noBerryChew?.hands).toBeUndefined()
+ 
+     expect(getBerryAssets('charmander').bitten).toContain(
+       'berry-charmander-bitten',
+diff --git a/src/ui/creatures/metadata.ts b/src/ui/creatures/metadata.ts
+index 8c34f93..79a3cc8 100644
+--- a/src/ui/creatures/metadata.ts
++++ b/src/ui/creatures/metadata.ts
+@@ -721,6 +721,8 @@ export interface TearPosition {
+   readonly left: number
+   readonly top: number
+   readonly width: number
++  /** Recorte (`clip-path`), si otra parte de la cara tapa la lágrima. */
++  readonly clipPath?: string
+ }
+ 
+ export interface CreatureTearsSpec {
+@@ -754,8 +756,15 @@ export const CREATURE_TEARS_POSITION: Partial<
+   },
+   charmander: {
+     2: {
+-      left: { left: 26.0, top: 26.6, width: 5.8 },
+-      right: { left: 37.8, top: 26.0, width: 9.8 },
++      left: {
++        left: 26.9,
++        top: 26.6,
++        width: 3.7,
++        // El morro sobresale: la gota cae por detrás y solo se ve el agua del ojo.
++        clipPath:
++          'polygon(0% 0%, 78.8% 0%, 71.6% 8.2%, 56.8% 24.6%, 36.5% 40.6%, 16.2% 51.9%, 0.0% 60.6%)',
++      },
++      right: { left: 37.7, top: 26.3, width: 9.3 },
+     },
+   },
+ }
+diff --git a/src/ui/preload.test.ts b/src/ui/preload.test.ts
+index 75b997a..288d025 100644
+--- a/src/ui/preload.test.ts
++++ b/src/ui/preload.test.ts
+@@ -125,6 +125,8 @@ describe('preloadGameAssets', () => {
+     expect(urls).toContain('charmeleon-body-eating')
+     expect(urls).toContain('charmeleon-face-eat-bite')
+     expect(urls).toContain('charmeleon-mud-eating')
++    expect(urls).toContain('charmeleon-hands-eating')
++    expect(urls).toContain('charmeleon-hands-eating-dirty')
+     expect(urls).toContain('charmeleon-mud-sleeping')
+     expect(urls).toContain('berry-charmander-whole')
+     expect(urls).toContain('berry-charmander-bitten')
