@@ -180,7 +180,7 @@ describe('HomeScreen', () => {
     expect(renderHome(creature, at(14))).toContain('data-pose="normal"')
   })
 
-  it('escala el cuadro de la criatura según su fase (#25: 43 %, 50 % y 80 %)', () => {
+  it('escala el cuadro de la criatura según su fase (#25: 43 %, 50 %, 80 % y 80 %)', () => {
     const baby = newborn(DAY)
     const juvenile: Creature = {
       ...baby,
@@ -194,9 +194,11 @@ describe('HomeScreen', () => {
       stage: 3,
       nickname: 'Venusaur',
     }
+    const mega: Creature = { ...adult, stage: 4, nickname: 'Mega-Venusaur' }
 
     expect(renderHome(baby, DAY)).toContain('w-[43cqw] aspect-square')
     expect(renderHome(juvenile, DAY)).toContain('w-[50cqw] aspect-square')
     expect(renderHome(adult, DAY)).toContain('w-[80cqw] aspect-square')
+    expect(renderHome(mega, DAY)).toContain('w-[80cqw] aspect-square')
   })
 })

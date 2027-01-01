@@ -7,30 +7,30 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 
 ## Raíz
 
-| Ruta                                               | Estado | Para qué                                                                                                                                                     |
-| -------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `AGENTS.md`                                        | ✅     | Reglas comunes para IA y personas                                                                                                                            |
-| `CLAUDE.md`                                        | ✅     | Importa `AGENTS.md` (Claude Code lee este archivo)                                                                                                           |
-| `PROJECT_STRUCTURE.md`                             | ✅     | Este mapa                                                                                                                                                    |
-| `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                                                                      |
-| `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                                                                   |
-| `playwright.config.ts`                             | ✅     | Los móviles en los que se prueban las pantallas (`npm run test:e2e`)                                                                                         |
-| `e2e/`                                             | ✅     | Pruebas en la app (imitada): intro, franja, actualización, service worker, energía, partida, hora, datos, dibujos, carga, adelantos. Pantallas: `screens.ts` |
-| `build/appVersion.ts`                              | ✅     | Calcula en el build el hash de versión del juego (excluye docs, tests, `src/dev/` y `Gallery.tsx`)                                                           |
-| `build/serviceWorkerPlugin.ts`                     | ✅     | Plugin de build que genera `dist/sw.js` (IIFE) con la versión, el shell mínimo y los `/assets/*` vigentes del juego                                          |
-| `index.html`                                       | ✅     | Punto de entrada de Vite. Enlaza el manifest, el icono del iPhone y el color de la barra                                                                     |
-| `README.md`                                        | ✅     | Presentación del proyecto                                                                                                                                    |
-| `package-lock.json`                                | ✅     | Versiones exactas de las dependencias (lo usa `npm ci`)                                                                                                      |
-| `.gitignore`                                       | ✅     | Archivos que Git ignora (`node_modules`, `dist`, `.env`...)                                                                                                  |
-| `.gitattributes`                                   | ✅     | Reglas de Git para los finales de línea                                                                                                                      |
-| `.oxlintrc.json`                                   | ✅     | Configuración del linter (oxlint)                                                                                                                            |
-| `.prettierrc`                                      | ✅     | Configuración de Prettier                                                                                                                                    |
-| `.prettierignore`                                  | ✅     | Archivos que Prettier no formatea                                                                                                                            |
-| `wrangler.jsonc`                                   | ✅     | Configuración de Cloudflare Workers (assets estáticos y previews por PR)                                                                                     |
-| `.github/workflows/ci.yml`                         | ✅     | CI: formato, lint, tipos, tests, build y pantallas en cada PR y push a `main`                                                                                |
-| `public/`                                          | ✅     | Iconos de la PWA (`apple-touch-icon`, `icon-192`, `icon-512`, `icon-maskable-512`) y la pestaña (`favicon-96`)                                               |
-| `public/manifest.webmanifest`                      | ✅     | PWA: nombre, iconos, colores y cómo se abre al instalarla. `src/pwa.test.ts` lo comprueba junto con `index.html`                                             |
-| `public/_headers`                                  | ✅     | Cloudflare: `/assets/` inmutable; `/`, `/index.html`, `/sw.js` y `/manifest.webmanifest` con `no-cache`                                                      |
+| Ruta                                               | Estado | Para qué                                                                                                                                                          |
+| -------------------------------------------------- | ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AGENTS.md`                                        | ✅     | Reglas comunes para IA y personas                                                                                                                                 |
+| `CLAUDE.md`                                        | ✅     | Importa `AGENTS.md` (Claude Code lee este archivo)                                                                                                                |
+| `PROJECT_STRUCTURE.md`                             | ✅     | Este mapa                                                                                                                                                         |
+| `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                                                                           |
+| `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                                                                        |
+| `playwright.config.ts`                             | ✅     | Los móviles en los que se prueban las pantallas (`npm run test:e2e`)                                                                                              |
+| `e2e/`                                             | ✅     | Pruebas en la app imitada: intro, franja, actualización, sin conexión, hora, datos, energía, partida, pestañas, dibujos, capas, carga, adelantos. En `screens.ts` |
+| `build/appVersion.ts`                              | ✅     | Calcula en el build el hash de versión del juego (excluye docs, tests, `src/dev/` y `Gallery.tsx`)                                                                |
+| `build/serviceWorkerPlugin.ts`                     | ✅     | Plugin de build que genera `dist/sw.js` (IIFE) con la versión, el shell mínimo y los `/assets/*` vigentes del juego                                               |
+| `index.html`                                       | ✅     | Punto de entrada de Vite. Enlaza el manifest, el icono del iPhone y el color de la barra                                                                          |
+| `README.md`                                        | ✅     | Presentación del proyecto                                                                                                                                         |
+| `package-lock.json`                                | ✅     | Versiones exactas de las dependencias (lo usa `npm ci`)                                                                                                           |
+| `.gitignore`                                       | ✅     | Archivos que Git ignora (`node_modules`, `dist`, `.env`...)                                                                                                       |
+| `.gitattributes`                                   | ✅     | Reglas de Git para los finales de línea                                                                                                                           |
+| `.oxlintrc.json`                                   | ✅     | Configuración del linter (oxlint)                                                                                                                                 |
+| `.prettierrc`                                      | ✅     | Configuración de Prettier                                                                                                                                         |
+| `.prettierignore`                                  | ✅     | Archivos que Prettier no formatea                                                                                                                                 |
+| `wrangler.jsonc`                                   | ✅     | Configuración de Cloudflare Workers (assets estáticos y previews por PR)                                                                                          |
+| `.github/workflows/ci.yml`                         | ✅     | CI: formato, lint, tipos, tests, build y pantallas en cada PR y push a `main`                                                                                     |
+| `public/`                                          | ✅     | Iconos de la PWA (`apple-touch-icon`, `icon-192`, `icon-512`, `icon-maskable-512`) y la pestaña (`favicon-96`)                                                    |
+| `public/manifest.webmanifest`                      | ✅     | PWA: nombre, iconos, colores y cómo se abre al instalarla. `src/pwa.test.ts` lo comprueba junto con `index.html`                                                  |
+| `public/_headers`                                  | ✅     | Cloudflare: `/assets/` inmutable; `/`, `/index.html`, `/sw.js` y `/manifest.webmanifest` con `no-cache`                                                           |
 
 ## `src/` — entrada de la aplicación
 
@@ -71,9 +71,9 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `energy.ts`       | ✅        | Energía: gasto, recarga con el tiempo y lo que falta para la siguiente    |
 | `clock.ts`        | ✅        | Corrige las horas guardadas que aún no han llegado                        |
 | `xp.ts`           | ✅        | Experiencia, niveles, multiplicador de bienestar                          |
-| `training.ts`     | 🕐 Fase 2 | Barras por estadística (en cuartos) y extra al subir de nivel             |
+| `training.ts`     | ✅        | Barras de entrenamiento y extra que dan al subir de nivel                 |
 | `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                           |
-| `evolution.ts`    | 🕐 Fase 2 | Evolución y aprendizaje de movimientos                                    |
+| `evolution.ts`    | ✅        | Cuándo le toca evolucionar y el paso a la fase siguiente                  |
 | `rng.ts`          | ✅        | Generador aleatorio con semilla                                           |
 | `battle/`         | 🕐 Fase 3 | Motor de combate determinista                                             |
 | `*.test.ts`       | ✅        | Tests junto a cada archivo                                                |
@@ -82,7 +82,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 | Ruta                    | Estado    | Para qué                                                                        |
 | ----------------------- | --------- | ------------------------------------------------------------------------------- |
-| `SaveRepository.ts`     | ✅        | Interfaz: cargar y guardar partida                                              |
+| `SaveRepository.ts`     | ✅        | Interfaz: cargar, guardar y avisar si la partida cambia en otra pestaña         |
 | `localRepository.ts`    | ✅        | Implementación con `localStorage`                                               |
 | `browserStorage.ts`     | ✅        | `localStorage`, o uno que avisa si está bloqueado                               |
 | `appVersion.ts`         | ✅        | Versión vista (aparte de la partida) y regla de cuándo mostrar la actualización |
@@ -111,7 +111,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 
 | Ruta                      | Estado | Para qué                                                                |
 | ------------------------- | ------ | ----------------------------------------------------------------------- |
-| `useSave.ts`              | ✅     | Carga la partida al abrir el juego y la guarda cuando cambia            |
+| `useSave.ts`              | ✅     | Carga la partida (al abrir o si cambia en otra pestaña) y la guarda     |
 | `useNow.ts`               | ✅     | Hora actual que se refresca cada segundo para redibujar                 |
 | `useTypewriter.ts`        | ✅     | Escribe un texto letra a letra                                          |
 | `useThemeColor.ts`        | ✅     | Franja de la hora del color de lo que hay debajo (Android y iPhone app) |

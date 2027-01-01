@@ -629,6 +629,7 @@ export const HOME_CREATURE_SIZE_CLASS: Readonly<Record<Stage, string>> = {
   1: 'w-[43cqw] aspect-square',
   2: 'w-[50cqw] aspect-square',
   3: 'w-[80cqw] aspect-square',
+  4: 'w-[80cqw] aspect-square',
 }
 
 /**

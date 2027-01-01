@@ -13,7 +13,7 @@ const EXPECTED_IDS: readonly SpeciesId[] = [
   'squirtle',
 ]
 
-const EXPECTED_STAGES: readonly Stage[] = [1, 2, 3]
+const EXPECTED_STAGES: readonly Stage[] = [1, 2, 3, 4]
 
 function sumStats(stats: Stats): number {
   return stats.hp + stats.attack + stats.defense + stats.speed
@@ -48,28 +48,31 @@ describe('SPECIES y SPECIES_LIST', () => {
 })
 
 describe('fases evolutivas', () => {
-  it('cada especie tiene 3 fases con niveles mínimos 1, 15 y 30 y sus evoluciones correspondientes', () => {
-    const expectedEvolutionNames: Record<SpeciesId, [string, string, string]> =
-      {
-        bulbasaur: ['Bulbasaur', 'Ivysaur', 'Venusaur'],
-        charmander: ['Charmander', 'Charmeleon', 'Charizard'],
-        squirtle: ['Squirtle', 'Wartortle', 'Blastoise'],
-      }
+  it('cada especie tiene 4 fases con niveles mínimos 1, 16, 36 y 70 y sus evoluciones correspondientes', () => {
+    const expectedEvolutionNames: Record<
+      SpeciesId,
+      [string, string, string, string]
+    > = {
+      bulbasaur: ['Bulbasaur', 'Ivysaur', 'Venusaur', 'Mega-Venusaur'],
+      charmander: ['Charmander', 'Charmeleon', 'Charizard', 'Mega-Charizard'],
+      squirtle: ['Squirtle', 'Wartortle', 'Blastoise', 'Mega-Blastoise'],
+    }
 
     for (const id of EXPECTED_IDS) {
       const species = SPECIES[id]
       const stageKeys = Object.keys(species.stages).map(Number)
-      expect(stageKeys).toEqual([1, 2, 3])
+      expect(stageKeys).toEqual([1, 2, 3, 4])
 
       expect(species.stages[1].minLevel).toBe(1)
-      expect(species.stages[2].minLevel).toBe(15)
-      expect(species.stages[3].minLevel).toBe(30)
+      expect(species.stages[2].minLevel).toBe(16)
+      expect(species.stages[3].minLevel).toBe(36)
+      expect(species.stages[4].minLevel).toBe(70)
 
       expect(species.stages[1].name).toBe(species.name)
 
       const names = EXPECTED_STAGES.map((stage) => species.stages[stage].name)
       expect(names).toEqual(expectedEvolutionNames[id])
-      expect(new Set(names).size).toBe(3)
+      expect(new Set(names).size).toBe(4)
 
       for (const stage of EXPECTED_STAGES) {
         expect(species.stages[stage].description.trim().length).toBeGreaterThan(

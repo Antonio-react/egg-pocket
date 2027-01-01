@@ -104,6 +104,7 @@ describe('alto de la pantalla', () => {
     const repository: SaveRepository = {
       load: () => new Promise(() => {}),
       save: () => Promise.resolve(),
+      subscribe: () => () => {},
     }
     const html = renderToStaticMarkup(<App repository={repository} />)
     vi.unstubAllGlobals()

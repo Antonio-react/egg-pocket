@@ -21,6 +21,7 @@ const query = new URLSearchParams(window.location.search)
 const localRepository = createLocalRepository(
   getBrowserStorage(),
   getSaveKey(query),
+  window,
 )
 const versionStore = createLocalVersionStore(
   getBrowserStorage(),
