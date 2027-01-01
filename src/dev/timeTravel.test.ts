@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createCreature, hatchCreature } from '../game/creature.ts'
+import { SPECIES_LIST } from '../game/data/species.ts'
 import { isHatched } from '../game/egg.ts'
 import {
   getCurrentNeeds,
@@ -7,7 +8,13 @@ import {
   pet,
 } from '../game/needs.ts'
 import type { SaveData } from '../game/types.ts'
-import { advanceTime, clearPetCooldown, toggleTestStage } from './timeTravel.ts'
+import {
+  advanceTime,
+  clearPetCooldown,
+  getTestCreatureGroups,
+  placeTestCreature,
+  toggleTestStage,
+} from './timeTravel.ts'
 
 const NOW = 1_800_000_000_000
 const HOUR = 60 * 60 * 1000
@@ -144,6 +151,85 @@ describe('clearPetCooldown', () => {
     const save = saveWith(null)
 
     expect(clearPetCooldown(save)).toBe(save)
+  })
+})
+
+describe('getTestCreatureGroups', () => {
+  it('con todos los dibujos, salen las cuatro fases con todas las especies', () => {
+    const groups = getTestCreatureGroups(() => true)
+
+    expect(groups.map(({ title }) => title)).toEqual([
+      'Bebés',
+      'Juveniles',
+      'Adultos',
+      'Megas',
+    ])
+    for (const { creatures } of groups) {
+      expect(creatures.map(({ id }) => id)).toEqual(
+        SPECIES_LIST.map(({ id }) => id),
+      )
+    }
+    expect(groups[3]?.creatures[0]?.name).toBe('Mega-Venusaur')
+  })
+
+  it('no salen las criaturas sin dibujos ni las fases vacías', () => {
+    const groups = getTestCreatureGroups(
+      (id, stage) => stage === 1 || (id === 'charmander' && stage === 3),
+    )
+
+    expect(groups.map(({ title }) => title)).toEqual(['Bebés', 'Adultos'])
+    expect(groups[1]?.creatures).toEqual([
+      { id: 'charmander', name: 'Charizard' },
+    ])
+  })
+})
+
+describe('placeTestCreature', () => {
+  it.each([
+    ['bulbasaur', 1, 1, 'Bulbasaur'],
+    ['bulbasaur', 2, 16, 'Ivysaur'],
+    ['charmander', 2, 16, 'Charmeleon'],
+    ['squirtle', 2, 16, 'Wartortle'],
+    ['bulbasaur', 3, 36, 'Venusaur'],
+    ['charmander', 3, 36, 'Charizard'],
+    ['squirtle', 3, 36, 'Blastoise'],
+    ['charmander', 4, 70, 'Mega-Charizard'],
+  ] as const)(
+    'desde cero, pone a %s en la casa en la fase %i, con nivel %i y el nombre %s',
+    (speciesId, stage, level, name) => {
+      const empty = { ...saveWith(null), playerName: null, lastVisitAt: null }
+      const save = placeTestCreature(empty, speciesId, stage, NOW)
+
+      expect(save.playerName).toBe('Pruebas')
+      // Visita reciente: sale la casa directamente, sin el saludo de Oak.
+      expect(save.lastVisitAt).toBe(NOW)
+      expect(save.creature).toMatchObject({
+        speciesId,
+        stage,
+        level,
+        nickname: name,
+        egg: null,
+      })
+    },
+  )
+
+  it('se puede comer, limpiar y mimar nada más abrirla', () => {
+    const { creature } = placeTestCreature(saveWith(null), 'charmander', 2, NOW)
+
+    expect(creature && getCurrentNeeds(creature.needs, NOW)).toMatchObject({
+      satiety: 60,
+      hygiene: 60,
+      happiness: 60,
+    })
+    expect(creature && getPetCooldownRemainingMs(creature.needs, NOW)).toBe(0)
+  })
+
+  it('cambia la criatura que hubiera y conserva el nombre del jugador', () => {
+    const before = saveWith(createCreature('c1', 'squirtle', NOW))
+    const save = placeTestCreature(before, 'bulbasaur', 2, NOW)
+
+    expect(save.playerName).toBe('Ana')
+    expect(save.creature?.speciesId).toBe('bulbasaur')
   })
 })
 

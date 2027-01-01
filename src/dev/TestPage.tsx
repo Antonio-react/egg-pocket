@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { getTimeOfDay } from '../game/timeOfDay.ts'
 import type { SaveData, TimeOfDay } from '../game/types.ts'
 import { APP_VERSION, hasSavedProgress } from '../storage/appVersion.ts'
@@ -8,9 +8,22 @@ import {
   RETRO_BUTTON_ENABLED_CLASS,
   RETRO_FRAME_CLASS,
 } from '../ui/components/metadata.ts'
+import { LAYERED_CREATURE_ASSETS } from '../ui/creatures/assets.ts'
 import { getNextMoment, TEST_MOMENTS } from './testClock.ts'
 import { getTestGameUrl } from './testGame.ts'
-import { advanceTime, clearPetCooldown, toggleTestStage } from './timeTravel.ts'
+import {
+  advanceTime,
+  clearPetCooldown,
+  getTestCreatureGroups,
+  placeTestCreature,
+  toggleTestStage,
+} from './timeTravel.ts'
+
+// Los bebés tienen siempre sus dibujos; las demás fases, cuando están sus capas.
+const CREATURE_GROUPS = getTestCreatureGroups(
+  (speciesId, stage) =>
+    stage === 1 || LAYERED_CREATURE_ASSETS[speciesId]?.[stage] !== undefined,
+)
 
 const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
@@ -110,6 +123,7 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
   const [phone, setPhone] = useState<PhoneId>(() =>
     window.innerWidth < 500 ? 'full' : 'base',
   )
+  const gameRef = useRef<HTMLIFrameElement>(null)
   // Cada cambio de partida vuelve a abrir el juego, como al cerrar y abrir la app.
   const [round, setRound] = useState(0)
   const [notice, setNotice] = useState('')
@@ -247,6 +261,35 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
           </button>
         </div>
 
+        {CREATURE_GROUPS.map(({ stage, title, creatures }) => (
+          <div
+            key={stage}
+            role="group"
+            aria-label={title}
+            className="flex flex-col gap-1"
+          >
+            <h2 className="text-sm font-bold">{title}</h2>
+            <div className="grid grid-cols-2 gap-2 min-[375px]:grid-cols-3">
+              {creatures.map(({ id, name }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={BUTTON_CLASS}
+                  onClick={() => {
+                    void change(`${name}, en la casa.`, (save) =>
+                      placeTestCreature(save, id, stage, Date.now()),
+                    )
+                    // Baja hasta el juego, para verlo entero a su tamaño.
+                    gameRef.current?.scrollIntoView()
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
+          </div>
+        ))}
+
         <label className="flex flex-col gap-1 text-sm font-bold">
           Tamaño del móvil
           <select
@@ -270,12 +313,14 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
 
       <iframe
         key={round}
+        ref={gameRef}
         title="El juego"
         src={getTestGameUrl(moment, skipIntro)}
         className={
           size
             ? 'box-content rounded-[28px] border-8 border-[#191b29] bg-[#2b2b2e]'
-            : 'h-[85dvh] w-full rounded-xl border-4 border-[#191b29] bg-[#2b2b2e]'
+            : // Sin marco y de lado a lado: todo sale al tamaño que tiene en el juego.
+              '-mx-3 h-dvh w-[calc(100%+1.5rem)] bg-[#2b2b2e]'
         }
         width={size?.width}
         height={size?.height}
