@@ -95,6 +95,7 @@ Nombres definitivos mientras solo juguemos los dos.
 > **Por qué las de los juegos:** con las anteriores, en las simulaciones, el de fuego perdía incluso cuando tenía ventaja de tipo. `src/game/data/species.ts` todavía tiene las antiguas: se cambian en la #20.
 
 - Cada una tiene **4 fases**: bebé, juvenil, adulta y mega. La mega es para siempre.
+- **La mega de Charizard es la X,** la negra con llamas azules, porque es la que más cambia. Como no habrá otra, en el juego se llama solo «Mega-Charizard».
 - **Un solo tipo por criatura,** el de su familia, también al evolucionar.
 - **Triángulo de tipos:** planta > agua > fuego > planta. Cuenta el **tipo del ataque**, no el de quien lo usa.
   - Si el rival es débil a ese tipo de ataque, ×1,5.
@@ -350,6 +351,7 @@ Lo bloqueado lleva un candado que se puede pulsar y explica qué falta. Al desbl
   - **Su nivel:** el mismo que el tuyo el 60 % de las veces, uno menos el 20 %, dos menos el 10 % y uno más el 10 %. Nunca ha evolucionado antes que tu criatura.
   - **Su entrenamiento:** lleva en total los mismos puntos extra que tu criatura (5.8), repartidos según su estilo: atacante, defensor o equilibrado. Si la tuya no ha entrenado, el rival tampoco.
   - **Por qué así:** los combates salen igualados y hay que elegir bien los movimientos. En las simulaciones, contra la misma especie se gana entre el 56 y el 59 %.
+- **Entrada retro (#33):** cada combate empieza en píxeles grandes y sin color, como en la Game Boy, y recupera el color y la nitidez en 2 o 3 segundos. Se salta con un toque y no sale con «reducir movimiento». Se hace con los mismos dibujos del juego. Antes, un boceto; si al probarla no convence, se quita.
 - **Modos:**
   1. Contra la máquina (Fase 3): un rival de nivel parecido.
   2. **Asíncrono contra un amigo (Fase 4):** luchas contra una copia de su criatura, controlada por la máquina.
@@ -389,6 +391,24 @@ El huevo solo tiene una frase porque eclosiona como mucho en 1 hora: cuando Oak 
 - **El código identifica a cada jugador.** Lo crea el servidor al registrarse, no se repite y no cambia nunca. Son 6 letras y números, sin los que se confunden (0/O, 1/I/L): por ejemplo, `K7M-4QX`.
 - **Para añadir a un amigo** se usa su código o un enlace de invitación que lleva ese mismo código. Antes de enviar la solicitud se ve su nombre, para comprobar que es él.
 - **En el juego solo se ve el nombre.** El código sale únicamente en la pantalla de amigos, con un botón para copiarlo.
+
+**Apodo de la criatura (#99):**
+
+- **Al nacer, lo pregunta Oak:** «¿Quieres ponerle un apodo a Bulbasaur?». Se puede decir que no y ponerlo más adelante.
+- **En «Mis Pokémon» se pone, se cambia o se quita.** Al quitarlo, vuelve el nombre de la especie.
+- **Las mismas reglas que el nombre del jugador:** de 3 a 12 caracteres.
+- **Un cambio cada 7 días.** El primer apodo no cuenta para ese límite; quitarlo, sí. Mientras tanto, el botón sale apagado con lo que falta y un mensaje: «Bulbasaur todavía se está acostumbrando a su nombre». Antes de guardarlo se pide confirmación.
+- **Al evolucionar, se queda.** Si no tiene, pasa a llamarse como la nueva especie: de Bulbasaur a Ivysaur.
+- **Dónde sale:** en el cuadro de la casa, en los mensajes, cuando habla Oak y en los combates. En sus datos se ve también la especie.
+
+**Símbolo de macho (♂) o hembra (♀) (#99):**
+
+- **Al azar al nacer, mitad y mitad.** Se guarda y no cambia nunca, tampoco al evolucionar.
+- **Se ve en «Mis Pokémon»,** en los datos de cada criatura, junto al nombre: «Hojita ♀».
+- **Las que ya hayan nacido** lo reciben una sola vez, sin perder la partida.
+- **Las aves legendarias, Mewtwo y Mew no tienen,** como en los juegos.
+- **De momento es solo un detalle:** no cambia las estadísticas ni los dibujos.
+- **No depende solo del color:** se distingue por la forma y lleva el texto «Macho» o «Hembra» para los lectores de pantalla.
 
 ### 5.12 Primera partida
 
@@ -457,6 +477,7 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
 - Está en la casa **desde que nace** (#22 y #95), con el trozo de cáscara como primer recuerdo, y tiene un apartado para ella sola.
 - Se va llenando durante todo el juego: la primera evolución, el primer combate ganado, rachas de cuidados, minijuegos…
 - **Lo que falta también se ve,** apagado, con qué es y cómo conseguirlo.
+- **Dónde se ve:** en su propio apartado del menú de la casa (#99), con un fondo de vitrina con baldas. No sale en el paisaje. Antes de hacerla, un boceto.
 - La lista completa se decide en la #95.
 
 ### 5.16 Comida (#83, Fase 2)

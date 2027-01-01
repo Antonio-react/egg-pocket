@@ -7,8 +7,8 @@ export type ElementType = 'plant' | 'fire' | 'water'
 /** Identificador único de cada una de las 3 especies iniciales. */
 export type SpeciesId = 'bulbasaur' | 'charmander' | 'squirtle'
 
-/** Fase evolutiva de la criatura: 1 (bebé), 2 (juvenil), 3 (adulta). */
-export type Stage = 1 | 2 | 3
+/** Fase evolutiva de la criatura: 1 (bebé), 2 (juvenil), 3 (adulta), 4 (mega). */
+export type Stage = 1 | 2 | 3 | 4
 
 /** Momento del día para el paisaje de la criatura y el ciclo de sueño nocturno. */
 export type TimeOfDay = 'day' | 'afternoon' | 'night'
@@ -116,7 +116,7 @@ export interface SpeciesStageInfo {
   name: string
   /** Descripción breve del aspecto o concepto (en español). */
   description: string
-  /** Nivel mínimo para alcanzar esta fase (1 bebé, 15 juvenil, 30 adulta). */
+  /** Nivel mínimo para alcanzar esta fase (1 bebé, 16 juvenil, 36 adulta, 70 mega). */
   minLevel: number
 }
 
@@ -132,7 +132,7 @@ export interface Species {
   baseStats: Stats
   /** Crecimiento de estadísticas por nivel (enteros). */
   statGrowth: Stats
-  /** Información de sus 3 fases evolutivas: 1 (bebé), 2 (juvenil), 3 (adulta). */
+  /** Información de sus 4 fases evolutivas: 1 (bebé), 2 (juvenil), 3 (adulta), 4 (mega). */
   stages: Record<Stage, SpeciesStageInfo>
 }
 
@@ -192,7 +192,7 @@ export interface Creature {
   speciesId: SpeciesId
   /** Apodo visible de la criatura (en español). */
   nickname: string
-  /** Fase actual: 1 (bebé), 2 (juvenil) o 3 (adulta). */
+  /** Fase actual: 1 (bebé), 2 (juvenil), 3 (adulta) o 4 (mega). */
   stage: Stage
   /** Nivel actual (entero de 1 a 100). */
   level: number
