@@ -308,6 +308,9 @@ export const PET_HEAD_ZONE_BY_STAGE: Partial<
   charmander: {
     2: { x: 18, y: 6, width: 36, height: 34 },
   },
+  squirtle: {
+    2: { x: 20, y: 16, width: 36, height: 33 },
+  },
 }
 
 export function getPetHeadZone(species: SpeciesId, stage: Stage): PetHeadZone {
@@ -360,6 +363,12 @@ export const HUNGRY_BUBBLE_POSITION_BY_STAGE: Partial<
       curled: { right: 84, bottom: 63 },
     },
   },
+  squirtle: {
+    2: {
+      awake: { right: 86, bottom: 75 },
+      curled: { right: 87, bottom: 63 },
+    },
+  },
 }
 
 export function getHungryBubblePosition(
@@ -386,6 +395,9 @@ export const SLEEPING_ZZZ_ORIGIN_BY_STAGE: Partial<
   },
   charmander: {
     2: { x: 46, y: 31 },
+  },
+  squirtle: {
+    2: { x: 46, y: 40 },
   },
 }
 
@@ -767,6 +779,12 @@ export const CREATURE_TEARS_POSITION: Partial<
       right: { left: 37.7, top: 26.3, width: 9.3 },
     },
   },
+  squirtle: {
+    2: {
+      left: { left: 22.1, top: 35.6, width: 7.4 },
+      right: { left: 40.0, top: 36.2, width: 9.9 },
+    },
+  },
 }
 
 /** Devuelve dónde colocar las lágrimas reutilizables para una especie y fase. */
@@ -839,6 +857,13 @@ export const HAND_EAT_BERRY_BY_STAGE: Partial<
       rotateDeg: 175,
     },
   },
+  squirtle: {
+    2: {
+      center: { x: 32.0, y: 51.5 },
+      size: 25,
+      rotateDeg: 0,
+    },
+  },
 }
 
 export function getHandEatBerry(
@@ -870,6 +895,14 @@ const CHARMELEON_EAT_CRUMBS: readonly EatCrumb[] = [
   { x: 37, y: 41, dx: 14, dy: 24, delay: 0.2 },
 ]
 
+/** Miguitas de Wartortle: salen del borde superior de la baya en sus manos y caen sin pasar por los ojos. */
+const WARTORTLE_EAT_CRUMBS: readonly EatCrumb[] = [
+  { x: 25, y: 44, dx: -14, dy: 14, delay: 0 },
+  { x: 33, y: 44, dx: 16, dy: 12, delay: 0.08 },
+  { x: 24, y: 47, dx: -10, dy: 22, delay: 0.14 },
+  { x: 34, y: 46, dx: 14, dy: 24, delay: 0.2 },
+]
+
 /**
  * Las de Bulbasaur e Ivysaur, contadas desde el centro de la baya. Tienen la boca
  * justo encima: si saltaran hacia arriba les pasarían por los ojos, así que caen.
@@ -887,6 +920,7 @@ export function getEatCrumbs(
   stage: Stage,
 ): readonly EatCrumb[] {
   if (species === 'charmander' && stage === 2) return CHARMELEON_EAT_CRUMBS
+  if (species === 'squirtle' && stage === 2) return WARTORTLE_EAT_CRUMBS
   if (species !== 'bulbasaur') return HAND_EAT_CRUMBS
   const { berryHold } = getBulbasaurEatVines(stage)
   return VINE_EAT_CRUMBS.map((crumb) => ({

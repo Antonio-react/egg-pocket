@@ -5,6 +5,9 @@ import berryCharmanderBitten from '../../assets/creatures/berry-charmander-bitte
 // Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
 import berryCharmanderLast from '../../assets/creatures/berry-charmander-last.webp?no-inline'
 import berryCharmanderWhole from '../../assets/creatures/berry-charmander-whole.webp'
+import berrySquirtleBitten from '../../assets/creatures/berry-squirtle-bitten.webp'
+// Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
+import berrySquirtleLast from '../../assets/creatures/berry-squirtle-last.webp?no-inline'
 import berrySquirtleWhole from '../../assets/creatures/berry-squirtle-whole.webp'
 import bulbasaurDirty from '../../assets/creatures/bulbasaur-dirty.webp'
 import bulbasaurEatBiteDirty from '../../assets/creatures/bulbasaur-eat-bite-dirty.webp'
@@ -102,6 +105,22 @@ import squirtleSleeping from '../../assets/creatures/squirtle-sleeping.webp'
 // Sin `?no-inline`, Vite las metería en el código por pesar poco y las bajaría todo el mundo.
 import tearsLeft from '../../assets/creatures/tears-left.webp?no-inline'
 import tearsRight from '../../assets/creatures/tears-right.webp?no-inline'
+import wartortleBodyEating from '../../assets/creatures/wartortle-body-eating.webp'
+import wartortleBodySleeping from '../../assets/creatures/wartortle-body-sleeping.webp'
+import wartortleBodyStanding from '../../assets/creatures/wartortle-body-standing.webp'
+import wartortleBodyWorried from '../../assets/creatures/wartortle-body-worried.webp'
+import wartortleFaceDirty from '../../assets/creatures/wartortle-face-dirty.webp'
+import wartortleFaceEatBite from '../../assets/creatures/wartortle-face-eat-bite.webp'
+import wartortleFaceEatChew from '../../assets/creatures/wartortle-face-eat-chew.webp'
+import wartortleFaceHappy from '../../assets/creatures/wartortle-face-happy.webp'
+// Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
+import wartortleFacePeeking from '../../assets/creatures/wartortle-face-peeking.webp?no-inline'
+import wartortleHandsEatingDirty from '../../assets/creatures/wartortle-hands-eating-dirty.webp'
+import wartortleHandsEating from '../../assets/creatures/wartortle-hands-eating.webp'
+import wartortleMudEating from '../../assets/creatures/wartortle-mud-eating.webp'
+import wartortleMudSleeping from '../../assets/creatures/wartortle-mud-sleeping.webp'
+import wartortleMudStanding from '../../assets/creatures/wartortle-mud-standing.webp'
+import wartortleMudWorried from '../../assets/creatures/wartortle-mud-worried.webp'
 import type { CreaturePose, SpeciesId, Stage } from '../../game/types.ts'
 import { resolveAvailableStage } from './metadata.ts'
 
@@ -279,6 +298,33 @@ export const LAYERED_CREATURE_ASSETS: Partial<
       hands: {
         clean: charmeleonHandsEating,
         dirty: charmeleonHandsEatingDirty,
+      },
+    },
+  },
+  squirtle: {
+    2: {
+      bodies: {
+        standing: wartortleBodyStanding,
+        worried: wartortleBodyWorried,
+        sleeping: wartortleBodySleeping,
+        eating: wartortleBodyEating,
+      },
+      faces: {
+        happy: wartortleFaceHappy,
+        dirty: wartortleFaceDirty,
+        eatBite: wartortleFaceEatBite,
+        eatChew: wartortleFaceEatChew,
+        peeking: wartortleFacePeeking,
+      },
+      mud: {
+        standing: wartortleMudStanding,
+        worried: wartortleMudWorried,
+        sleeping: wartortleMudSleeping,
+        eating: wartortleMudEating,
+      },
+      hands: {
+        clean: wartortleHandsEating,
+        dirty: wartortleHandsEatingDirty,
       },
     },
   },
@@ -464,6 +510,8 @@ export const BERRY_ASSETS: Readonly<Record<SpeciesId, BerryAssetSet>> = {
   },
   squirtle: {
     whole: berrySquirtleWhole,
+    bitten: berrySquirtleBitten,
+    last: berrySquirtleLast,
   },
 }
 

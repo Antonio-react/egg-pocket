@@ -100,7 +100,7 @@ describe('assets anime en WebP', () => {
     expect(SPONGE_ASSET).toContain('.webp')
   })
 
-  it('usa la fase 1 como respaldo visual en fases aún sin arte y capas en Ivysaur y Charmeleon', () => {
+  it('usa la fase 1 como respaldo visual en fases aún sin arte y capas en Ivysaur, Charmeleon y Wartortle', () => {
     for (const species of SPECIES) {
       for (const pose of POSES) {
         const baby = getCreatureAsset(species, 1, pose)
@@ -110,6 +110,11 @@ describe('assets anime en WebP', () => {
         } else if (species === 'charmander') {
           expect(getCreatureAsset(species, 2, pose)).toContain(
             'charmeleon-body-',
+          )
+          expect(getCreatureLayers(species, 2, pose)).not.toBeNull()
+        } else if (species === 'squirtle') {
+          expect(getCreatureAsset(species, 2, pose)).toContain(
+            'wartortle-body-',
           )
           expect(getCreatureLayers(species, 2, pose)).not.toBeNull()
         } else {
@@ -258,6 +263,92 @@ describe('assets anime en WebP', () => {
     expect(crumbs).toHaveLength(4)
     for (const crumb of crumbs) {
       expect(crumb.y).toBeGreaterThan(35)
+      expect(crumb.dy).toBeGreaterThan(0)
+    }
+  })
+
+  it('compone las 11 poses, la baya mordida y el cuerpo comiendo de Wartortle por capas', () => {
+    const normal = renderToStaticMarkup(
+      <Creature species="squirtle" stage={2} mood={makeMood()} />,
+    )
+    expect(normal).toContain('data-layered="true"')
+    expect(normal).toContain('wartortle-body-standing')
+    expect(normal).not.toContain('data-layer="creature-face"')
+    expect(normal).not.toContain('data-layer="creature-mud"')
+
+    const sadDirty = renderToStaticMarkup(
+      <Creature
+        species="squirtle"
+        stage={2}
+        mood={makeMood({ base: 'sad', unhappy: true, dirty: true })}
+      />,
+    )
+    expect(sadDirty).toContain('wartortle-body-worried')
+    expect(sadDirty).toContain('wartortle-mud-worried')
+    expect(sadDirty).toContain('data-layer="creature-tears"')
+    expect(sadDirty).toContain('tears-left')
+    expect(sadDirty).toContain('tears-right')
+
+    const peekingDirty = renderToStaticMarkup(
+      <Creature
+        species="squirtle"
+        stage={2}
+        mood={makeMood({ sleeping: true, peeking: true, dirty: true })}
+      />,
+    )
+    expect(peekingDirty).toContain('wartortle-body-sleeping')
+    expect(peekingDirty).toContain('wartortle-face-peeking')
+    expect(peekingDirty).toContain('wartortle-mud-sleeping')
+
+    const holdBite = getEatCreatureLayers('squirtle', 2, 'bite', true, true)
+    expect(holdBite?.body).toContain('wartortle-body-eating')
+    expect(holdBite?.face).toContain('wartortle-face-eat-bite')
+    expect(holdBite?.mud).toContain('wartortle-mud-eating')
+    expect(holdBite?.hands).toContain('wartortle-hands-eating-dirty')
+    const holdClean = getEatCreatureLayers('squirtle', 2, 'bite', false, true)
+    expect(holdClean?.hands).toMatch(/wartortle-hands-eating(?!-dirty)/)
+
+    const noBerryChew = getEatCreatureLayers('squirtle', 2, 'chew', true, false)
+    expect(noBerryChew?.body).toContain('wartortle-body-standing')
+    expect(noBerryChew?.face).toContain('wartortle-face-eat-chew')
+    expect(noBerryChew?.mud).toContain('wartortle-mud-standing')
+    expect(noBerryChew?.hands).toBeUndefined()
+
+    expect(getBerryAssets('squirtle').bitten).toContain('berry-squirtle-bitten')
+    expect(getBerryAssets('squirtle').last).toContain('berry-squirtle-last')
+  })
+
+  it('en Wartortle usa los 3 dibujos de la baya Aranja y conserva --berry-rotate al subir', () => {
+    const appear = renderToStaticMarkup(
+      <EatAnimation
+        species="squirtle"
+        stage={2}
+        name="Wartortle"
+        onApply={() => {}}
+        onComplete={() => {}}
+      />,
+    )
+    expect(appear).toContain('--berry-rotate:0deg')
+    expect(appear).toContain('berry-squirtle-whole')
+
+    const berries = getBerryAssets('squirtle')
+    expect(getLayeredHeldBerrySrc('bite1', berries)).toContain(
+      'berry-squirtle-whole',
+    )
+    expect(getLayeredHeldBerrySrc('chew1', berries)).toContain(
+      'berry-squirtle-bitten',
+    )
+    expect(getLayeredHeldBerrySrc('bite2', berries)).toContain(
+      'berry-squirtle-last',
+    )
+    expect(getLayeredHeldBerrySrc('chew2', berries)).toBeNull()
+  })
+
+  it('en Wartortle, las miguitas caen desde la baya sin pasar por los ojos', () => {
+    const crumbs = getEatCrumbs('squirtle', 2)
+    expect(crumbs).toHaveLength(4)
+    for (const crumb of crumbs) {
+      expect(crumb.y).toBeGreaterThan(42)
       expect(crumb.dy).toBeGreaterThan(0)
     }
   })

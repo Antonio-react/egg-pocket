@@ -15,6 +15,7 @@ import {
   openScreen,
   SCREENS,
   SPECIES,
+  wartortle,
 } from './screens.ts'
 
 /** Píxeles del dibujo por cada px de pantalla. Con menos, se ve borroso. */
@@ -277,6 +278,50 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
     await expect(button(page, /^Comer/)).toBeVisible()
   })
 
+  // Visita las 13 piezas por capas de Wartortle (#25) y la baya Aranja mordida.
+  const wartortleBase = wartortle(NOON)
+  const wartortleNeeds = (
+    satiety: number,
+    hygiene: number,
+    happiness: number,
+  ) => ({
+    ...wartortleBase,
+    needs: { ...wartortleBase.needs, satiety, hygiene, happiness },
+  })
+  const wartortleCases = [
+    playing(wartortleNeeds(90, 90, 90), NOON), // happy
+    playing(wartortleNeeds(60, 15, 60), NOON), // dirty
+    playing(wartortleNeeds(15, 15, 15), NOON), // sad-dirty
+    playing(wartortleNeeds(60, 15, 60), Date.parse('2026-12-18T23:00+01:00')), // sleeping-dirty
+  ]
+  for (const [index, save] of wartortleCases.entries()) {
+    const at = index === 3 ? Date.parse('2026-12-18T23:00+01:00') : NOON
+    await visit(async (page) => {
+      await page.clock.setFixedTime(at)
+      await openGame(page, save)
+      await expect(page.locator('[data-layered="true"]')).toBeVisible()
+      await waitDecoded(page)
+      if (index === 3) {
+        await button(page, /^Despertar a Wartortle/).click()
+        await expect(page.locator('[data-pose="peeking-dirty"]')).toBeVisible()
+        await waitDecoded(page)
+      }
+    })
+  }
+  await visit(async (page) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' })
+    await page.clock.setFixedTime(NOON)
+    await openGame(page, playing(wartortleNeeds(50, 15, 80), NOON))
+    await button(page, /^Comer/).click()
+    await waitPhase(page, 'bite1')
+    await waitDecoded(page)
+    await waitPhase(page, 'chew1')
+    await waitDecoded(page)
+    await waitPhase(page, 'bite2')
+    await waitDecoded(page)
+    await expect(button(page, /^Comer/)).toBeVisible()
+  })
+
   // Si una de estas no sale, la prueba no está mirando lo que cree.
   expect(Object.keys(seen)).toEqual(
     expect.arrayContaining([
@@ -312,6 +357,22 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
       'charmeleon-mud-sleeping',
       'berry-charmander-bitten',
       'berry-charmander-last',
+      'wartortle-body-standing',
+      'wartortle-body-eating',
+      'wartortle-body-worried',
+      'wartortle-body-sleeping',
+      'wartortle-face-happy',
+      'wartortle-face-dirty',
+      'wartortle-face-eat-bite',
+      'wartortle-face-eat-chew',
+      'wartortle-face-peeking',
+      'wartortle-mud-standing',
+      'wartortle-mud-eating',
+      'wartortle-hands-eating-dirty',
+      'wartortle-mud-worried',
+      'wartortle-mud-sleeping',
+      'berry-squirtle-bitten',
+      'berry-squirtle-last',
       'tears-left',
       'tears-right',
       ...SPECIES.flatMap((species) => [
@@ -425,7 +486,7 @@ test('con Ivysaur (fase 2) se baja solo lo suyo y no los sprites de bebé', asyn
   expect(
     downloads.filter(
       (file) =>
-        /charmander|charmeleon|squirtle/.test(file) ||
+        /charmander|charmeleon|squirtle|wartortle/.test(file) ||
         /\/bulbasaur-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)/.test(
           file,
         ),
@@ -444,8 +505,27 @@ test('con Charmeleon (fase 2) se baja solo lo suyo y no los sprites de bebé', a
   expect(
     downloads.filter(
       (file) =>
-        /bulbasaur|ivysaur|squirtle/.test(file) ||
+        /bulbasaur|ivysaur|squirtle|wartortle/.test(file) ||
         /\/charmander-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)/.test(
+          file,
+        ),
+    ),
+  ).toEqual([])
+  expect(getWeight(downloads)).toBeLessThan(MAX_PLAYING_KB)
+})
+
+test('con Wartortle (fase 2) se baja solo lo suyo y no los sprites de bebé', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(NOON)
+  const downloads = await getDownloads(page, playing(wartortle(NOON), NOON))
+
+  expect(downloads.some((file) => file.includes('/wartortle-'))).toBe(true)
+  expect(
+    downloads.filter(
+      (file) =>
+        /bulbasaur|ivysaur|charmander|charmeleon/.test(file) ||
+        /\/squirtle-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)/.test(
           file,
         ),
     ),
