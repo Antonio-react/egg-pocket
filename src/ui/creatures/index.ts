@@ -28,3 +28,4 @@ export {
 export { MoodAccents, type MoodAccentsProps } from './MoodAccents.tsx'
 export { PetInteraction, type PetInteractionProps } from './PetInteraction.tsx'
 export { SadTears, type SadTearsProps } from './SadTears.tsx'
+export { SmoothSwap, type SmoothSwapProps } from './SmoothSwap.tsx'

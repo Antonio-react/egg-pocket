@@ -34,6 +34,7 @@ import {
   HOME_CREATURE_SIZE_CLASS,
   PET_MESSAGE_GUIDE,
   PetInteraction,
+  SmoothSwap,
 } from '../creatures/index.ts'
 import { BOTTOM_BAR_CLASS, SCREEN_BACKGROUND_CLASS } from './metadata.ts'
 
@@ -244,23 +245,28 @@ export function HomeScreen({
               defaultOpen={justHatched}
             />
           </div>
-          <div className="flex justify-center pb-[12%]">
-            {careActionNode ? (
-              careActionNode
-            ) : sleepTime ? (
-              /* A la hora de dormir se puede tocar siempre: dormida la despierta,
+          <div className="grid pb-[12%]">
+            <SmoothSwap
+              swapKey={activeCare ?? 'idle'}
+              layerClassName="col-start-1 row-start-1 flex justify-center"
+            >
+              {careActionNode ? (
+                careActionNode
+              ) : sleepTime ? (
+                /* A la hora de dormir se puede tocar siempre: dormida la despierta,
                  despierta le reinicia los 5 minutos antes de volver a dormirse. */
-              <button
-                type="button"
-                onClick={touch}
-                aria-label={`${sleeping ? 'Despertar' : 'Tocar'} a ${creature.nickname}`}
-                className="cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
-              >
-                {creatureImage}
-              </button>
-            ) : (
-              creatureImage
-            )}
+                <button
+                  type="button"
+                  onClick={touch}
+                  aria-label={`${sleeping ? 'Despertar' : 'Tocar'} a ${creature.nickname}`}
+                  className="cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500"
+                >
+                  {creatureImage}
+                </button>
+              ) : (
+                creatureImage
+              )}
+            </SmoothSwap>
           </div>
         </div>
       </HabitatBackground>

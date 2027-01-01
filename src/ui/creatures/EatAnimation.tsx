@@ -15,11 +15,11 @@ import { CharmanderSprite, FlameGroundLight } from './CharmanderSprite.tsx'
 import { Creature } from './Creature.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
 import {
-  CHARMANDER_EAT_FLAME,
   type CharmanderEatPoseKey,
   EAT_MESSAGE_DONE,
   type EatPhase,
   getBulbasaurEatVines,
+  getCharmanderEatFlame,
   getEatCrumbs,
   getEatDisplayMood,
   getEatStartMessage,
@@ -27,6 +27,7 @@ import {
   getLayeredHeldBerrySrc,
   TYPE_SPARK_COLORS,
 } from './metadata.ts'
+import { SmoothSwap } from './SmoothSwap.tsx'
 
 /** Duración total de la animación de comer para Charmander y Squirtle. */
 export const EAT_ANIMATION_MS = 4850
@@ -394,177 +395,210 @@ export function EatAnimation({
       className={`relative inline-flex select-none items-center justify-center ${className}`.trim()}
     >
       {/* Cuerpo de la criatura: `<Creature />` al aparecer la baya y al sonreír limpia; sprites propios en el resto */}
-      {useCreatureComponent ? (
-        <Creature
-          species={species}
-          stage={stage}
-          mood={getEatDisplayMood(
-            phase === 'sparkle' ? 'sparkle' : 'appear',
-            initialDirty,
-          )}
-          timeOfDay={timeOfDay}
-          eggshell={eggshell}
-          animated={animated}
-          className="relative z-10 h-full w-full"
-        />
-      ) : (
-        <>
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-[6%] h-[10%] w-[64%] rounded-full bg-slate-900/15 blur-[2px]"
+      <SmoothSwap
+        swapKey={useCreatureComponent ? phase : 'eating'}
+        layerClassName="absolute inset-0 flex items-center justify-center"
+      >
+        {useCreatureComponent ? (
+          <Creature
+            species={species}
+            stage={stage}
+            mood={getEatDisplayMood(
+              phase === 'sparkle' ? 'sparkle' : 'appear',
+              initialDirty,
+            )}
+            timeOfDay={timeOfDay}
+            eggshell={eggshell}
+            animated={animated}
+            className="relative z-10 h-full w-full"
           />
-          {isCharmander && isNight ? (
-            <FlameGroundLight pose="normal" animated={animated} />
-          ) : null}
-          {eggshell ? (
-            <EggshellBits species={species} timeOfDay={timeOfDay} />
-          ) : null}
-          <div
-            className={`relative z-10 h-full w-full ${poseAnimClass}`.trim()}
-          >
-            {isCharmander ? (
-              <CharmanderSprite
-                src={eatPoseSrc}
-                alt=""
+        ) : (
+          <>
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute bottom-[6%] h-[10%] w-[64%] rounded-full bg-slate-900/15 blur-[2px]"
+            />
+            {isCharmander && isNight ? (
+              <FlameGroundLight
                 pose="normal"
-                flameCut={CHARMANDER_EAT_FLAME[eatPoseKey]}
-                isNight={isNight}
+                stage={stage}
                 animated={animated}
               />
-            ) : eatLayers ? (
-              <>
+            ) : null}
+            {eggshell ? (
+              <EggshellBits species={species} timeOfDay={timeOfDay} />
+            ) : null}
+            <div
+              className={`relative z-10 h-full w-full ${poseAnimClass}`.trim()}
+            >
+              {eatLayers ? (
+                <>
+                  {isCharmander ? (
+                    <CharmanderSprite
+                      src={eatLayers.body}
+                      alt=""
+                      pose="normal"
+                      stage={stage}
+                      flameCut={getCharmanderEatFlame(stage, eatPoseKey)}
+                      isNight={isNight}
+                      animated={animated}
+                    />
+                  ) : (
+                    <img
+                      src={eatLayers.body}
+                      alt=""
+                      draggable={false}
+                      decoding="async"
+                      className={`relative h-full w-full object-contain ${nightFilterClass}`.trim()}
+                    />
+                  )}
+                  {eatLayers.face ? (
+                    <img
+                      src={eatLayers.face}
+                      alt=""
+                      aria-hidden="true"
+                      data-layer="creature-face"
+                      draggable={false}
+                      decoding="async"
+                      className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+                    />
+                  ) : null}
+                  {eatLayers.mud ? (
+                    <img
+                      src={eatLayers.mud}
+                      alt=""
+                      aria-hidden="true"
+                      data-layer="creature-mud"
+                      draggable={false}
+                      decoding="async"
+                      className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+                    />
+                  ) : null}
+                  {showLayeredHeldBerry && handBerry && layeredHeldBerrySrc ? (
+                    <img
+                      src={layeredHeldBerrySrc}
+                      alt=""
+                      aria-hidden="true"
+                      data-layer="eat-berry"
+                      draggable={false}
+                      decoding="async"
+                      className={`pointer-events-none absolute object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${nightFilterClass}`.trim()}
+                      style={{
+                        left: `${handBerry.center.x - handBerry.size / 2}%`,
+                        top: `${handBerry.center.y - handBerry.size / 2}%`,
+                        width: `${handBerry.size}%`,
+                        height: `${handBerry.size}%`,
+                        transform: `rotate(${handBerry.rotateDeg}deg)`,
+                      }}
+                    />
+                  ) : null}
+                  {showLayeredHeldBerry && eatLayers.hands ? (
+                    <img
+                      src={eatLayers.hands}
+                      alt=""
+                      aria-hidden="true"
+                      data-layer="creature-hands"
+                      draggable={false}
+                      decoding="async"
+                      className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+                    />
+                  ) : null}
+                </>
+              ) : isCharmander ? (
+                <CharmanderSprite
+                  src={eatPoseSrc}
+                  alt=""
+                  pose="normal"
+                  stage={stage}
+                  flameCut={getCharmanderEatFlame(stage, eatPoseKey)}
+                  isNight={isNight}
+                  animated={animated}
+                />
+              ) : (
                 <img
-                  src={eatLayers.body}
+                  src={eatPoseSrc}
                   alt=""
                   draggable={false}
                   decoding="async"
                   className={`relative h-full w-full object-contain ${nightFilterClass}`.trim()}
                 />
-                {eatLayers.face ? (
-                  <img
-                    src={eatLayers.face}
-                    alt=""
-                    aria-hidden="true"
-                    data-layer="creature-face"
-                    draggable={false}
-                    decoding="async"
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
-                  />
-                ) : null}
-                {eatLayers.mud ? (
-                  <img
-                    src={eatLayers.mud}
-                    alt=""
-                    aria-hidden="true"
-                    data-layer="creature-mud"
-                    draggable={false}
-                    decoding="async"
-                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
-                  />
-                ) : null}
-                {showLayeredHeldBerry && handBerry && layeredHeldBerrySrc ? (
-                  <img
-                    src={layeredHeldBerrySrc}
-                    alt=""
-                    aria-hidden="true"
-                    data-layer="eat-berry"
-                    draggable={false}
-                    decoding="async"
-                    className={`pointer-events-none absolute object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${nightFilterClass}`.trim()}
-                    style={{
-                      left: `${handBerry.center.x - handBerry.size / 2}%`,
-                      top: `${handBerry.center.y - handBerry.size / 2}%`,
-                      width: `${handBerry.size}%`,
-                      height: `${handBerry.size}%`,
-                      transform: `rotate(${handBerry.rotateDeg}deg)`,
-                    }}
-                  />
-                ) : null}
-              </>
-            ) : (
-              <img
-                src={eatPoseSrc}
-                alt=""
-                draggable={false}
-                decoding="async"
-                className={`relative h-full w-full object-contain ${nightFilterClass}`.trim()}
-              />
-            )}
-            {bulbaBerryLayer}
-            {/* Látigos y baya van dentro de este bloque: si el dibujo bota o se
+              )}
+              {bulbaBerryLayer}
+              {/* Látigos y baya van dentro de este bloque: si el dibujo bota o se
                 aplasta, se mueven con él y no se despegan. Los dos látigos van
                 encima de la baya, para sujetarla por abajo. */}
-            {vineStage ? (
-              <>
-                <BulbasaurVine
-                  vine={vines.far}
-                  stage={vineStage}
-                  side="far"
-                  timeOfDay={timeOfDay}
-                  hideBehindSrc={eatLayers?.body ?? eatPoseSrc}
-                  outlineWidth={outlineWidth}
-                  fillWidth={fillWidth}
-                  hideBehindMaxY={hideBehindMaxY}
-                />
-                <BulbasaurVine
-                  vine={vines.near}
-                  stage={vineStage}
-                  side="near"
-                  timeOfDay={timeOfDay}
-                  hideBehindSrc={
-                    nearHideBehindMaxY === undefined
-                      ? undefined
-                      : (eatLayers?.body ?? eatPoseSrc)
-                  }
-                  outlineWidth={outlineWidth}
-                  fillWidth={fillWidth}
-                  hideBehindMaxY={nearHideBehindMaxY}
-                />
-              </>
-            ) : null}
+              {vineStage ? (
+                <>
+                  <BulbasaurVine
+                    vine={vines.far}
+                    stage={vineStage}
+                    side="far"
+                    timeOfDay={timeOfDay}
+                    hideBehindSrc={eatLayers?.body ?? eatPoseSrc}
+                    outlineWidth={outlineWidth}
+                    fillWidth={fillWidth}
+                    hideBehindMaxY={hideBehindMaxY}
+                  />
+                  <BulbasaurVine
+                    vine={vines.near}
+                    stage={vineStage}
+                    side="near"
+                    timeOfDay={timeOfDay}
+                    hideBehindSrc={
+                      nearHideBehindMaxY === undefined
+                        ? undefined
+                        : (eatLayers?.body ?? eatPoseSrc)
+                    }
+                    outlineWidth={outlineWidth}
+                    fillWidth={fillWidth}
+                    hideBehindMaxY={nearHideBehindMaxY}
+                  />
+                </>
+              ) : null}
+            </div>
+          </>
+        )}
+
+        {/* Baya Meloc de Bulbasaur subiendo desde abajo, antes de sacar los látigos */}
+        {useCreatureComponent && bulbaBerryLayer ? (
+          <div className="pointer-events-none absolute inset-0 z-20">
+            {bulbaBerryLayer}
           </div>
-        </>
-      )}
+        ) : null}
 
-      {/* Baya Meloc de Bulbasaur subiendo desde abajo, antes de sacar los látigos */}
-      {useCreatureComponent && bulbaBerryLayer ? (
-        <div className="pointer-events-none absolute inset-0 z-20">
-          {bulbaBerryLayer}
-        </div>
-      ) : null}
-
-      {/* Baya subiendo desde el botón «Comer» hasta las manos de Charmander / Squirtle */}
-      {showHandRisingBerry ? (
-        <img
-          src={berries.whole}
-          alt=""
-          aria-hidden="true"
-          data-layer="eat-berry"
-          draggable={false}
-          decoding="async"
-          className={`pointer-events-none absolute z-20 object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${
-            handBerry
-              ? ''
-              : `h-[26%] w-[26%] ${
-                  isCharmander
-                    ? 'bottom-[34%] left-[19%]'
-                    : 'bottom-[38%] left-[16%]'
-                }`
-          } ${animated ? 'animate-eat-berry-rise-hand' : ''} ${nightFilterClass}`.trim()}
-          style={
-            handBerry
-              ? ({
-                  left: `${handBerry.center.x - handBerry.size / 2}%`,
-                  top: `${handBerry.center.y - handBerry.size / 2}%`,
-                  width: `${handBerry.size}%`,
-                  height: `${handBerry.size}%`,
-                  transform: `rotate(${handBerry.rotateDeg}deg)`,
-                  '--berry-rotate': `${handBerry.rotateDeg}deg`,
-                } as CSSProperties & Record<'--berry-rotate', string>)
-              : undefined
-          }
-        />
-      ) : null}
+        {/* Baya subiendo desde el botón «Comer» hasta las manos de Charmander / Squirtle */}
+        {showHandRisingBerry ? (
+          <img
+            src={berries.whole}
+            alt=""
+            aria-hidden="true"
+            data-layer="eat-berry"
+            draggable={false}
+            decoding="async"
+            className={`pointer-events-none absolute z-20 object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${
+              handBerry
+                ? ''
+                : `h-[26%] w-[26%] ${
+                    isCharmander
+                      ? 'bottom-[34%] left-[19%]'
+                      : 'bottom-[38%] left-[16%]'
+                  }`
+            } ${animated ? 'animate-eat-berry-rise-hand' : ''} ${nightFilterClass}`.trim()}
+            style={
+              handBerry
+                ? ({
+                    left: `${handBerry.center.x - handBerry.size / 2}%`,
+                    top: `${handBerry.center.y - handBerry.size / 2}%`,
+                    width: `${handBerry.size}%`,
+                    height: `${handBerry.size}%`,
+                    transform: `rotate(${handBerry.rotateDeg}deg)`,
+                    '--berry-rotate': `${handBerry.rotateDeg}deg`,
+                  } as CSSProperties & Record<'--berry-rotate', string>)
+                : undefined
+            }
+          />
+        ) : null}
+      </SmoothSwap>
 
       {/* Miguitas al morder */}
       {isBiting ? (

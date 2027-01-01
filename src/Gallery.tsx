@@ -367,7 +367,9 @@ export function Gallery() {
                   animated={animated}
                   className={
                     creatureStagePreview === 2 &&
-                    (bgSpecies === 'bulbasaur' || bgSpecies === 'squirtle')
+                    (bgSpecies === 'bulbasaur' ||
+                      bgSpecies === 'charmander' ||
+                      bgSpecies === 'squirtle')
                       ? 'h-44 w-44'
                       : 'h-36 w-36'
                   }
@@ -586,7 +588,9 @@ export function Gallery() {
               />
               <span className="mt-1 text-xs font-semibold">
                 {creatureStagePreview === 2 &&
-                (species.id === 'bulbasaur' || species.id === 'squirtle')
+                (species.id === 'bulbasaur' ||
+                  species.id === 'charmander' ||
+                  species.id === 'squirtle')
                   ? getSpecies(species.id).stages[2].name
                   : species.name}
               </span>

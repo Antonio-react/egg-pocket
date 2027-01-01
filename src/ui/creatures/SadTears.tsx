@@ -30,7 +30,7 @@ export function SadTears({ species, stage, timeOfDay = 'day' }: SadTearsProps) {
       className={`pointer-events-none absolute inset-0 ${nightFilterClass}`.trim()}
     >
       {EYES.map((eye) => {
-        const { left, top, width } = tears[eye]
+        const { left, top, width, clipPath } = tears[eye]
         return (
           <img
             key={eye}
@@ -39,7 +39,12 @@ export function SadTears({ species, stage, timeOfDay = 'day' }: SadTearsProps) {
             draggable={false}
             decoding="async"
             className="absolute h-auto max-w-none"
-            style={{ left: `${left}%`, top: `${top}%`, width: `${width}%` }}
+            style={{
+              left: `${left}%`,
+              top: `${top}%`,
+              width: `${width}%`,
+              clipPath,
+            }}
           />
         )
       })}

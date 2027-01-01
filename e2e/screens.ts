@@ -52,6 +52,21 @@ export function ivysaur(
   }
 }
 
+export function charmeleon(
+  now: number,
+  overrides: Partial<Creature> = {},
+): Creature {
+  const base = hatched('charmander', now)
+  return {
+    ...base,
+    stage: 2,
+    level: 16,
+    nickname: 'Charmeleon',
+    needs: { ...base.needs, hygiene: 80 },
+    ...overrides,
+  }
+}
+
 export function wartortle(
   now: number,
   overrides: Partial<Creature> = {},
@@ -161,6 +176,14 @@ export const SCREENS: ScreenCase[] = [
     now: NOON,
     landmark: (page: Page) =>
       page.locator('[data-species="bulbasaur"][data-time-of-day="day"]'),
+  },
+  {
+    file: 'HomeScreen.tsx',
+    name: 'Casa de charmeleon, de día',
+    save: playing(charmeleon(NOON), NOON),
+    now: NOON,
+    landmark: (page: Page) =>
+      page.locator('[data-species="charmander"][data-time-of-day="day"]'),
   },
   {
     file: 'HomeScreen.tsx',
