@@ -61,6 +61,7 @@ describe('preloadGameAssets', () => {
     )
     expect(urls).toContain('eggshell-charmander')
     expect(urls).toContain('oak')
+    expect(urls).not.toContain('berry-charmander-bitten')
     expect(urls.join()).not.toMatch(/bulbasaur|squirtle/)
   })
 

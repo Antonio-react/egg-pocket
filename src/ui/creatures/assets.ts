@@ -513,8 +513,11 @@ export function preloadCareAssets(species?: SpeciesId, stage: Stage = 1): void {
   if (!species) return
   const berry = BERRY_ASSETS[species]
   preloadUrl(berry.whole)
-  if (berry.bitten) preloadUrl(berry.bitten)
-  if (berry.last) preloadUrl(berry.last)
+  // En fase 1, Charmander y Squirtle ya llevan la baya mordida dentro de sus sprites de comer.
+  if (stage !== 1 || species === 'bulbasaur') {
+    if (berry.bitten) preloadUrl(berry.bitten)
+    if (berry.last) preloadUrl(berry.last)
+  }
   if (stage !== 1) {
     const layered = LAYERED_CREATURE_ASSETS[species]?.[stage]
     if (layered) {
