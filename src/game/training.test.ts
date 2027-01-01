@@ -258,22 +258,42 @@ describe('getLevelExtra: el reparto de un nivel', () => {
     expect(getLevelExtra(training(trainingXp), COST)).toEqual(extra)
   })
 
+  it.each([0, -1, 2.5, NaN, Infinity])(
+    'falla si el nivel cuesta %d, también con las barras a cero',
+    (cost) => {
+      expect(() => getLevelExtra(createEmptyTraining(), cost)).toThrow(
+        RangeError,
+      )
+      expect(() => getLevelExtra(training({ attack: 40 }), cost)).toThrow(
+        RangeError,
+      )
+    },
+  )
+
   it('nunca pasa del máximo ni da decimales, con cualquier reparto', () => {
+    // Un solo `expect` al final: con uno por reparto, el test tarda varios segundos.
+    const wrong: { bars: TrainingPoints; extra: TrainingPoints }[] = []
     for (let hp = 0; hp <= 600; hp += 37) {
       for (let attack = 0; attack <= 600; attack += 41) {
         for (let defense = 0; defense <= 600; defense += 43) {
           for (let speed = 0; speed <= 600; speed += 47) {
-            const extra = getLevelExtra({ hp, attack, defense, speed }, 113)
-            for (const stat of STATS) {
-              expect(Number.isInteger(extra[stat])).toBe(true)
-              expect(extra[stat]).toBeGreaterThanOrEqual(0)
-              expect(extra[stat]).toBeLessThanOrEqual(2400)
-            }
-            expect(total(extra)).toBeLessThanOrEqual(4800)
+            const bars = { hp, attack, defense, speed }
+            const extra = getLevelExtra(bars, 113)
+            const isValid =
+              total(extra) <= 4800 &&
+              STATS.every(
+                (stat) =>
+                  Number.isInteger(extra[stat]) &&
+                  extra[stat] >= 0 &&
+                  extra[stat] <= 2400,
+              )
+            if (!isValid) wrong.push({ bars, extra })
           }
         }
       }
     }
+
+    expect(wrong.slice(0, 5)).toEqual([])
   })
 
   it('entrenar más una estadística nunca le quita', () => {

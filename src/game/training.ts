@@ -66,6 +66,11 @@ export function getLevelExtra(
   trainingXp: TrainingPoints,
   cost: number,
 ): TrainingPoints {
+  // Con un coste de 0 y las barras a cero se dividiría entre 0 y saldría `NaN`.
+  if (!Number.isInteger(cost) || cost < 1) {
+    throw new RangeError(`Coste de nivel no válido: ${cost}`)
+  }
+
   const trained = STAT_KEYS.reduce((sum, stat) => sum + trainingXp[stat], 0)
   // La última partida puede pasarse de lo que costaba el nivel: el total no sube más.
   const whole = Math.max(cost * QUARTERS, trained)
