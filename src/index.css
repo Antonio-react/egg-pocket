@@ -1022,14 +1022,15 @@
 @keyframes eat-berry-rise-hand {
   0% {
     opacity: 0;
-    transform: translate(-18%, 125%) scale(0.82);
+    transform: translate(-18%, 125%) scale(0.82)
+      rotate(var(--berry-rotate, 0deg));
   }
   12% {
     opacity: 1;
   }
   100% {
     opacity: 1;
-    transform: translate(0, 0) scale(1);
+    transform: translate(0, 0) scale(1) rotate(var(--berry-rotate, 0deg));
   }
 }
 

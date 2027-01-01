@@ -44,6 +44,8 @@ export interface FlameCut {
 }
 
 export interface CharmanderFlameSpec extends FlameCut {
+  /** Hueco que se quita al cuerpo, algo menor que `outline`, para que se solapen en la cola. */
+  readonly bodyHole?: readonly string[]
   readonly light: { readonly x: number; readonly y: number }
 }
 
@@ -177,13 +179,26 @@ export const CHARMANDER_EAT_FLAME: Readonly<
 
 const CHARMELEON_STANDING_FLAME: CharmanderFlameSpec = {
   outline: [
-    '75.5% 31%',
+    '79.4% 31%',
     '93.5% 31%',
     '93.5% 63.5%',
     '85.8% 63.5%',
     '84.5% 59.5%',
     '82.8% 63.5%',
     '75.5% 63.5%',
+    '75.5% 45%',
+    '79.4% 45%',
+  ],
+  bodyHole: [
+    '79.4% 31%',
+    '93.5% 31%',
+    '93.5% 63.5%',
+    '87% 63.5%',
+    '84.5% 58.3%',
+    '79.5% 63.5%',
+    '75.5% 63.5%',
+    '75.5% 45%',
+    '79.4% 45%',
   ],
   tip: { x: 84.5, y: 59.5 },
   tilt: 0,
@@ -198,6 +213,15 @@ const CHARMELEON_WORRIED_FLAME: CharmanderFlameSpec = {
     '85.8% 63.5%',
     '84.5% 59.5%',
     '82.8% 63.5%',
+    '77% 63.5%',
+  ],
+  bodyHole: [
+    '77% 35%',
+    '92.5% 35%',
+    '92.5% 63.5%',
+    '87% 63.5%',
+    '84.5% 58.3%',
+    '79.5% 63.5%',
     '77% 63.5%',
   ],
   tip: { x: 84.5, y: 59.5 },
@@ -771,6 +795,21 @@ export const BULBASAUR_EAT_VINES_BY_STAGE: Partial<
 
 export function getBulbasaurEatVines(stage: Stage): BulbasaurEatVines {
   return BULBASAUR_EAT_VINES_BY_STAGE[stage] ?? BULBASAUR_EAT_VINES
+}
+
+/** Devuelve la baya que sostiene en las manos una evolución por capas en cada fase. */
+export function getLayeredHeldBerrySrc(
+  phase: EatPhase,
+  berries: {
+    readonly whole: string
+    readonly bitten?: string
+    readonly last?: string
+  },
+): string | null {
+  if (phase === 'bite1') return berries.whole
+  if (phase === 'chew1') return berries.bitten ?? berries.whole
+  if (phase === 'bite2') return berries.last ?? berries.bitten ?? berries.whole
+  return null
 }
 
 /** Posición, tamaño y rotación de la baya en las manos para evoluciones por capas. */

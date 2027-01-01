@@ -48,6 +48,7 @@ import {
   getEatStartMessage,
   getHitCellsAtPoint,
   getHungryBubblePosition,
+  getLayeredHeldBerrySrc,
   getPetDisplayMood,
   getPetDoneMessage,
   getSleepingZzzOrigin,
@@ -174,6 +175,78 @@ describe('assets anime en WebP', () => {
     expect(getBerryAssets('charmander').bitten).toContain(
       'berry-charmander-bitten',
     )
+    expect(getBerryAssets('charmander').last).toContain('berry-charmander-last')
+  })
+
+  it('separa la llama de Charmeleon sin cortar las garras y solapa el hueco del cuerpo en la cola', () => {
+    const standing = renderToStaticMarkup(
+      <CharmanderSprite
+        src="body.webp"
+        alt="Charmeleon"
+        pose="normal"
+        stage={2}
+        isNight={false}
+        animated={false}
+      />,
+    )
+    expect(standing).toContain('79.4% 31%')
+    expect(standing).toContain('75.5% 45%')
+    // El recorte de la llama y el hueco del cuerpo usan polígonos distintos para solaparse en la cola.
+    expect(standing).toContain('82.8% 63.5%')
+    expect(standing).toContain('84.5% 58.3%')
+    expect(standing).toContain('87% 63.5%')
+
+    const sad = renderToStaticMarkup(
+      <CharmanderSprite
+        src="worried.webp"
+        alt="Charmeleon triste"
+        pose="sad"
+        stage={2}
+        isNight={false}
+        animated={false}
+      />,
+    )
+    expect(sad).toContain('82.8% 63.5%')
+    expect(sad).toContain('84.5% 58.3%')
+    expect(sad).toContain('79.5% 63.5%')
+
+    const baby = renderToStaticMarkup(
+      <CharmanderSprite
+        src="baby.webp"
+        alt="Charmander"
+        pose="normal"
+        stage={1}
+        isNight={false}
+        animated={false}
+      />,
+    )
+    expect(baby).not.toContain('84.5% 58.3%')
+  })
+
+  it('en Charmeleon conserva el giro de la baya al subir y usa los 3 dibujos de la baya Caoca', () => {
+    const appear = renderToStaticMarkup(
+      <EatAnimation
+        species="charmander"
+        stage={2}
+        name="Charmeleon"
+        onApply={() => {}}
+        onComplete={() => {}}
+      />,
+    )
+    expect(appear).toContain('--berry-rotate:175deg')
+    expect(appear).toContain('berry-charmander-whole')
+
+    const berries = getBerryAssets('charmander')
+    expect(getLayeredHeldBerrySrc('bite1', berries)).toContain(
+      'berry-charmander-whole',
+    )
+    expect(getLayeredHeldBerrySrc('chew1', berries)).toContain(
+      'berry-charmander-bitten',
+    )
+    expect(getLayeredHeldBerrySrc('bite2', berries)).toContain(
+      'berry-charmander-last',
+    )
+    expect(getLayeredHeldBerrySrc('chew2', berries)).toBeNull()
   })
 
   it('en Charmeleon, las miguitas caen desde la baya sin pasar por los ojos', () => {

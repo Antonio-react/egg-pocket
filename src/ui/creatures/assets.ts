@@ -2,6 +2,8 @@ import berryBulbasaurBitten from '../../assets/creatures/berry-bulbasaur-bitten.
 import berryBulbasaurLast from '../../assets/creatures/berry-bulbasaur-last.webp'
 import berryBulbasaurWhole from '../../assets/creatures/berry-bulbasaur-whole.webp'
 import berryCharmanderBitten from '../../assets/creatures/berry-charmander-bitten.webp'
+// Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
+import berryCharmanderLast from '../../assets/creatures/berry-charmander-last.webp?no-inline'
 import berryCharmanderWhole from '../../assets/creatures/berry-charmander-whole.webp'
 import berrySquirtleWhole from '../../assets/creatures/berry-squirtle-whole.webp'
 import bulbasaurDirty from '../../assets/creatures/bulbasaur-dirty.webp'
@@ -432,7 +434,7 @@ export interface BerryAssetSet {
   readonly last?: string
 }
 
-/** Sprites WebP de la baya de cada especie (Meloc entera/mordida/último trozo, Caoca y Aranja enteras). */
+/** Sprites WebP de la baya de cada especie (Meloc y Caoca entera/mordida/último trozo; Aranja entera). */
 export const BERRY_ASSETS: Readonly<Record<SpeciesId, BerryAssetSet>> = {
   bulbasaur: {
     whole: berryBulbasaurWhole,
@@ -442,6 +444,7 @@ export const BERRY_ASSETS: Readonly<Record<SpeciesId, BerryAssetSet>> = {
   charmander: {
     whole: berryCharmanderWhole,
     bitten: berryCharmanderBitten,
+    last: berryCharmanderLast,
   },
   squirtle: {
     whole: berrySquirtleWhole,

@@ -71,11 +71,16 @@ export function CharmanderSprite({
   isNight,
   animated,
 }: CharmanderSpriteProps) {
-  const { outline, tip, light, tilt } =
-    flameCut ?? getCharmanderFlame(stage, pose)
+  const {
+    outline,
+    bodyHole = outline,
+    tip,
+    light,
+    tilt,
+  } = flameCut ?? getCharmanderFlame(stage, pose)
   const flameClip = `polygon(${outline.join(', ')})`
   // Todo el dibujo menos la llama: rectángulo completo con el contorno de la llama como hueco.
-  const bodyClip = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${outline.join(', ')}, ${outline[0]}, 0% 0%)`
+  const bodyClip = `polygon(evenodd, 0% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, ${bodyHole.join(', ')}, ${bodyHole[0]}, 0% 0%)`
   const skinMask = `radial-gradient(circle at ${light.x}% ${light.y}%, rgba(0, 0, 0, 0.85) 8%, rgba(0, 0, 0, 0.4) 24%, transparent 44%)`
   const flameStyle: CSSProperties & Record<'--flame-tilt', string> = {
     clipPath: flameClip,
