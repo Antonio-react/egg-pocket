@@ -3,7 +3,7 @@
  * para ver en un momento lo que en el juego tarda horas. No forman parte del juego.
  */
 import { createCreature, hatchCreature } from '../game/creature.ts'
-import { getSpeciesStage } from '../game/data/species.ts'
+import { getSpeciesStage, SPECIES_LIST } from '../game/data/species.ts'
 import { HATCH_DURATION_MS } from '../game/egg.ts'
 import type {
   Creature,
@@ -74,19 +74,43 @@ export function clearPetCooldown(save: SaveData): SaveData {
   }
 }
 
-/** Barras de las casas de prueba: está normal y se puede comer, limpiar y mimar. */
-const TEST_JUVENILE_NEED = 60
+const STAGE_GROUPS: ReadonlyArray<{ stage: Stage; title: string }> = [
+  { stage: 1, title: 'Bebés' },
+  { stage: 2, title: 'Juveniles' },
+  { stage: 3, title: 'Adultos' },
+  { stage: 4, title: 'Megas' },
+]
 
 /**
- * Pone en la casa la juvenil de una especie (Ivysaur, Charmeleon…), sin pasar por
- * el huevo ni por los niveles. Si no había nombre de jugador, pone uno.
+ * Criaturas que se pueden abrir en la casa, por fases. Solo salen las que ya tienen
+ * dibujos, y las fases sin ninguna no aparecen: lo nuevo entra solo.
  */
-export function placeTestJuvenile(
+export function getTestCreatureGroups(
+  hasArt: (speciesId: SpeciesId, stage: Stage) => boolean,
+) {
+  return STAGE_GROUPS.map(({ stage, title }) => ({
+    stage,
+    title,
+    creatures: SPECIES_LIST.filter(({ id }) => hasArt(id, stage)).map(
+      ({ id, stages }) => ({ id, name: stages[stage].name }),
+    ),
+  })).filter(({ creatures }) => creatures.length > 0)
+}
+
+/** Barras de las criaturas de prueba: está normal y se puede comer, limpiar y mimar. */
+const TEST_CREATURE_NEED = 60
+
+/**
+ * Pone en la casa una criatura en la fase que se pida (Charmander, Ivysaur…), sin
+ * pasar por el huevo ni por los niveles. Si no había nombre de jugador, pone uno.
+ */
+export function placeTestCreature(
   save: SaveData,
   speciesId: SpeciesId,
+  stage: Stage,
   now: Timestamp,
 ): SaveData {
-  const stage = getSpeciesStage(speciesId, 2)
+  const { name, minLevel } = getSpeciesStage(speciesId, stage)
   const born = hatchCreature(
     createCreature('test', speciesId, now - HATCH_DURATION_MS),
     now,
@@ -98,14 +122,14 @@ export function placeTestJuvenile(
     lastVisitAt: now,
     creature: {
       ...born,
-      stage: 2,
-      level: stage.minLevel,
-      nickname: stage.name,
+      stage,
+      level: minLevel,
+      nickname: name,
       needs: {
         ...born.needs,
-        satiety: TEST_JUVENILE_NEED,
-        hygiene: TEST_JUVENILE_NEED,
-        happiness: TEST_JUVENILE_NEED,
+        satiety: TEST_CREATURE_NEED,
+        hygiene: TEST_CREATURE_NEED,
+        happiness: TEST_CREATURE_NEED,
       },
     },
   }

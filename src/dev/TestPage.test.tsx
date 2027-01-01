@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { SPECIES_LIST } from '../game/data/species.ts'
 import { LAYERED_CREATURE_ASSETS } from '../ui/creatures/assets.ts'
 import type { SaveRepository } from '../storage/SaveRepository.ts'
 import { getTestGameUrl } from './testGame.ts'
 import { TestPage } from './TestPage.tsx'
+import { getTestCreatureGroups } from './timeTravel.ts'
 
 const repository: SaveRepository = {
   load: () => Promise.reject(new Error('no se usa al pintar')),
@@ -52,23 +52,25 @@ describe('TestPage', () => {
       'Día Tarde Noche',
       'Cambiar fase (bebé / juvenil)',
       'Simular actualización',
-      // Cada juvenil con dibujos entra sola: no hay que tocar esta lista.
-      ...SPECIES_LIST.filter(
-        ({ id }) => LAYERED_CREATURE_ASSETS[id]?.[2] !== undefined,
-      ).map(({ stages }) => stages[2].name),
+      // Cada criatura con dibujos entra sola: no hay que tocar esta lista.
+      ...getTestCreatureGroups(
+        (id, stage) =>
+          stage === 1 || LAYERED_CREATURE_ASSETS[id]?.[stage] !== undefined,
+      ).flatMap(({ creatures }) => creatures.map(({ name }) => name)),
     ])
     for (const button of buttons) {
       expect(button).toContain('min-h-12 w-full')
     }
   })
 
-  it('tiene un apartado «Evoluciones» con las juveniles que ya hay', () => {
+  it('tiene un apartado por cada fase, con las criaturas que ya tienen dibujos', () => {
     vi.stubGlobal('window', { innerWidth: 390 })
     const html = renderToStaticMarkup(<TestPage repository={repository} />)
-    const section = html.slice(html.indexOf('Evoluciones'))
 
-    expect(section).toContain('>Ivysaur</button>')
-    expect(section).toContain('>Charmeleon</button>')
+    expect(html).toMatch(
+      /Bebés<[\s\S]*>Bulbasaur<[\s\S]*>Charmander<[\s\S]*>Squirtle</,
+    )
+    expect(html).toMatch(/Juveniles<[\s\S]*>Ivysaur<[\s\S]*>Charmeleon</)
   })
 
   it('empieza con la hora real y marca el momento del día en el que está', () => {

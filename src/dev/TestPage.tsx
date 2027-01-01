@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react'
-import { SPECIES_LIST } from '../game/data/species.ts'
 import { getTimeOfDay } from '../game/timeOfDay.ts'
 import type { SaveData, TimeOfDay } from '../game/types.ts'
 import { APP_VERSION, hasSavedProgress } from '../storage/appVersion.ts'
@@ -15,14 +14,16 @@ import { getTestGameUrl } from './testGame.ts'
 import {
   advanceTime,
   clearPetCooldown,
-  placeTestJuvenile,
+  getTestCreatureGroups,
+  placeTestCreature,
   toggleTestStage,
 } from './timeTravel.ts'
 
-/** Juveniles que ya tienen dibujos. Las nuevas entran solas al añadir los suyos. */
-const JUVENILES = SPECIES_LIST.filter(
-  ({ id }) => LAYERED_CREATURE_ASSETS[id]?.[2] !== undefined,
-).map(({ id, stages }) => ({ id, name: stages[2].name }))
+// Los bebés tienen siempre sus dibujos; las demás fases, cuando están sus capas.
+const CREATURE_GROUPS = getTestCreatureGroups(
+  (speciesId, stage) =>
+    stage === 1 || LAYERED_CREATURE_ASSETS[speciesId]?.[stage] !== undefined,
+)
 
 const MINUTE_MS = 60 * 1000
 const HOUR_MS = 60 * MINUTE_MS
@@ -260,33 +261,34 @@ export function TestPage({ repository, versionStore }: TestPageProps) {
           </button>
         </div>
 
-        <div
-          role="group"
-          aria-labelledby="evolutions-title"
-          className="flex flex-col gap-1"
-        >
-          <h2 id="evolutions-title" className="text-sm font-bold">
-            Evoluciones
-          </h2>
-          <div className="flex gap-2">
-            {JUVENILES.map(({ id, name }) => (
-              <button
-                key={id}
-                type="button"
-                className={BUTTON_CLASS}
-                onClick={() => {
-                  void change(`${name}, en la casa.`, (save) =>
-                    placeTestJuvenile(save, id, Date.now()),
-                  )
-                  // Baja hasta el juego, para verlo entero a su tamaño.
-                  gameRef.current?.scrollIntoView()
-                }}
-              >
-                {name}
-              </button>
-            ))}
+        {CREATURE_GROUPS.map(({ stage, title, creatures }) => (
+          <div
+            key={stage}
+            role="group"
+            aria-label={title}
+            className="flex flex-col gap-1"
+          >
+            <h2 className="text-sm font-bold">{title}</h2>
+            <div className="grid grid-cols-2 gap-2 min-[375px]:grid-cols-3">
+              {creatures.map(({ id, name }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className={BUTTON_CLASS}
+                  onClick={() => {
+                    void change(`${name}, en la casa.`, (save) =>
+                      placeTestCreature(save, id, stage, Date.now()),
+                    )
+                    // Baja hasta el juego, para verlo entero a su tamaño.
+                    gameRef.current?.scrollIntoView()
+                  }}
+                >
+                  {name}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        ))}
 
         <label className="flex flex-col gap-1 text-sm font-bold">
           Tamaño del móvil
