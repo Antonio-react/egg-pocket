@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createCreature, hatchCreature } from '../game/creature.ts'
 import { HATCH_DURATION_MS } from '../game/egg.ts'
 import type { Creature, SaveData } from '../game/types.ts'
 import { SAVE_KEY, createLocalRepository } from './localRepository.ts'
-import { UnsupportedVersionError } from './SaveRepository.ts'
+import { StaleSaveError, UnsupportedVersionError } from './SaveRepository.ts'
 
 const NOW = 1_700_000_000_000
 
@@ -53,6 +53,7 @@ function makeCreature(overrides: Partial<Creature> = {}): Creature {
       lastPettedAt: null,
     },
     energy: { current: 5, updatedAt: NOW },
+    trainingXp: { hp: 0, attack: 0, defense: 0, speed: 0 },
     trainingPoints: { hp: 0, attack: 0, defense: 0, speed: 0 },
     moveIds: [],
     ...overrides,
@@ -107,6 +108,11 @@ const CREATURE_FIELDS: [path: string, wrongType: unknown][] = [
   ['energy', 5],
   ['energy.current', '5'],
   ['energy.updatedAt', '1'],
+  ['trainingXp', 0],
+  ['trainingXp.hp', '0'],
+  ['trainingXp.attack', '0'],
+  ['trainingXp.defense', '0'],
+  ['trainingXp.speed', '0'],
   ['trainingPoints', 0],
   ['trainingPoints.hp', '0'],
   ['trainingPoints.attack', '0'],
@@ -205,7 +211,10 @@ describe('load con la criatura incompleta o estropeada: empieza de cero', () => 
     expect(await createLocalRepository(storage).load()).toEqual(NEW_GAME)
   })
 
-  it.each(CREATURE_FIELDS)('si le falta %s', async (path) => {
+  it.each(
+    // Las partidas de antes de la #19 no tienen barras: se ponen a cero al cargar.
+    CREATURE_FIELDS.filter(([path]) => path !== 'trainingXp'),
+  )('si le falta %s', async (path) => {
     expect(await loadWithCreatureField(path, undefined)).toEqual(NEW_GAME)
   })
 
@@ -222,10 +231,17 @@ describe('load con la criatura incompleta o estropeada: empieza de cero', () => 
 
   it.each([
     ['una especie que no existe', 'speciesId', 'pikachu'],
-    ['una fase que no existe', 'stage', 4],
+    ['una fase que no existe', 'stage', 5],
+    ['la fase 0', 'stage', 0],
     ['el nivel 0', 'level', 0],
     ['un nivel negativo', 'level', -3],
     ['un nivel con decimales', 'level', 2.5],
+    ['experiencia negativa', 'xp', -1],
+    ['experiencia con decimales', 'xp', 0.5],
+    ['una barra negativa', 'trainingXp.attack', -4],
+    ['una barra con decimales', 'trainingXp.speed', 1.5],
+    ['un extra negativo', 'trainingPoints.hp', -1],
+    ['un extra con decimales', 'trainingPoints.defense', 0.5],
     ['un movimiento que no es un texto', 'moveIds', ['latigo', 7]],
   ])('si tiene %s', async (_case, path, value) => {
     expect(await loadWithCreatureField(path, value)).toEqual(NEW_GAME)
@@ -253,7 +269,18 @@ describe('load con una criatura buena: no se pierde', () => {
     ['un Charmander', { speciesId: 'charmander' }],
     ['un Squirtle', { speciesId: 'squirtle' }],
     ['juvenil, con experiencia', { egg: null, stage: 2, level: 16, xp: 40 }],
-    ['adulta', { egg: null, stage: 3, level: 100 }],
+    ['adulta', { egg: null, stage: 3, level: 36 }],
+    ['mega, en el nivel máximo', { egg: null, stage: 4, level: 100 }],
+    [
+      'entrenada',
+      {
+        egg: null,
+        level: 20,
+        xp: 90,
+        trainingXp: { hp: 40, attack: 160, defense: 0, speed: 25 },
+        trainingPoints: { hp: 800, attack: 45600, defense: 800, speed: 800 },
+      },
+    ],
     ['con movimientos', { egg: null, moveIds: ['latigo', 'placaje'] }],
     ['sin apodo', { nickname: '' }],
     [
@@ -291,6 +318,27 @@ describe('load con una criatura buena: no se pierde', () => {
       }
     },
   )
+
+  it('de antes de las barras de entrenamiento: sigue igual, con las barras a cero', async () => {
+    const old = makeCreature({ egg: null, level: 12, xp: 40, nickname: 'Tuga' })
+    const storage = createFakeStorage()
+    storage.setItem(
+      SAVE_KEY,
+      storedWith({
+        playerName: 'Ana',
+        creature: { ...old, trainingXp: undefined },
+      }),
+    )
+    expect(storage.getItem(SAVE_KEY)).not.toContain('trainingXp')
+
+    const repository = createLocalRepository(storage)
+    const loaded = await repository.load()
+    expect(loaded.creature).toEqual(old)
+
+    // Al guardarla ya lleva las barras, y se vuelve a abrir igual.
+    await repository.save(loaded)
+    expect(await createLocalRepository(storage).load()).toEqual(loaded)
+  })
 
   it('con un dato de más que este código no conoce', async () => {
     const { creature } = await loadWithCreatureField('shiny', true)
@@ -363,5 +411,164 @@ describe('save', () => {
     await repository.save(NEW_GAME)
 
     expect(await repository.load()).toEqual(NEW_GAME)
+  })
+})
+
+describe('con el juego abierto en dos pestañas', () => {
+  const EGG: SaveData = { ...NEW_GAME, creature: makeCreature() }
+  const BORN: SaveData = {
+    ...NEW_GAME,
+    creature: makeCreature({ egg: null, level: 12 }),
+  }
+
+  /** Dos pestañas con la misma partida ya abierta. */
+  async function openTwoTabs(initial: SaveData) {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, JSON.stringify(initial))
+    const page = new EventTarget()
+    const old = createLocalRepository(storage, SAVE_KEY, page)
+    const current = createLocalRepository(storage)
+    await old.load()
+    await current.load()
+    return { storage, page, old, current }
+  }
+
+  it('la que se quedó atrás no guarda encima de la otra', async () => {
+    const { old, current } = await openTwoTabs(NEW_GAME)
+    await current.save(BORN)
+
+    await expect(old.save(EGG)).rejects.toThrow(StaleSaveError)
+    expect(await current.load()).toEqual(BORN)
+  })
+
+  it('al cargar lo nuevo, puede volver a guardar', async () => {
+    const { old, current } = await openTwoTabs(NEW_GAME)
+    await current.save(EGG)
+
+    expect(await old.load()).toEqual(EGG)
+    await old.save(BORN)
+
+    expect(await old.load()).toEqual(BORN)
+  })
+
+  it.each([
+    ['un dato roto', '{{{'],
+    [
+      'una partida con algo que este código no conoce',
+      storedWith({ creature: { ...BORN.creature, speciesId: 'mewtwo' } }),
+    ],
+  ])(
+    'si la otra guarda %s, pide recargar y no lo toca',
+    async (_, unknownSave) => {
+      const { storage, old } = await openTwoTabs(EGG)
+      storage.setItem(SAVE_KEY, unknownSave)
+
+      await expect(old.load()).rejects.toThrow(UnsupportedVersionError)
+      await expect(old.save(BORN)).rejects.toThrow(StaleSaveError)
+      expect(storage.getItem(SAVE_KEY)).toBe(unknownSave)
+    },
+  )
+
+  it('si la otra aún no conoce las barras de entrenamiento, se abre con ellas a cero', async () => {
+    const { storage, old } = await openTwoTabs(EGG)
+    storage.setItem(
+      SAVE_KEY,
+      storedWith({ creature: { ...BORN.creature, trainingXp: undefined } }),
+    )
+
+    expect(await old.load()).toEqual(BORN)
+    await old.save(BORN)
+    expect(await old.load()).toEqual(BORN)
+  })
+
+  it('si el dato ya estaba roto al abrir, cargar dos veces no falla', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, '{{{')
+    const repository = createLocalRepository(storage)
+
+    expect(await repository.load()).toEqual(NEW_GAME)
+    expect(await repository.load()).toEqual(NEW_GAME)
+  })
+
+  it('una sola pestaña guarda todas las veces que quiera', async () => {
+    const { old } = await openTwoTabs(NEW_GAME)
+
+    await old.save(EGG)
+    await old.save(BORN)
+    await old.save(EGG)
+
+    expect(await old.load()).toEqual(EGG)
+  })
+
+  it('si se han borrado los datos, guarda la partida que tiene abierta', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, JSON.stringify(EGG))
+    const items = { ...storage }
+    const repository = createLocalRepository({
+      getItem: (key) => items.getItem(key),
+      setItem: storage.setItem,
+    })
+    await repository.load()
+    items.getItem = () => null
+
+    await repository.save(BORN)
+
+    expect(storage.getItem(SAVE_KEY)).toBe(JSON.stringify(BORN))
+  })
+
+  it.each(['storage', 'visibilitychange', 'pageshow'])(
+    'avisa con «%s» si ha guardado la otra',
+    async (event) => {
+      const { page, old, current } = await openTwoTabs(EGG)
+      const onChange = vi.fn<() => void>()
+      old.subscribe(onChange)
+
+      page.dispatchEvent(new Event(event))
+      expect(onChange).not.toHaveBeenCalled()
+
+      await current.save(BORN)
+      page.dispatchEvent(new Event(event))
+      expect(onChange).toHaveBeenCalledTimes(1)
+
+      // Ya cargada, no vuelve a avisar.
+      await old.load()
+      page.dispatchEvent(new Event(event))
+      expect(onChange).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('no avisa de lo que guarda ella misma', async () => {
+    const { page, old } = await openTwoTabs(EGG)
+    const onChange = vi.fn<() => void>()
+    old.subscribe(onChange)
+
+    await old.save(BORN)
+    page.dispatchEvent(new Event('visibilitychange'))
+
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('no avisa si lo que falta es la partida: no hay nada mejor que cargar', async () => {
+    const storage = createFakeStorage()
+    const page = new EventTarget()
+    const repository = createLocalRepository(storage, SAVE_KEY, page)
+    await repository.load()
+    const onChange = vi.fn<() => void>()
+    repository.subscribe(onChange)
+
+    page.dispatchEvent(new Event('storage'))
+
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('deja de avisar al cerrar', async () => {
+    const { page, old, current } = await openTwoTabs(EGG)
+    const onChange = vi.fn<() => void>()
+    old.subscribe(onChange)()
+
+    await current.save(BORN)
+    page.dispatchEvent(new Event('storage'))
+
+    expect(onChange).not.toHaveBeenCalled()
   })
 })

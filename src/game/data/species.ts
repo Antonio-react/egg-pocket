@@ -31,13 +31,19 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
         name: 'Ivysaur',
         description:
           'El bulbo de su lomo se abre en un capullo rosado rodeado de hojas anchas que absorben la luz.',
-        minLevel: 15,
+        minLevel: 16,
       },
       3: {
         name: 'Venusaur',
         description:
           'Una gran flor tropical corona su lomo y desprende un aroma cálido que calma a quienes la rodean.',
-        minLevel: 30,
+        minLevel: 36,
+      },
+      4: {
+        name: 'Mega-Venusaur',
+        description:
+          'Una flor gigantesca cubre su lomo sobre un tronco robusto, y otra más pequeña le brota en la frente.',
+        minLevel: 70,
       },
     },
   },
@@ -70,13 +76,19 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
         name: 'Charmeleon',
         description:
           'Lagarto rojizo más ágil y corpulento, con garras afiladas y una llama más intensa en la cola.',
-        minLevel: 15,
+        minLevel: 16,
       },
       3: {
         name: 'Charizard',
         description:
           'Dragón alado de color naranja brillante capaz de surcar el cielo y lanzar llamaradas abrasadoras.',
-        minLevel: 30,
+        minLevel: 36,
+      },
+      4: {
+        name: 'Mega-Charizard',
+        description:
+          'Dragón negro de alas azules, con llamas azules tan intensas que le salen por los lados de la boca.',
+        minLevel: 70,
       },
     },
   },
@@ -109,13 +121,19 @@ export const SPECIES: Readonly<Record<SpeciesId, Species>> = {
         name: 'Wartortle',
         description:
           'Tortuga azul oscuro con orejas y cola peludas de tonos claros que la ayudan a nadar con precisión.',
-        minLevel: 15,
+        minLevel: 16,
       },
       3: {
         name: 'Blastoise',
         description:
           'Enorme tortuga acorazada con dos cañones de agua a presión ocultos en su robusto caparazón.',
-        minLevel: 30,
+        minLevel: 36,
+      },
+      4: {
+        name: 'Mega-Blastoise',
+        description:
+          'Tortuga colosal con un enorme cañón en el caparazón y otro más pequeño en cada brazo.',
+        minLevel: 70,
       },
     },
   },

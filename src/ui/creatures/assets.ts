@@ -106,7 +106,7 @@ import { resolveAvailableStage } from './metadata.ts'
 type PoseAssetMap = Readonly<Record<CreaturePose, string>>
 
 type SpeciesStageAssets = Readonly<
-  { 1: PoseAssetMap } & Partial<Record<2 | 3, PoseAssetMap>>
+  { 1: PoseAssetMap } & Partial<Record<2 | 3 | 4, PoseAssetMap>>
 >
 
 /**
@@ -226,7 +226,7 @@ export interface CreatureVisualLayers {
  * Los bebés (fase 1) conservan sus sprites completos.
  */
 export const LAYERED_CREATURE_ASSETS: Partial<
-  Record<SpeciesId, Partial<Record<2 | 3, LayeredCreatureAssetSet>>>
+  Record<SpeciesId, Partial<Record<2 | 3 | 4, LayeredCreatureAssetSet>>>
 > = {
   bulbasaur: {
     2: {

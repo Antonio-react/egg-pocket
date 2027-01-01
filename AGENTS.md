@@ -28,7 +28,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 1. **`src/game/` es TypeScript puro.** No importa React, ni APIs del navegador (`window`, `localStorage`, `Date.now()`), ni Supabase. Es el mismo código que se ejecutará en el servidor (Edge Functions, Deno).
 2. **El tiempo se pasa como parámetro.** Las funciones de juego reciben `now: number` (milisegundos) en lugar de llamar a `Date.now()`. Así se pueden probar con cualquier instante.
 3. **Nada de temporizadores para el estado del juego.** Necesidades y energía se guardan como `valor + marca de tiempo` y se calculan al leer. `setInterval` solo para refrescar la pantalla.
-4. **Sin decimales en los datos del juego.** Se usan enteros. Los puntos de entrenamiento se guardan en cuartos (1 punto = 4 unidades).
+4. **Sin decimales en los datos del juego.** Se usan enteros. Las barras de entrenamiento se guardan en cuartos (1 punto = 4 unidades) y el extra ya ganado, en unidades de 1/9900 de punto.
 5. **No se guardan datos derivados.** Las estadísticas finales se calculan (especie + nivel + puntos de entrenamiento), no se almacenan.
 6. **El azar siempre con semilla.** Nunca `Math.random()` en `src/game/`; usar el generador de `src/game/rng.ts`.
 7. **Los datos fijos van en `src/game/data/`** (especies, movimientos, evoluciones), no en la base de datos.
@@ -91,6 +91,29 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Solo se baja lo que hace falta:** las imágenes de tu criatura y las de la pantalla siguiente (`preloadGameAssets`, en `src/ui/preload.ts`), nunca todas. El código de cada minijuego y el de los combates, al llegar a la pantalla donde se eligen. La música, solo si está activada.
   - **En la PR,** las imágenes nuevas se enseñan al lado de su original, ampliadas. Si son muchas, unas cuantas.
   - **Cómo se comprueba:** `npm run test` mira el peso, y `npm run test:e2e`, el tamaño de cada dibujo en el móvil más exigente y lo que se baja al abrir.
+- **Criatura nueva o redibujada: se compara antes de abrir la PR.** Se miran sus dibujos ampliados y se arregla lo que no cuadre, para no rehacerlos después de la revisión.
+  - **Los seis fallos que más se repiten.** Se copian en la PR y se marcan uno a uno:
+    - [ ] **El barro lleva piel o contorno** (#166, #168). Se limpia siempre con el programa de la revisión de la #168.
+    - [ ] **Hay motas, rayas o bordes claros** (#133, #166, #168). Se mira cada dibujo sobre un fondo de color fuerte.
+    - [ ] **La cara no tapa lo que hay debajo** (#166, #168). Se monta cada cara sobre cada cuerpo con el que sale.
+    - [ ] **Un recorte parte una pieza,** como las garras o los látigos (#133, #166). Se para la animación y se mira cada fotograma.
+    - [ ] **Una postura no coincide con las demás** (#133, #168). Todas salen del dibujo de pie: las partes que no cambian se copian de él, no se dibujan de cero.
+    - [ ] **Un arreglo deja otro fallo** (#166, #168). Se rehace la pieza entera, en vez de poner un parche encima, y se vuelven a mirar los otros cinco.
+  - **Primero, el dibujo de pie.** Se compara con el oficial y se da por bueno antes de hacer las demás posturas y las capas, que salen de él. Así un fallo se arregla una vez y no en todas.
+  - **Con el dibujo oficial:** forma y mirada de los ojos, uñas de manos y pies, orejas, cola, líneas de la barriga y del caparazón, y colores. El estilo es el nuestro, pero tiene que tener los mismos rasgos.
+  - **Entre sus posturas:** de pie, comiendo, triste y dormida es la misma criatura. No cambian las uñas, la cola, las líneas ni los colores. Solo cambian la postura y la expresión.
+  - **Con las de su misma fase:** tienen el mismo aire. Por ejemplo, las evoluciones tienen la mirada más seria que las crías.
+  - **Capas:** cada una lleva solo lo suyo. La del barro, solo barro, sin trozos de piel ni de contorno. Se mira cada estado montado, también sucio y comiendo, y en movimiento.
+  - **Píxel a píxel:** se amplía cada dibujo al menos 4 veces, sin suavizar, y se recorre entero, sobre todo los bordes y las uniones entre capas. No puede haber motas, rayas, contornos dobles, bordes dentados ni restos de otro color. Lo que no cambia entre dos posturas, como las patas y la cola de pie y comiendo, tiene que coincidir.
+  - **Fotograma a fotograma:** se para cada animación (comer, limpiar, mimar, dormir, llorar y los cambios de un estado a otro) y se mira cada fotograma ampliado, al lado de sus otras posturas y del oficial. Ningún detalle puede cambiar, partirse, moverse de sitio ni desaparecer de golpe.
+  - **En su sitio:** se mira también sobre un fondo liso de un color fuerte, donde se ven los restos blancos o transparentes, y en la casa, a su tamaño real, de día, de tarde y de noche, en iPhone y en Android.
+  - **Mismo tamaño en todas las posturas:** se miden la cabeza y el cuerpo, no se calcula a ojo. Al cambiar de postura, la criatura no puede crecer, encoger ni dar un salto.
+  - **Al arreglar un fallo,** se busca también en las demás posturas y capas, y se vuelve a mirar el dibujo entero: un arreglo puede dejar restos o cortes nuevos. Se arregla en el original y se comprime una sola vez.
+  - **Las demás criaturas no cambian.** Si se toca algo que comparten, como la animación de comer, se comprueba que las otras siguen igual.
+  - **Si algo se cambia a propósito,** se dice en la PR y por qué.
+  - **En la PR,** una foto con el oficial y todas las posturas juntas, y una lista de lo que se ha mirado y lo que no.
+  - **Cómo se comprueba:** `npm run test:e2e` (`e2e/creatureLayers.e2e.ts`) falla si falta una capa, si un cuerpo o una cara tienen motas, si un cuerpo tiene el borde claro, si el barro lleva piel o se sale, o si la criatura da un salto al cambiar de postura. Las criaturas nuevas entran solas por el nombre de sus archivos. **Lo demás no lo ve ningún test y hay que mirarlo:** la mirada, las líneas de más, los restos pequeños, que la cara tape bien lo de debajo y las animaciones.
+  - **Ejemplo:** el primer Wartortle tenía en triste la cola y la barriga de Squirtle, y los ojos demasiado redondos (#168).
 - **Todo está listo antes de que se vea.** Vale para todo el juego: pantallas, cuidados, evoluciones, minijuegos, combates y vitrina. Nada puede salir tarde, a trozos o con un color raro en medio.
   - **Se calcula antes de programarlo:** qué dibujos, letras y código hacen falta, desde qué pantalla se llega y cuánto tiempo hay para bajarlos. Se explica en la PR.
   - **Se pide en la pantalla de antes, de fondo,** en el orden en que se va a ver. La intro, los textos de Oak y las animaciones son buenos ratos para adelantar lo siguiente. Los dibujos se añaden a `preloadGameAssets` (`src/ui/preload.ts`).

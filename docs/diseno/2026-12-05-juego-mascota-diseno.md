@@ -95,6 +95,7 @@ Nombres definitivos mientras solo juguemos los dos.
 > **Por qué las de los juegos:** con las anteriores, en las simulaciones, el de fuego perdía incluso cuando tenía ventaja de tipo. `src/game/data/species.ts` todavía tiene las antiguas: se cambian en la #20.
 
 - Cada una tiene **4 fases**: bebé, juvenil, adulta y mega. La mega es para siempre.
+- **La mega de Charizard es la X,** la negra con llamas azules, porque es la que más cambia. Como no habrá otra, en el juego se llama solo «Mega-Charizard».
 - **Un solo tipo por criatura,** el de su familia, también al evolucionar.
 - **Triángulo de tipos:** planta > agua > fuego > planta. Cuenta el **tipo del ataque**, no el de quien lo usa.
   - Si el rival es débil a ese tipo de ataque, ×1,5.
@@ -303,7 +304,9 @@ Por ejemplo, con 40 puntos en el general van 40 a la total y 10 a cada estadíst
 - **Al subir de nivel suben las cuatro estadísticas,** y a cada una se le suma un **extra** según los puntos de su barra. Después, esas cuatro barras vuelven a cero y la total sigue con lo que haya sobrado.
 - El juego dice cuánto ha subido cada una, y se puede mirar antes de jugar cuánto va a subir. También se ve cuánta experiencia falta para el siguiente nivel.
 - El multiplicador de bienestar y el doble de las 2 primeras partidas del día (5.5) se aplican igual a todas las barras.
-- **Sin decimales:** los puntos se guardan como **enteros en cuartos** (1 punto = 4 unidades), igual que los precios se guardan en céntimos. Así se evitan errores de coma flotante (`0.1 + 0.2 !== 0.3`). Se dividen entre 4 solo al mostrarlos.
+- **Sin decimales:** todo se guarda en enteros, igual que los precios se guardan en céntimos. Así se evitan errores de coma flotante (`0.1 + 0.2 !== 0.3`). Se divide solo al mostrarlo.
+  - **Las barras de estadística** (`trainingXp`), en cuartos: 1 punto = 4 unidades, porque el general da un cuarto a cada una.
+  - **El extra ya ganado** (`trainingPoints`), en unidades de 1/9900 de punto: en cada nivel se gana como mucho 24/99, y así también es un entero.
 
 **Cómo se desbloquean (#89).** Lo que se abre ya no se vuelve a cerrar:
 
@@ -321,7 +324,7 @@ Lo bloqueado lleva un candado que se puede pulsar y explica qué falta. Al desbl
 **El extra por entrenar (#19 y #36)** da, como mucho, **24 puntos en una estadística y 48 entre las cuatro** al llegar al nivel 100, repartidos nivel a nivel. Es el punto de partida: se ajusta al probar los combates.
 
 - **Al subir de nivel** se mira qué parte de la experiencia de ese nivel vino de los minijuegos de cada estadística. Con la mitad ya se llega al máximo de ese nivel.
-- **Lo que pase del máximo no se pierde:** se reparte entre las demás.
+- **Lo que pase del máximo no se pierde:** se reparte entre las demás, a partes iguales.
 - **Los combates no dan extra:** solo llenan la barra total (5.7).
 - **Al evolucionar, el extra también crece,** porque los porcentajes se aplican a todo (5.5).
 
@@ -348,6 +351,7 @@ Lo bloqueado lleva un candado que se puede pulsar y explica qué falta. Al desbl
   - **Su nivel:** el mismo que el tuyo el 60 % de las veces, uno menos el 20 %, dos menos el 10 % y uno más el 10 %. Nunca ha evolucionado antes que tu criatura.
   - **Su entrenamiento:** lleva en total los mismos puntos extra que tu criatura (5.8), repartidos según su estilo: atacante, defensor o equilibrado. Si la tuya no ha entrenado, el rival tampoco.
   - **Por qué así:** los combates salen igualados y hay que elegir bien los movimientos. En las simulaciones, contra la misma especie se gana entre el 56 y el 59 %.
+- **Entrada retro (#33):** cada combate empieza en píxeles grandes y sin color, como en la Game Boy, y recupera el color y la nitidez en 2 o 3 segundos. Se salta con un toque y no sale con «reducir movimiento». Se hace con los mismos dibujos del juego. Antes, un boceto; si al probarla no convence, se quita.
 - **Modos:**
   1. Contra la máquina (Fase 3): un rival de nivel parecido.
   2. **Asíncrono contra un amigo (Fase 4):** luchas contra una copia de su criatura, controlada por la máquina.
@@ -387,6 +391,24 @@ El huevo solo tiene una frase porque eclosiona como mucho en 1 hora: cuando Oak 
 - **El código identifica a cada jugador.** Lo crea el servidor al registrarse, no se repite y no cambia nunca. Son 6 letras y números, sin los que se confunden (0/O, 1/I/L): por ejemplo, `K7M-4QX`.
 - **Para añadir a un amigo** se usa su código o un enlace de invitación que lleva ese mismo código. Antes de enviar la solicitud se ve su nombre, para comprobar que es él.
 - **En el juego solo se ve el nombre.** El código sale únicamente en la pantalla de amigos, con un botón para copiarlo.
+
+**Apodo de la criatura (#99):**
+
+- **Al nacer, lo pregunta Oak:** «¿Quieres ponerle un apodo a Bulbasaur?». Se puede decir que no y ponerlo más adelante.
+- **En «Mis Pokémon» se pone, se cambia o se quita.** Al quitarlo, vuelve el nombre de la especie.
+- **Las mismas reglas que el nombre del jugador:** de 3 a 12 caracteres.
+- **Un cambio cada 7 días.** El primer apodo no cuenta para ese límite; quitarlo, sí. Mientras tanto, el botón sale apagado con lo que falta y un mensaje: «Bulbasaur todavía se está acostumbrando a su nombre». Antes de guardarlo se pide confirmación.
+- **Al evolucionar, se queda.** Si no tiene, pasa a llamarse como la nueva especie: de Bulbasaur a Ivysaur.
+- **Dónde sale:** en el cuadro de la casa, en los mensajes, cuando habla Oak y en los combates. En sus datos se ve también la especie.
+
+**Símbolo de macho (♂) o hembra (♀) (#99):**
+
+- **Al azar al nacer, mitad y mitad.** Se guarda y no cambia nunca, tampoco al evolucionar.
+- **Se ve en «Mis Pokémon»,** en los datos de cada criatura, junto al nombre: «Hojita ♀».
+- **Las que ya hayan nacido** lo reciben una sola vez, sin perder la partida.
+- **Las aves legendarias, Mewtwo y Mew no tienen,** como en los juegos.
+- **De momento es solo un detalle:** no cambia las estadísticas ni los dibujos.
+- **No depende solo del color:** se distingue por la forma y lleva el texto «Macho» o «Hembra» para los lectores de pantalla.
 
 ### 5.12 Primera partida
 
@@ -455,6 +477,7 @@ Las necesidades **empiezan a contar al eclosionar**, no al elegir el huevo: en e
 - Está en la casa **desde que nace** (#22 y #95), con el trozo de cáscara como primer recuerdo, y tiene un apartado para ella sola.
 - Se va llenando durante todo el juego: la primera evolución, el primer combate ganado, rachas de cuidados, minijuegos…
 - **Lo que falta también se ve,** apagado, con qué es y cómo conseguirlo.
+- **Dónde se ve:** en su propio apartado del menú de la casa (#99), con un fondo de vitrina con baldas. No sale en el paisaje. Antes de hacerla, un boceto.
 - La lista completa se decide en la #95.
 
 ### 5.16 Comida (#83, Fase 2)
@@ -604,8 +627,8 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 
 **Quién hace qué:**
 
-- `SaveRepository` (tarea 1.5) solo sabe **cargar** y **guardar**. No decide cuándo.
-- `useGame` (tarea 1.9) decide **cuándo**: las pantallas le avisan de cada acción del jugador; él la aplica con `applyPlayerAction` (`src/game/playerAction.ts`) a la hora de ese momento y, si cambia algo, llama a `save()`. `useSave` solo carga la partida al abrir y guarda lo que le pasa `useGame`.
+- `SaveRepository` (tarea 1.5) solo sabe **cargar**, **guardar** y **avisar** de que otra pestaña ha guardado. No decide cuándo.
+- `useGame` (tarea 1.9) decide **cuándo**: las pantallas le avisan de cada acción del jugador; él la aplica con `applyPlayerAction` (`src/game/playerAction.ts`) a la hora de ese momento y, si cambia algo, llama a `save()`. `useSave` carga la partida al abrir y cuando cambia en otra pestaña, y guarda lo que le pasa `useGame`.
 
 **Qué se guarda:** la versión, el nombre del jugador (`playerName`), la hora de la última visita (`lastVisitAt`) y la criatura. El nombre y la última visita valen `null` hasta que se conocen. La última visita se apunta al elegir huevo, al entrar directo al juego y al cerrar el saludo de Oak.
 
@@ -621,6 +644,8 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 
 **Si el navegador no deja guardar datos,** la partida no se puede abrir: se explica en la pantalla de error (`StorageBlockedError`).
 
+**Con el juego abierto en dos pestañas** (en Android, la app instalada y Chrome comparten la partida) manda siempre lo último que se ha guardado. Cuando una guarda, `SaveRepository` avisa a las demás con `subscribe()` y cargan la partida nueva sin avisar al jugador. También lo miran al volver a ellas. Si aun así una se queda atrás, `save()` falla con `StaleSaveError`, no toca lo guardado y carga lo nuevo: se pierde esa última acción, pero nunca la partida. Si lo que ha guardado la otra no se entiende (puede ser de una versión más nueva), no se toca y se pide recargar.
+
 **Antes de publicar la versión 2 es obligatorio** escribir la migración de la versión 1 a la 2, con su test, para que nadie pierda su partida.
 
 ## 7. Base de datos (Fase 4)
@@ -632,7 +657,7 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 | `profiles`  | `id` (= usuario de Auth), `username` (se puede repetir), `friend_code` (único, no cambia)                                                                                                                                                                                                         |
 | `creatures` | `id`, `owner_id` (varias por persona, 5.17), `species_id`, `nickname`, `stage`, `level`, `xp`, `satiety`, `hygiene`, `happiness`, `satiety_updated_at`, `hygiene_updated_at`, `happiness_updated_at`, `energy`, `energy_updated_at`, `hatch_at`, `training_points` (JSON: puntos por estadística) |
 
-> `training_points` guarda lo entrenado en cada estadística (5.7). Qué se guarda exactamente se cierra con el extra por entrenar (#19).
+> `training_points` guarda lo entrenado en cada estadística (5.7): las barras del nivel actual y el extra ya ganado. En local son `trainingXp` y `trainingPoints` (#19).
 >
 > Las estadísticas finales **no se guardan**: se calculan con especie + nivel + `training_points`. Guardar un dato que se puede calcular es duplicarlo, y los duplicados acaban desincronizándose.
 > | `creature_moves` | `creature_id`, `move_id`, `slot` (1–4) |
