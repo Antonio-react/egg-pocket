@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { createEgg } from './egg.ts'
 import { createInitialNeeds } from './needs.ts'
-import { getStartScreen, registerVisit } from './startScreen.ts'
+import {
+  getStartScreen,
+  isOakScreenOutdated,
+  registerVisit,
+} from './startScreen.ts'
 import type { Creature, SaveData } from './types.ts'
 import { GREETING_AFTER_MS } from './visit.ts'
 
@@ -91,5 +95,46 @@ describe('registerVisit', () => {
     })
 
     expect(registerVisit(save, NOW)).toBe(save)
+  })
+})
+
+describe('isOakScreenOutdated', () => {
+  const BORN: Creature = { ...CREATURE, egg: null }
+
+  it('la bienvenida deja de valer cuando ya hay nombre', () => {
+    const save = makeSave({ playerName: null, creature: null })
+
+    expect(isOakScreenOutdated('welcome', save, null)).toBe(false)
+    expect(
+      isOakScreenOutdated('welcome', { ...save, playerName: 'Ana' }, null),
+    ).toBe(true)
+  })
+
+  it('elegir huevo deja de valer cuando ya hay criatura', () => {
+    expect(
+      isOakScreenOutdated('chooseEgg', makeSave({ creature: null }), null),
+    ).toBe(false)
+    expect(isOakScreenOutdated('chooseEgg', makeSave(), null)).toBe(true)
+  })
+
+  it('Oak da el huevo mientras sea el elegido en esta pestaña y no haya nacido', () => {
+    expect(isOakScreenOutdated('eggIntro', makeSave(), CREATURE.id)).toBe(false)
+  })
+
+  it.each([
+    ['ya ha nacido', BORN],
+    ['en otra pestaña se ha elegido otro', { ...CREATURE, id: 'creature-2' }],
+    ['ya no hay criatura', null],
+  ])('Oak no da el huevo si %s', (_, creature) => {
+    expect(
+      isOakScreenOutdated('eggIntro', makeSave({ creature }), CREATURE.id),
+    ).toBe(true)
+  })
+
+  it('el saludo y el juego siguen valiendo', () => {
+    expect(isOakScreenOutdated('greeting', makeSave(), null)).toBe(false)
+    expect(
+      isOakScreenOutdated('game', makeSave({ creature: BORN }), null),
+    ).toBe(false)
   })
 })

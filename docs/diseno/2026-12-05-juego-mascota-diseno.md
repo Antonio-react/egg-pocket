@@ -515,7 +515,7 @@ La comida es limitada: cada vez que come gasta una baya.
 - **«Mis Pokémon» (#99):** el equipo, con seis huecos. Cada una sale con su cara, y la que está contigo, marcada. Los huecos vacíos se ven apagados, sin pista de cuál será, y al pulsarlos explican cómo se consigue otra.
 - **Con más de 6, Oak guarda las que sobran.** El jugador elige cuáles se quedan con él y puede intercambiarlas. Con Oak no pierden nivel ni estadísticas, y vuelven con las tres barras al 70: están bien, pero para el ×1,5 hay que cuidarlas (5.5).
 - **Pichu** solo puede salir como segunda criatura, no al empezar. Evoluciona a Pikachu y a Raichu, que tiene mega, así que tiene cuatro fases como las demás. Es la única excepción de la segunda generación.
-- **En la Fase 2 solo se hace la segunda,** con los iniciales que ya hay. Pichu, los legendarios y el intercambio con Oak van después.
+- **Primero solo se hace la segunda** (3.10), con los iniciales que ya hay. Va antes de la Fase 4 porque cambia cómo se guarda la partida, y las tablas dependen de eso. Pichu, los legendarios y el intercambio con Oak van después.
 - **Pendiente:** si el doble de las 2 primeras partidas del día (5.5) es de cada criatura o uno solo para todas.
 
 ## 6. Arquitectura
@@ -606,8 +606,8 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 
 **Quién hace qué:**
 
-- `SaveRepository` (tarea 1.5) solo sabe **cargar** y **guardar**. No decide cuándo.
-- `useGame` (tarea 1.9) decide **cuándo**: las pantallas le avisan de cada acción del jugador; él la aplica con `applyPlayerAction` (`src/game/playerAction.ts`) a la hora de ese momento y, si cambia algo, llama a `save()`. `useSave` solo carga la partida al abrir y guarda lo que le pasa `useGame`.
+- `SaveRepository` (tarea 1.5) solo sabe **cargar**, **guardar** y **avisar** de que otra pestaña ha guardado. No decide cuándo.
+- `useGame` (tarea 1.9) decide **cuándo**: las pantallas le avisan de cada acción del jugador; él la aplica con `applyPlayerAction` (`src/game/playerAction.ts`) a la hora de ese momento y, si cambia algo, llama a `save()`. `useSave` carga la partida al abrir y cuando cambia en otra pestaña, y guarda lo que le pasa `useGame`.
 
 **Qué se guarda:** la versión, el nombre del jugador (`playerName`), la hora de la última visita (`lastVisitAt`) y la criatura. El nombre y la última visita valen `null` hasta que se conocen. La última visita se apunta al elegir huevo, al entrar directo al juego y al cerrar el saludo de Oak.
 
@@ -618,6 +618,12 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 3. Partida de una versión anterior → se migra a la actual con el número de `version`. Si el dato está roto, se trata como partida nueva.
 
 **Partida de una versión posterior a la del código** (por ejemplo, una pestaña antigua abierta): `load()` y `save()` fallan con `UnsupportedVersionError` y no tocan lo guardado. Se pide al jugador que recargue la página para seguir por donde iba. Está protegido desde la versión 1 porque, una vez publicado, el código antiguo ya no se puede cambiar.
+
+**Si el móvil tenía la hora adelantada y se corrige,** quedan guardadas horas que aún no han llegado. `fixFutureTimes` (`src/game/clock.ts`) las cambia por la de ese momento, al abrir y con el juego abierto: lo que «aún no ha pasado» cuenta como si acabara de pasar. Así mimar espera 30 minutos como mucho y el huevo tarda 60 como mucho, y la energía y las barras siguen su ritmo. No se quita nada de lo conseguido.
+
+**Si el navegador no deja guardar datos,** la partida no se puede abrir: se explica en la pantalla de error (`StorageBlockedError`).
+
+**Con el juego abierto en dos pestañas** (en Android, la app instalada y Chrome comparten la partida) manda siempre lo último que se ha guardado. Cuando una guarda, `SaveRepository` avisa a las demás con `subscribe()` y cargan la partida nueva sin avisar al jugador. También lo miran al volver a ellas. Si aun así una se queda atrás, `save()` falla con `StaleSaveError`, no toca lo guardado y carga lo nuevo: se pierde esa última acción, pero nunca la partida. Si lo que ha guardado la otra no se entiende (puede ser de una versión más nueva), no se toca y se pide recargar.
 
 **Antes de publicar la versión 2 es obligatorio** escribir la migración de la versión 1 a la 2, con su test, para que nadie pierda su partida.
 
@@ -659,18 +665,21 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 
 ## 8. Fases
 
-| Fase | Contenido                                                                                      | Resultado jugable      |
-| ---- | ---------------------------------------------------------------------------------------------- | ---------------------- |
-| 0    | Repositorio, herramientas, CI, despliegue                                                      | URL vacía publicada    |
-| 1    | Elegir inicial, huevo, necesidades, guardado local, WebP de las fases bebé                     | Cuidar a la criatura   |
-| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, WebP juvenil, adulta y mega | Entrenar y evolucionar |
-| 3    | Motor de combate + combate contra la máquina                                                   | Combatir               |
-| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos                    | Jugar con amigos       |
-| 5    | Combates en tiempo real, notificaciones push                                                   | Retos en directo       |
+| Fase | Contenido                                                                                                                   | Resultado jugable          |
+| ---- | --------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| 0    | Repositorio, herramientas, CI, despliegue                                                                                   | URL vacía publicada        |
+| 1    | Elegir inicial, huevo, necesidades, guardado local, WebP de las fases bebé                                                  | Cuidar a la criatura       |
+| 2    | Energía, minijuegos, experiencia, niveles, movimientos, evolución, WebP juvenil, adulta y mega, comida y abrir sin internet | Entrenar y evolucionar     |
+| 3    | Motor de combate + combate contra la máquina, menú de la casa y segunda criatura                                            | Combatir                   |
+| 4    | Supabase: cuentas, tablas, RLS, Edge Functions, amigos, combates asíncronos                                                 | Jugar con amigos           |
+| 5    | Combates en tiempo real, notificaciones push                                                                                | Retos en directo           |
+| 6    | Mejoras: fondos con vida, música, paisajes, vitrina… Se hacen en ratos libres, sin esperar a las demás fases                | El mismo juego, más bonito |
 
 ### 8.1 Partes de cada fase
 
 Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia cómo se planifica la siguiente.
+
+**El número de cada parte es su nombre, no su orden.** El orden en que se hacen es el del tablero de GitHub.
 
 **Columna "Escribe / revisa":** propuesta siguiendo el principio "escribe quien menos domina esa capa" (el autor es de frontend y el amigo de backend). **Todo está pendiente de decidir entre los dos, salvo la Fase 0.**
 
@@ -703,33 +712,37 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 #### Fase 2 — Entrenar y evolucionar
 
-| #    | Parte                       | Qué es                                                                   | Capa     | Escribe / revisa |
-| ---- | --------------------------- | ------------------------------------------------------------------------ | -------- | ---------------- |
-| 2.1  | Energía                     | Gasto, recarga con el tiempo y estado de cansancio, con tests            | Lógica   | Autor / Amigo    |
-| 2.2  | Experiencia y niveles       | Curva de niveles y multiplicador de bienestar, con tests                 | Lógica   | Autor / Amigo    |
-| 2.3  | Puntos de entrenamiento     | Barras por estadística (en cuartos) y extra al subir de nivel, con tests | Lógica   | Autor / Amigo    |
-| 2.4  | Estadísticas finales        | Cálculo con especie + nivel + lo entrenado, con tests                    | Lógica   | Autor / Amigo    |
-| 2.5  | Movimientos                 | Datos de movimientos, aprender por nivel y elegir cuál olvidar           | Lógica   | Autor / Amigo    |
-| 2.6  | Evolución                   | Cuándo y cómo cambia de fase, con tests                                  | Lógica   | Autor / Amigo    |
-| 2.7  | Diseño de los minijuegos    | Definir en papel los 5 y el de las bayas: mecánica, duración, puntuación | Diseño   | Juntos           |
-| 2.8  | Minijuegos                  | Los 5 y el de las bayas, jugables (se pueden repartir entre los dos)     | Interfaz | Amigo / Autor    |
-| 2.9  | WebP juvenil, adulta y mega | 9 diseños nuevos con sus ánimos                                          | Interfaz | Amigo / Autor    |
-| 2.10 | Pantallas de progreso       | Energía y cansancio, nivel, aprender movimiento, animación de evolución  | Interfaz | Amigo / Autor    |
-| 2.11 | Unirlo todo                 | Ampliar `useGame` con todo lo nuevo                                      | Las dos  | Juntos           |
-| 2.12 | Probar y equilibrar         | Jugar y ajustar los números (desgaste, energía, experiencia)             | —        | Juntos           |
+| #    | Parte                       | Qué es                                                                      | Capa           | Escribe / revisa |
+| ---- | --------------------------- | --------------------------------------------------------------------------- | -------------- | ---------------- |
+| 2.1  | Energía                     | Gasto, recarga con el tiempo y estado de cansancio, con tests               | Lógica         | Autor / Amigo    |
+| 2.2  | Experiencia y niveles       | Curva de niveles y multiplicador de bienestar, con tests                    | Lógica         | Autor / Amigo    |
+| 2.3  | Puntos de entrenamiento     | Barras por estadística (en cuartos) y extra al subir de nivel, con tests    | Lógica         | Autor / Amigo    |
+| 2.4  | Estadísticas finales        | Cálculo con especie + nivel + lo entrenado, con tests                       | Lógica         | Autor / Amigo    |
+| 2.5  | Movimientos                 | Datos de movimientos, aprender por nivel y elegir cuál olvidar              | Lógica         | Autor / Amigo    |
+| 2.6  | Evolución                   | Cuándo y cómo cambia de fase, con tests                                     | Lógica         | Autor / Amigo    |
+| 2.7  | Diseño de los minijuegos    | Definir en papel los 5 y el de las bayas: mecánica, duración, puntuación    | Diseño         | Juntos           |
+| 2.8  | Minijuegos                  | Los 5 y el de las bayas, jugables (se pueden repartir entre los dos)        | Interfaz       | Amigo / Autor    |
+| 2.9  | WebP juvenil, adulta y mega | 9 diseños nuevos con sus ánimos                                             | Interfaz       | Amigo / Autor    |
+| 2.10 | Pantallas de progreso       | Energía y cansancio, nivel, aprender movimiento, animación de evolución     | Interfaz       | Amigo / Autor    |
+| 2.11 | Unirlo todo                 | Ampliar `useGame` con todo lo nuevo                                         | Las dos        | Juntos           |
+| 2.12 | Probar y equilibrar         | Jugar y ajustar los números (desgaste, energía, experiencia)                | —              | Juntos           |
+| 2.13 | Comida limitada             | Bayas contadas, cesta diaria de Oak y bayas especiales (#83, apartado 5.16) | Las dos        | Por decidir      |
+| 2.14 | Service worker              | Abrir sin internet (#48). Antes era la 5.1                                  | Interfaz / PWA | Amigo / Autor    |
 
 #### Fase 3 — Combatir
 
-| #   | Parte                           | Qué es                                                                                   | Capa           | Escribe / revisa                       |
-| --- | ------------------------------- | ---------------------------------------------------------------------------------------- | -------------- | -------------------------------------- |
-| 3.1 | Generador aleatorio con semilla | `rng.ts`: mismo resultado con la misma semilla, con tests                                | Lógica         | Autor / Amigo                          |
-| 3.2 | Motor de combate                | Turnos, daño, tipos, precisión, críticos y efectos. **La lógica más compleja del juego** | Lógica         | Autor / Amigo (recomendable en pareja) |
-| 3.3 | IA del rival                    | Cómo elige movimiento la máquina                                                         | Lógica         | Autor / Amigo                          |
-| 3.4 | Rivales de la máquina           | Datos de los rivales y cómo se elige uno de nivel parecido                               | Lógica (datos) | Autor / Amigo                          |
-| 3.5 | Pantalla de combate             | Criaturas enfrentadas, barras de vida, elegir movimiento, registro de turnos             | Interfaz       | Amigo / Autor                          |
-| 3.6 | Animaciones de combate          | Ataques, daño recibido, victoria y derrota                                               | Interfaz       | Amigo / Autor                          |
-| 3.7 | Unirlo todo                     | Conectar la pantalla con el motor                                                        | Las dos        | Juntos                                 |
-| 3.8 | Probar y equilibrar             | Ajustar daño, tipos y estadísticas                                                       | —              | Juntos                                 |
+| #    | Parte                           | Qué es                                                                                   | Capa           | Escribe / revisa                       |
+| ---- | ------------------------------- | ---------------------------------------------------------------------------------------- | -------------- | -------------------------------------- |
+| 3.1  | Generador aleatorio con semilla | `rng.ts`: mismo resultado con la misma semilla, con tests                                | Lógica         | Autor / Amigo                          |
+| 3.2  | Motor de combate                | Turnos, daño, tipos, precisión, críticos y efectos. **La lógica más compleja del juego** | Lógica         | Autor / Amigo (recomendable en pareja) |
+| 3.3  | IA del rival                    | Cómo elige movimiento la máquina                                                         | Lógica         | Autor / Amigo                          |
+| 3.4  | Rivales de la máquina           | Datos de los rivales y cómo se elige uno de nivel parecido                               | Lógica (datos) | Autor / Amigo                          |
+| 3.5  | Pantalla de combate             | Criaturas enfrentadas, barras de vida, elegir movimiento, registro de turnos             | Interfaz       | Amigo / Autor                          |
+| 3.6  | Animaciones de combate          | Ataques, daño recibido, victoria y derrota                                               | Interfaz       | Amigo / Autor                          |
+| 3.7  | Unirlo todo                     | Conectar la pantalla con el motor                                                        | Las dos        | Juntos                                 |
+| 3.8  | Probar y equilibrar             | Ajustar daño, tipos y estadísticas                                                       | —              | Juntos                                 |
+| 3.9  | Menú de la casa                 | El botón de la casa y sus apartados. Solo salen los que ya funcionan (#99)               | Interfaz       | Por decidir                            |
+| 3.10 | Una segunda criatura            | «Mis Pokémon» y cambiar de una a otra (#82, apartado 5.17). **Antes de la Fase 4**       | Las dos        | Por decidir                            |
 
 #### Fase 4 — Jugar con amigos (Supabase)
 
@@ -751,14 +764,35 @@ Las fases se planifican en detalle al llegar a ellas: lo aprendido en una cambia
 
 #### Fase 5 — Extras
 
-| #   | Parte                              | Qué es                                                     | Capa           | Escribe / revisa |
-| --- | ---------------------------------- | ---------------------------------------------------------- | -------------- | ---------------- |
-| 5.1 | Service worker                     | Abrir sin conexión (#48). **Se adelanta:** tras la 1.10    | Interfaz / PWA | Amigo / Autor    |
-| 5.2 | Notificaciones (servidor)          | Enviar avisos: "tu criatura tiene hambre", "te han retado" | Backend        | Autor / Amigo    |
-| 5.3 | Notificaciones (interfaz)          | Pedir permiso y gestionar los avisos en el móvil           | Interfaz       | Amigo / Autor    |
-| 5.4 | Combates en tiempo real (servidor) | Canales de Supabase Realtime, turnos y desconexiones       | Backend        | Autor / Amigo    |
-| 5.5 | Combates en tiempo real (interfaz) | Esperando rival, turno a turno, tiempo para elegir         | Interfaz       | Amigo / Autor    |
-| 5.6 | Probar entre los dos               | Retos en directo                                           | —              | Juntos           |
+| #   | Parte                              | Qué es                                                     | Capa     | Escribe / revisa |
+| --- | ---------------------------------- | ---------------------------------------------------------- | -------- | ---------------- |
+| 5.2 | Notificaciones (servidor)          | Enviar avisos: "tu criatura tiene hambre", "te han retado" | Backend  | Autor / Amigo    |
+| 5.3 | Notificaciones (interfaz)          | Pedir permiso y gestionar los avisos en el móvil           | Interfaz | Amigo / Autor    |
+| 5.4 | Combates en tiempo real (servidor) | Canales de Supabase Realtime, turnos y desconexiones       | Backend  | Autor / Amigo    |
+| 5.5 | Combates en tiempo real (interfaz) | Esperando rival, turno a turno, tiempo para elegir         | Interfaz | Amigo / Autor    |
+| 5.6 | Probar entre los dos               | Retos en directo                                           | —        | Juntos           |
+
+La 5.1 (service worker) se adelantó y ahora es la 2.14. Las demás conservan su número.
+
+#### Fase 6 — Mejoras
+
+Lo que hace el juego más bonito o más completo, pero **sin lo que el juego avanza igual**.
+
+- **Por qué existe:** las ideas de diseño frenaban los minijuegos, las evoluciones y los combates. Aquí no se olvidan y no estorban.
+- **Primero, lo que hace avanzar el juego** (Fases 2 a 5). La Fase 6 se hace en ratos libres o mientras uno espera al otro. No hay que terminar las demás para empezarla, ni terminarla para seguir.
+- **Las ideas y mejoras nuevas se apuntan aquí,** en su _issue_, con la etiqueta `fase-6` y el número siguiente. Un fallo que impida jugar no es una mejora: se arregla cuando sale.
+
+| #   | Parte                        | Qué es                                                   | Depende de                      |
+| --- | ---------------------------- | -------------------------------------------------------- | ------------------------------- |
+| 6.1 | Separar el nombre y el nivel | Más espacio entre los dos en el cuadro de la casa (#141) | —                               |
+| 6.2 | Segunda colina de la intro   | Que se note que el huevo la sube (#149)                  | —                               |
+| 6.3 | Fondos con vida              | Nubes, agua, flores y lava que se mueven (#150)          | —                               |
+| 6.4 | La casa más viva             | Que la criatura ande y deje pis y cacas (#148)           | Dibujos nuevos para andar       |
+| 6.5 | Música y sonidos             | Música de fondo y el sonido de cada paisaje (#94)        | Arreglar el sonido en el iPhone |
+| 6.6 | Paisajes para coleccionar    | Fondos nuevos que se consiguen jugando (#98)             | 6.3 y 3.9                       |
+| 6.7 | Lluvia y estaciones          | Lluvia, nieve, hojas y pétalos en los fondos (#152)      | 6.3                             |
+| 6.8 | Vitrina de recuerdos         | Los recuerdos de la criatura (#95, apartado 5.15)        | 2.6, 2.8 y 3.9                  |
+| 6.9 | Rayas de película antigua    | Efecto de cine antiguo, por decidir dónde (#120)         | —                               |
 
 ## 9. Trabajo en equipo [Propuesta]
 

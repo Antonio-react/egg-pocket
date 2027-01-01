@@ -20,6 +20,7 @@ import {
   EAT_MESSAGE_DONE,
   type EatPhase,
   getBulbasaurEatVines,
+  getEatCrumbs,
   getEatDisplayMood,
   getEatStartMessage,
   TYPE_SPARK_COLORS,
@@ -85,19 +86,6 @@ const STREAKS: ReadonlyArray<{ x: number; height: number; delay: number }> = [
   { x: 38, height: 42, delay: 0.22 },
   { x: 62, height: 38, delay: 0.16 },
   { x: 78, height: 32, delay: 0.28 },
-]
-
-const CRUMBS: ReadonlyArray<{
-  x: number
-  y: number
-  dx: number
-  dy: number
-  delay: number
-}> = [
-  { x: 24, y: 62, dx: -14, dy: -16, delay: 0 },
-  { x: 30, y: 60, dx: 12, dy: -20, delay: 0.08 },
-  { x: 26, y: 64, dx: -8, dy: 8, delay: 0.14 },
-  { x: 32, y: 62, dx: 14, dy: 6, delay: 0.2 },
 ]
 
 /** En qué momento está cada látigo en cada fase (sin látigos: `null`). */
@@ -327,8 +315,6 @@ export function EatAnimation({
   // Baya subiendo en Charmander y Squirtle durante `appear` hacia sus manos.
   const showHandRisingBerry = !isBulbasaur && phase === 'appear'
 
-  const crumbOriginShift = isBulbasaur ? 0 : 12
-
   // Capa de la baya de Bulbasaur: ocupa todo el recuadro para que los % de su
   // `translate` sean % del recuadro. La baya está dibujada en la boca y se lleva
   // al suelo con `--berry-dx`/`--berry-dy` hasta que los látigos la suben.
@@ -532,14 +518,14 @@ export function EatAnimation({
           data-accent="eat-crumbs"
           className="pointer-events-none absolute inset-0 z-20 overflow-visible"
         >
-          {CRUMBS.map((crumb, index) => (
+          {getEatCrumbs(species, stage).map((crumb, index) => (
             <span
               key={`${phase}-${index}`}
               className="animate-eat-crumb absolute h-2 w-2 rounded-full"
               style={
                 {
-                  left: `${isBulbasaur ? crumb.x + (berryHold.x - 21) : crumb.x + crumbOriginShift}%`,
-                  top: `${isBulbasaur ? crumb.y + (berryHold.y - 71) - 4 : crumb.y - 18}%`,
+                  left: `${crumb.x}%`,
+                  top: `${crumb.y}%`,
                   backgroundColor: CRUMB_COLORS[species],
                   '--crumb-dx': `${crumb.dx}px`,
                   '--crumb-dy': `${crumb.dy}px`,
