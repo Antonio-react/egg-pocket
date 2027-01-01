@@ -721,6 +721,8 @@ export interface TearPosition {
   readonly left: number
   readonly top: number
   readonly width: number
+  /** Recorte (`clip-path`), si otra parte de la cara tapa la lágrima. */
+  readonly clipPath?: string
 }
 
 export interface CreatureTearsSpec {
@@ -754,8 +756,15 @@ export const CREATURE_TEARS_POSITION: Partial<
   },
   charmander: {
     2: {
-      left: { left: 26.0, top: 26.6, width: 5.8 },
-      right: { left: 37.8, top: 26.0, width: 9.8 },
+      left: {
+        left: 26.9,
+        top: 26.6,
+        width: 3.7,
+        // El morro sobresale: la gota cae por detrás y solo se ve el agua del ojo.
+        clipPath:
+          'polygon(0% 0%, 78.8% 0%, 71.6% 8.2%, 56.8% 24.6%, 36.5% 40.6%, 16.2% 51.9%, 0.0% 60.6%)',
+      },
+      right: { left: 37.7, top: 26.3, width: 9.3 },
     },
   },
 }

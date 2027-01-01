@@ -125,6 +125,8 @@ describe('preloadGameAssets', () => {
     expect(urls).toContain('charmeleon-body-eating')
     expect(urls).toContain('charmeleon-face-eat-bite')
     expect(urls).toContain('charmeleon-mud-eating')
+    expect(urls).toContain('charmeleon-hands-eating')
+    expect(urls).toContain('charmeleon-hands-eating-dirty')
     expect(urls).toContain('charmeleon-mud-sleeping')
     expect(urls).toContain('berry-charmander-whole')
     expect(urls).toContain('berry-charmander-bitten')

@@ -307,6 +307,7 @@ test('cada dibujo tiene el tamaño que necesita', async ({ context }) => {
       'charmeleon-face-peeking',
       'charmeleon-mud-standing',
       'charmeleon-mud-eating',
+      'charmeleon-hands-eating-dirty',
       'charmeleon-mud-worried',
       'charmeleon-mud-sleeping',
       'berry-charmander-bitten',

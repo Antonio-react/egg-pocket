@@ -55,6 +55,8 @@ import charmeleonFaceEatChew from '../../assets/creatures/charmeleon-face-eat-ch
 import charmeleonFaceHappy from '../../assets/creatures/charmeleon-face-happy.webp'
 // Sin `?no-inline`, Vite la metería en el código por pesar poco y la bajaría todo el mundo.
 import charmeleonFacePeeking from '../../assets/creatures/charmeleon-face-peeking.webp?no-inline'
+import charmeleonHandsEatingDirty from '../../assets/creatures/charmeleon-hands-eating-dirty.webp'
+import charmeleonHandsEating from '../../assets/creatures/charmeleon-hands-eating.webp'
 import charmeleonMudEating from '../../assets/creatures/charmeleon-mud-eating.webp'
 import charmeleonMudSleeping from '../../assets/creatures/charmeleon-mud-sleeping.webp'
 import charmeleonMudStanding from '../../assets/creatures/charmeleon-mud-standing.webp'
@@ -211,12 +213,16 @@ export interface LayeredCreatureAssetSet {
     readonly sleeping: string
     readonly eating?: string
   }
+  /** Solo las garras, para pintarlas por delante de la baya (limpias y con barro). */
+  readonly hands?: { readonly clean: string; readonly dirty: string }
 }
 
 export interface CreatureVisualLayers {
   readonly body: string
   readonly face?: string
   readonly mud?: string
+  /** Garras que van por delante de la baya, solo mientras la sostiene. */
+  readonly hands?: string
   readonly tears?: boolean
 }
 
@@ -269,6 +275,10 @@ export const LAYERED_CREATURE_ASSETS: Partial<
         worried: charmeleonMudWorried,
         sleeping: charmeleonMudSleeping,
         eating: charmeleonMudEating,
+      },
+      hands: {
+        clean: charmeleonHandsEating,
+        dirty: charmeleonHandsEatingDirty,
       },
     },
   },
@@ -345,6 +355,12 @@ export function getEatCreatureLayers(
         ? (set.mud.eating ?? set.mud.standing)
         : set.mud.standing
       : undefined,
+    hands:
+      eatingBody === undefined
+        ? undefined
+        : dirty
+          ? set.hands?.dirty
+          : set.hands?.clean,
   }
 }
 
@@ -528,6 +544,10 @@ export function preloadCareAssets(species?: SpeciesId, stage: Stage = 1): void {
       if (layered.bodies.eating) preloadUrl(layered.bodies.eating)
       preloadUrl(layered.mud.standing)
       if (layered.mud.eating) preloadUrl(layered.mud.eating)
+      if (layered.hands) {
+        preloadUrl(layered.hands.clean)
+        preloadUrl(layered.hands.dirty)
+      }
       preloadUrl(layered.faces.eatBite)
       preloadUrl(layered.faces.eatChew)
       preloadUrl(layered.faces.happy)

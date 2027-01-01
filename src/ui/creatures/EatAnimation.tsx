@@ -483,6 +483,17 @@ export function EatAnimation({
                     }}
                   />
                 ) : null}
+                {showLayeredHeldBerry && eatLayers.hands ? (
+                  <img
+                    src={eatLayers.hands}
+                    alt=""
+                    aria-hidden="true"
+                    data-layer="creature-hands"
+                    draggable={false}
+                    decoding="async"
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+                  />
+                ) : null}
               </>
             ) : isCharmander ? (
               <CharmanderSprite

@@ -160,6 +160,9 @@ describe('assets anime en WebP', () => {
     expect(holdBite?.body).toContain('charmeleon-body-eating')
     expect(holdBite?.face).toContain('charmeleon-face-eat-bite')
     expect(holdBite?.mud).toContain('charmeleon-mud-eating')
+    expect(holdBite?.hands).toContain('charmeleon-hands-eating-dirty')
+    const holdClean = getEatCreatureLayers('charmander', 2, 'bite', false, true)
+    expect(holdClean?.hands).toMatch(/charmeleon-hands-eating(?!-dirty)/)
 
     const noBerryChew = getEatCreatureLayers(
       'charmander',
@@ -171,6 +174,7 @@ describe('assets anime en WebP', () => {
     expect(noBerryChew?.body).toContain('charmeleon-body-standing')
     expect(noBerryChew?.face).toContain('charmeleon-face-eat-chew')
     expect(noBerryChew?.mud).toContain('charmeleon-mud-standing')
+    expect(noBerryChew?.hands).toBeUndefined()
 
     expect(getBerryAssets('charmander').bitten).toContain(
       'berry-charmander-bitten',
