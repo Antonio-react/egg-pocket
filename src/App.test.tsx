@@ -34,6 +34,7 @@ vi.mock('./hooks/useGame.ts', () => ({
 const repository: SaveRepository = {
   load: () => Promise.reject(new Error('no se usa al pintar')),
   save: () => Promise.reject(new Error('no se usa al pintar')),
+  subscribe: () => () => {},
 }
 
 const EMPTY: SaveData = {

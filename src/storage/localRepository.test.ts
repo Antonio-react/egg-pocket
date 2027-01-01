@@ -1,9 +1,9 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { createCreature, hatchCreature } from '../game/creature.ts'
 import { HATCH_DURATION_MS } from '../game/egg.ts'
 import type { Creature, SaveData } from '../game/types.ts'
 import { SAVE_KEY, createLocalRepository } from './localRepository.ts'
-import { UnsupportedVersionError } from './SaveRepository.ts'
+import { StaleSaveError, UnsupportedVersionError } from './SaveRepository.ts'
 
 const NOW = 1_700_000_000_000
 
@@ -363,5 +363,152 @@ describe('save', () => {
     await repository.save(NEW_GAME)
 
     expect(await repository.load()).toEqual(NEW_GAME)
+  })
+})
+
+describe('con el juego abierto en dos pestañas', () => {
+  const EGG: SaveData = { ...NEW_GAME, creature: makeCreature() }
+  const BORN: SaveData = {
+    ...NEW_GAME,
+    creature: makeCreature({ egg: null, level: 12 }),
+  }
+
+  /** Dos pestañas con la misma partida ya abierta. */
+  async function openTwoTabs(initial: SaveData) {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, JSON.stringify(initial))
+    const page = new EventTarget()
+    const old = createLocalRepository(storage, SAVE_KEY, page)
+    const current = createLocalRepository(storage)
+    await old.load()
+    await current.load()
+    return { storage, page, old, current }
+  }
+
+  it('la que se quedó atrás no guarda encima de la otra', async () => {
+    const { old, current } = await openTwoTabs(NEW_GAME)
+    await current.save(BORN)
+
+    await expect(old.save(EGG)).rejects.toThrow(StaleSaveError)
+    expect(await current.load()).toEqual(BORN)
+  })
+
+  it('al cargar lo nuevo, puede volver a guardar', async () => {
+    const { old, current } = await openTwoTabs(NEW_GAME)
+    await current.save(EGG)
+
+    expect(await old.load()).toEqual(EGG)
+    await old.save(BORN)
+
+    expect(await old.load()).toEqual(BORN)
+  })
+
+  it.each([
+    ['un dato roto', '{{{'],
+    [
+      'una partida con algo que este código no conoce',
+      storedWith({ creature: { ...BORN.creature, speciesId: 'mewtwo' } }),
+    ],
+  ])(
+    'si la otra guarda %s, pide recargar y no lo toca',
+    async (_, unknownSave) => {
+      const { storage, old } = await openTwoTabs(EGG)
+      storage.setItem(SAVE_KEY, unknownSave)
+
+      await expect(old.load()).rejects.toThrow(UnsupportedVersionError)
+      await expect(old.save(BORN)).rejects.toThrow(StaleSaveError)
+      expect(storage.getItem(SAVE_KEY)).toBe(unknownSave)
+    },
+  )
+
+  it('si el dato ya estaba roto al abrir, cargar dos veces no falla', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, '{{{')
+    const repository = createLocalRepository(storage)
+
+    expect(await repository.load()).toEqual(NEW_GAME)
+    expect(await repository.load()).toEqual(NEW_GAME)
+  })
+
+  it('una sola pestaña guarda todas las veces que quiera', async () => {
+    const { old } = await openTwoTabs(NEW_GAME)
+
+    await old.save(EGG)
+    await old.save(BORN)
+    await old.save(EGG)
+
+    expect(await old.load()).toEqual(EGG)
+  })
+
+  it('si se han borrado los datos, guarda la partida que tiene abierta', async () => {
+    const storage = createFakeStorage()
+    storage.setItem(SAVE_KEY, JSON.stringify(EGG))
+    const items = { ...storage }
+    const repository = createLocalRepository({
+      getItem: (key) => items.getItem(key),
+      setItem: storage.setItem,
+    })
+    await repository.load()
+    items.getItem = () => null
+
+    await repository.save(BORN)
+
+    expect(storage.getItem(SAVE_KEY)).toBe(JSON.stringify(BORN))
+  })
+
+  it.each(['storage', 'visibilitychange', 'pageshow'])(
+    'avisa con «%s» si ha guardado la otra',
+    async (event) => {
+      const { page, old, current } = await openTwoTabs(EGG)
+      const onChange = vi.fn<() => void>()
+      old.subscribe(onChange)
+
+      page.dispatchEvent(new Event(event))
+      expect(onChange).not.toHaveBeenCalled()
+
+      await current.save(BORN)
+      page.dispatchEvent(new Event(event))
+      expect(onChange).toHaveBeenCalledTimes(1)
+
+      // Ya cargada, no vuelve a avisar.
+      await old.load()
+      page.dispatchEvent(new Event(event))
+      expect(onChange).toHaveBeenCalledTimes(1)
+    },
+  )
+
+  it('no avisa de lo que guarda ella misma', async () => {
+    const { page, old } = await openTwoTabs(EGG)
+    const onChange = vi.fn<() => void>()
+    old.subscribe(onChange)
+
+    await old.save(BORN)
+    page.dispatchEvent(new Event('visibilitychange'))
+
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('no avisa si lo que falta es la partida: no hay nada mejor que cargar', async () => {
+    const storage = createFakeStorage()
+    const page = new EventTarget()
+    const repository = createLocalRepository(storage, SAVE_KEY, page)
+    await repository.load()
+    const onChange = vi.fn<() => void>()
+    repository.subscribe(onChange)
+
+    page.dispatchEvent(new Event('storage'))
+
+    expect(onChange).not.toHaveBeenCalled()
+  })
+
+  it('deja de avisar al cerrar', async () => {
+    const { page, old, current } = await openTwoTabs(EGG)
+    const onChange = vi.fn<() => void>()
+    old.subscribe(onChange)()
+
+    await current.save(BORN)
+    page.dispatchEvent(new Event('storage'))
+
+    expect(onChange).not.toHaveBeenCalled()
   })
 })

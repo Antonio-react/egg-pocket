@@ -1,4 +1,4 @@
-import { useEffect, useEffectEvent, useRef } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import { fixFutureTimes } from '../game/clock.ts'
 import { applyPlayerAction } from '../game/playerAction.ts'
 import type { PlayerAction } from '../game/playerAction.ts'
@@ -46,16 +46,8 @@ export function runClockFix(
  * hora de ese momento, y se guarda. Si la acción no cambia nada, no se guarda.
  */
 export function useGame(repository: SaveRepository) {
-  const { opened, error, updateSave } = useSave(repository)
+  const { opened, error, latestSave, updateSave } = useSave(repository)
   const { now, refresh } = useNow()
-  const latestSave = useRef<SaveData | null>(null)
-
-  // Al cargar la partida, es la última. Después solo la cambia `dispatch`.
-  useEffect(() => {
-    if (opened !== null && latestSave.current === null) {
-      latestSave.current = opened.save
-    }
-  }, [opened])
 
   // Si se corrige la hora del móvil con el juego abierto, se arregla en el siguiente segundo.
   const fixClock = useEffectEvent(() =>
