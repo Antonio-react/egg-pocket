@@ -9,6 +9,7 @@ import type {
   TrainingPoints,
 } from '../game/types.ts'
 import { SPECIES_LIST } from '../game/data/species.ts'
+import { createEmptyTraining } from '../game/training.ts'
 
 export const SAVE_KEY = 'egg-pocket:save'
 
@@ -78,13 +79,18 @@ function isEnergyState(value: unknown): value is EnergyState {
   )
 }
 
+/** Lo que solo puede sumar: un entero, de 0 en adelante. */
+function isCount(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0
+}
+
 function isTrainingPoints(value: unknown): value is TrainingPoints {
   return (
     isRecord(value) &&
-    typeof value.hp === 'number' &&
-    typeof value.attack === 'number' &&
-    typeof value.defense === 'number' &&
-    typeof value.speed === 'number'
+    isCount(value.hp) &&
+    isCount(value.attack) &&
+    isCount(value.defense) &&
+    isCount(value.speed)
   )
 }
 
@@ -98,14 +104,34 @@ function isCreature(value: unknown): value is Creature {
     typeof value.level === 'number' &&
     Number.isInteger(value.level) &&
     value.level >= 1 &&
-    typeof value.xp === 'number' &&
+    isCount(value.xp) &&
     (value.egg === null || isEggState(value.egg)) &&
     isNeedsState(value.needs) &&
     isEnergyState(value.energy) &&
+    isTrainingPoints(value.trainingXp) &&
     isTrainingPoints(value.trainingPoints) &&
     Array.isArray(value.moveIds) &&
     value.moveIds.every((id) => typeof id === 'string')
   )
+}
+
+/**
+ * Las criaturas guardadas antes de existir las barras de entrenamiento (#19) no las
+ * tienen. Se ponen a cero, para que esa partida siga siendo válida y no se pierda.
+ */
+function addMissingTraining(data: unknown): unknown {
+  if (
+    !isRecord(data) ||
+    !isRecord(data.creature) ||
+    data.creature.trainingXp !== undefined
+  ) {
+    return data
+  }
+
+  return {
+    ...data,
+    creature: { ...data.creature, trainingXp: createEmptyTraining() },
+  }
 }
 
 function isNewerVersion(value: unknown): boolean {
@@ -156,7 +182,7 @@ export function createLocalRepository(
     async load() {
       const changed = hasChangedOutside()
       const text = storage.getItem(key)
-      const data = parseStored(text)
+      const data = addMissingTraining(parseStored(text))
       const save = isSaveData(data) ? data : null
 
       // La otra pestaña puede ser más nueva: lo que esta no entiende no se da por roto.

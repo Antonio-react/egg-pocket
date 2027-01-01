@@ -303,7 +303,9 @@ Por ejemplo, con 40 puntos en el general van 40 a la total y 10 a cada estadíst
 - **Al subir de nivel suben las cuatro estadísticas,** y a cada una se le suma un **extra** según los puntos de su barra. Después, esas cuatro barras vuelven a cero y la total sigue con lo que haya sobrado.
 - El juego dice cuánto ha subido cada una, y se puede mirar antes de jugar cuánto va a subir. También se ve cuánta experiencia falta para el siguiente nivel.
 - El multiplicador de bienestar y el doble de las 2 primeras partidas del día (5.5) se aplican igual a todas las barras.
-- **Sin decimales:** los puntos se guardan como **enteros en cuartos** (1 punto = 4 unidades), igual que los precios se guardan en céntimos. Así se evitan errores de coma flotante (`0.1 + 0.2 !== 0.3`). Se dividen entre 4 solo al mostrarlos.
+- **Sin decimales:** todo se guarda en enteros, igual que los precios se guardan en céntimos. Así se evitan errores de coma flotante (`0.1 + 0.2 !== 0.3`). Se divide solo al mostrarlo.
+  - **Las barras de estadística** (`trainingXp`), en cuartos: 1 punto = 4 unidades, porque el general da un cuarto a cada una.
+  - **El extra ya ganado** (`trainingPoints`), en unidades de 1/9900 de punto: en cada nivel se gana como mucho 24/99, y así también es un entero.
 
 **Cómo se desbloquean (#89).** Lo que se abre ya no se vuelve a cerrar:
 
@@ -321,7 +323,7 @@ Lo bloqueado lleva un candado que se puede pulsar y explica qué falta. Al desbl
 **El extra por entrenar (#19 y #36)** da, como mucho, **24 puntos en una estadística y 48 entre las cuatro** al llegar al nivel 100, repartidos nivel a nivel. Es el punto de partida: se ajusta al probar los combates.
 
 - **Al subir de nivel** se mira qué parte de la experiencia de ese nivel vino de los minijuegos de cada estadística. Con la mitad ya se llega al máximo de ese nivel.
-- **Lo que pase del máximo no se pierde:** se reparte entre las demás.
+- **Lo que pase del máximo no se pierde:** se reparte entre las demás, a partes iguales.
 - **Los combates no dan extra:** solo llenan la barra total (5.7).
 - **Al evolucionar, el extra también crece,** porque los porcentajes se aplican a todo (5.5).
 
@@ -634,7 +636,7 @@ El tamaño no da ventaja: solo cambia lo que se ve.
 | `profiles`  | `id` (= usuario de Auth), `username` (se puede repetir), `friend_code` (único, no cambia)                                                                                                                                                                                                         |
 | `creatures` | `id`, `owner_id` (varias por persona, 5.17), `species_id`, `nickname`, `stage`, `level`, `xp`, `satiety`, `hygiene`, `happiness`, `satiety_updated_at`, `hygiene_updated_at`, `happiness_updated_at`, `energy`, `energy_updated_at`, `hatch_at`, `training_points` (JSON: puntos por estadística) |
 
-> `training_points` guarda lo entrenado en cada estadística (5.7). Qué se guarda exactamente se cierra con el extra por entrenar (#19).
+> `training_points` guarda lo entrenado en cada estadística (5.7): las barras del nivel actual y el extra ya ganado. En local son `trainingXp` y `trainingPoints` (#19).
 >
 > Las estadísticas finales **no se guardan**: se calculan con especie + nivel + `training_points`. Guardar un dato que se puede calcular es duplicarlo, y los duplicados acaban desincronizándose.
 > | `creature_moves` | `creature_id`, `move_id`, `slot` (1–4) |

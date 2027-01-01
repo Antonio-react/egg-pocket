@@ -15,7 +15,7 @@ Leyenda: ✅ existe · 🕐 planificado (todavía no existe)
 | `docs/diseno/`                                     | ✅     | Documentos de diseño. Fuente de verdad de las mecánicas                                                                                                           |
 | `package.json`, `vite.config.ts`, `tsconfig*.json` | ✅     | Configuración del proyecto                                                                                                                                        |
 | `playwright.config.ts`                             | ✅     | Los móviles en los que se prueban las pantallas (`npm run test:e2e`)                                                                                              |
-| `e2e/`                                             | ✅     | Pruebas en la app (imitada): intro, franja, actualización, service worker, energía, partida, pestañas, dibujos y capas, carga, adelantos. Pantallas: `screens.ts` |
+| `e2e/`                                             | ✅     | Pruebas en la app imitada: intro, franja, actualización, sin conexión, hora, datos, energía, partida, pestañas, dibujos, capas, carga, adelantos. En `screens.ts` |
 | `build/appVersion.ts`                              | ✅     | Calcula en el build el hash de versión del juego (excluye docs, tests, `src/dev/` y `Gallery.tsx`)                                                                |
 | `build/serviceWorkerPlugin.ts`                     | ✅     | Plugin de build que genera `dist/sw.js` (IIFE) con la versión, el shell mínimo y los `/assets/*` vigentes del juego                                               |
 | `index.html`                                       | ✅     | Punto de entrada de Vite. Enlaza el manifest, el icono del iPhone y el color de la barra                                                                          |
@@ -71,7 +71,7 @@ Sin React, sin navegador, sin Supabase. El tiempo llega como parámetro `now`.
 | `energy.ts`       | ✅        | Energía: gasto, recarga con el tiempo y lo que falta para la siguiente    |
 | `clock.ts`        | ✅        | Corrige las horas guardadas que aún no han llegado                        |
 | `xp.ts`           | ✅        | Experiencia, niveles, multiplicador de bienestar                          |
-| `training.ts`     | 🕐 Fase 2 | Barras por estadística (en cuartos) y extra al subir de nivel             |
+| `training.ts`     | ✅        | Barras de entrenamiento y extra que dan al subir de nivel                 |
 | `stats.ts`        | 🕐 Fase 2 | Cálculo de estadísticas finales                                           |
 | `evolution.ts`    | 🕐 Fase 2 | Evolución y aprendizaje de movimientos                                    |
 | `rng.ts`          | ✅        | Generador aleatorio con semilla                                           |

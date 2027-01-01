@@ -102,11 +102,7 @@ export interface Stats {
   speed: number
 }
 
-/**
- * Puntos de entrenamiento acumulados por estadística, guardados como enteros en cuartos
- * (1 punto = 4 unidades) para evitar errores de coma flotante.
- * Tope máximo: 50 puntos (200 cuartos) por estadística.
- */
+/** Lo entrenado en cada estadística, siempre en enteros para evitar errores de coma flotante. */
 export interface TrainingPoints {
   hp: number
   attack: number
@@ -206,6 +202,9 @@ export interface Creature {
   egg: EggState | null
   needs: NeedsState
   energy: EnergyState
+  /** Barra de cada estadística en el nivel actual, en cuartos de punto de experiencia. */
+  trainingXp: TrainingPoints
+  /** Extra ganado al subir de nivel (1 punto = `TRAINING_UNITS_PER_POINT` unidades). */
   trainingPoints: TrainingPoints
   /** Identificadores de los movimientos aprendidos (máximo 4; vacía en Fase 1). */
   moveIds: MoveId[]

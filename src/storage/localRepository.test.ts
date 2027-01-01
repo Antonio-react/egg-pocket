@@ -53,6 +53,7 @@ function makeCreature(overrides: Partial<Creature> = {}): Creature {
       lastPettedAt: null,
     },
     energy: { current: 5, updatedAt: NOW },
+    trainingXp: { hp: 0, attack: 0, defense: 0, speed: 0 },
     trainingPoints: { hp: 0, attack: 0, defense: 0, speed: 0 },
     moveIds: [],
     ...overrides,
@@ -107,6 +108,11 @@ const CREATURE_FIELDS: [path: string, wrongType: unknown][] = [
   ['energy', 5],
   ['energy.current', '5'],
   ['energy.updatedAt', '1'],
+  ['trainingXp', 0],
+  ['trainingXp.hp', '0'],
+  ['trainingXp.attack', '0'],
+  ['trainingXp.defense', '0'],
+  ['trainingXp.speed', '0'],
   ['trainingPoints', 0],
   ['trainingPoints.hp', '0'],
   ['trainingPoints.attack', '0'],
@@ -205,7 +211,10 @@ describe('load con la criatura incompleta o estropeada: empieza de cero', () => 
     expect(await createLocalRepository(storage).load()).toEqual(NEW_GAME)
   })
 
-  it.each(CREATURE_FIELDS)('si le falta %s', async (path) => {
+  it.each(
+    // Las partidas de antes de la #19 no tienen barras: se ponen a cero al cargar.
+    CREATURE_FIELDS.filter(([path]) => path !== 'trainingXp'),
+  )('si le falta %s', async (path) => {
     expect(await loadWithCreatureField(path, undefined)).toEqual(NEW_GAME)
   })
 
@@ -226,6 +235,12 @@ describe('load con la criatura incompleta o estropeada: empieza de cero', () => 
     ['el nivel 0', 'level', 0],
     ['un nivel negativo', 'level', -3],
     ['un nivel con decimales', 'level', 2.5],
+    ['experiencia negativa', 'xp', -1],
+    ['experiencia con decimales', 'xp', 0.5],
+    ['una barra negativa', 'trainingXp.attack', -4],
+    ['una barra con decimales', 'trainingXp.speed', 1.5],
+    ['un extra negativo', 'trainingPoints.hp', -1],
+    ['un extra con decimales', 'trainingPoints.defense', 0.5],
     ['un movimiento que no es un texto', 'moveIds', ['latigo', 7]],
   ])('si tiene %s', async (_case, path, value) => {
     expect(await loadWithCreatureField(path, value)).toEqual(NEW_GAME)
@@ -254,6 +269,16 @@ describe('load con una criatura buena: no se pierde', () => {
     ['un Squirtle', { speciesId: 'squirtle' }],
     ['juvenil, con experiencia', { egg: null, stage: 2, level: 16, xp: 40 }],
     ['adulta', { egg: null, stage: 3, level: 100 }],
+    [
+      'entrenada',
+      {
+        egg: null,
+        level: 20,
+        xp: 90,
+        trainingXp: { hp: 40, attack: 160, defense: 0, speed: 25 },
+        trainingPoints: { hp: 800, attack: 45600, defense: 800, speed: 800 },
+      },
+    ],
     ['con movimientos', { egg: null, moveIds: ['latigo', 'placaje'] }],
     ['sin apodo', { nickname: '' }],
     [
@@ -291,6 +316,27 @@ describe('load con una criatura buena: no se pierde', () => {
       }
     },
   )
+
+  it('de antes de las barras de entrenamiento: sigue igual, con las barras a cero', async () => {
+    const old = makeCreature({ egg: null, level: 12, xp: 40, nickname: 'Tuga' })
+    const storage = createFakeStorage()
+    storage.setItem(
+      SAVE_KEY,
+      storedWith({
+        playerName: 'Ana',
+        creature: { ...old, trainingXp: undefined },
+      }),
+    )
+    expect(storage.getItem(SAVE_KEY)).not.toContain('trainingXp')
+
+    const repository = createLocalRepository(storage)
+    const loaded = await repository.load()
+    expect(loaded.creature).toEqual(old)
+
+    // Al guardarla ya lleva las barras, y se vuelve a abrir igual.
+    await repository.save(loaded)
+    expect(await createLocalRepository(storage).load()).toEqual(loaded)
+  })
 
   it('con un dato de más que este código no conoce', async () => {
     const { creature } = await loadWithCreatureField('shiny', true)
@@ -420,6 +466,18 @@ describe('con el juego abierto en dos pestañas', () => {
       expect(storage.getItem(SAVE_KEY)).toBe(unknownSave)
     },
   )
+
+  it('si la otra aún no conoce las barras de entrenamiento, se abre con ellas a cero', async () => {
+    const { storage, old } = await openTwoTabs(EGG)
+    storage.setItem(
+      SAVE_KEY,
+      storedWith({ creature: { ...BORN.creature, trainingXp: undefined } }),
+    )
+
+    expect(await old.load()).toEqual(BORN)
+    await old.save(BORN)
+    expect(await old.load()).toEqual(BORN)
+  })
 
   it('si el dato ya estaba roto al abrir, cargar dos veces no falla', async () => {
     const storage = createFakeStorage()

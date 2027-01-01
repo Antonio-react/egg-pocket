@@ -21,6 +21,7 @@ const CREATURE: Creature = {
   egg: createEgg(NOW),
   needs: createInitialNeeds(NOW),
   energy: { current: 5, updatedAt: NOW },
+  trainingXp: { hp: 0, attack: 0, defense: 0, speed: 0 },
   trainingPoints: { hp: 0, attack: 0, defense: 0, speed: 0 },
   moveIds: [],
 }

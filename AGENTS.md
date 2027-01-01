@@ -28,7 +28,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
 1. **`src/game/` es TypeScript puro.** No importa React, ni APIs del navegador (`window`, `localStorage`, `Date.now()`), ni Supabase. Es el mismo código que se ejecutará en el servidor (Edge Functions, Deno).
 2. **El tiempo se pasa como parámetro.** Las funciones de juego reciben `now: number` (milisegundos) en lugar de llamar a `Date.now()`. Así se pueden probar con cualquier instante.
 3. **Nada de temporizadores para el estado del juego.** Necesidades y energía se guardan como `valor + marca de tiempo` y se calculan al leer. `setInterval` solo para refrescar la pantalla.
-4. **Sin decimales en los datos del juego.** Se usan enteros. Los puntos de entrenamiento se guardan en cuartos (1 punto = 4 unidades).
+4. **Sin decimales en los datos del juego.** Se usan enteros. Las barras de entrenamiento se guardan en cuartos (1 punto = 4 unidades) y el extra ya ganado, en unidades de 1/9900 de punto.
 5. **No se guardan datos derivados.** Las estadísticas finales se calculan (especie + nivel + puntos de entrenamiento), no se almacenan.
 6. **El azar siempre con semilla.** Nunca `Math.random()` en `src/game/`; usar el generador de `src/game/rng.ts`.
 7. **Los datos fijos van en `src/game/data/`** (especies, movimientos, evoluciones), no en la base de datos.
