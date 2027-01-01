@@ -91,6 +91,14 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Solo se baja lo que hace falta:** las imágenes de tu criatura y las de la pantalla siguiente (`preloadGameAssets`, en `src/ui/preload.ts`), nunca todas. El código de cada minijuego y el de los combates, al llegar a la pantalla donde se eligen. La música, solo si está activada.
   - **En la PR,** las imágenes nuevas se enseñan al lado de su original, ampliadas. Si son muchas, unas cuantas.
   - **Cómo se comprueba:** `npm run test` mira el peso, y `npm run test:e2e`, el tamaño de cada dibujo en el móvil más exigente y lo que se baja al abrir.
+- **Criatura nueva o redibujada: se compara antes de abrir la PR.** Se miran sus dibujos ampliados y se arregla lo que no cuadre, para no rehacerlos después de la revisión.
+  - **Con el dibujo oficial:** forma y mirada de los ojos, uñas de manos y pies, orejas, cola, líneas de la barriga y del caparazón, y colores. El estilo es el nuestro, pero tiene que tener los mismos rasgos.
+  - **Entre sus posturas:** de pie, comiendo, triste y dormida es la misma criatura. No cambian las uñas, la cola, las líneas ni los colores. Solo cambian la postura y la expresión.
+  - **Con las de su misma fase:** tienen el mismo aire. Por ejemplo, las evoluciones tienen la mirada más seria que las crías.
+  - **Capas:** cada una lleva solo lo suyo. La del barro, solo barro, sin trozos de piel ni de contorno. Se mira cada estado montado, también sucio y comiendo, y en movimiento.
+  - **Si algo se cambia a propósito,** se dice en la PR y por qué.
+  - **En la PR,** una foto con el oficial y todas las posturas juntas.
+  - **Ejemplo:** el primer Wartortle tenía en triste la cola y la barriga de Squirtle, y los ojos demasiado redondos (#168).
 - **Todo está listo antes de que se vea.** Vale para todo el juego: pantallas, cuidados, evoluciones, minijuegos, combates y vitrina. Nada puede salir tarde, a trozos o con un color raro en medio.
   - **Se calcula antes de programarlo:** qué dibujos, letras y código hacen falta, desde qué pantalla se llega y cuánto tiempo hay para bajarlos. Se explica en la PR.
   - **Se pide en la pantalla de antes, de fondo,** en el orden en que se va a ver. La intro, los textos de Oak y las animaciones son buenos ratos para adelantar lo siguiente. Los dibujos se añaden a `preloadGameAssets` (`src/ui/preload.ts`).
