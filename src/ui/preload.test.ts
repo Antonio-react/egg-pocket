@@ -61,6 +61,8 @@ describe('preloadGameAssets', () => {
     )
     expect(urls).toContain('eggshell-charmander')
     expect(urls).toContain('oak')
+    expect(urls).not.toContain('berry-charmander-bitten')
+    expect(urls).not.toContain('berry-charmander-last')
     expect(urls.join()).not.toMatch(/bulbasaur|squirtle/)
   })
 
@@ -108,6 +110,31 @@ describe('preloadGameAssets', () => {
     expect(urls).toContain('tears-right')
     expect(urls.join()).not.toMatch(
       /bulbasaur-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)|eggshell-bulbasaur/,
+    )
+    expect(new Set(urls).size).toBe(urls.length)
+  })
+
+  it('con Charmeleon (fase 2) solo adelanta sus piezas por capas y la baya mordida, sin sprites de bebé', async () => {
+    const urls = await loadedBy({
+      speciesId: 'charmander',
+      stage: 2,
+      egg: null,
+    })
+
+    expect(urls).toContain('charmeleon-body-standing')
+    expect(urls).toContain('charmeleon-body-eating')
+    expect(urls).toContain('charmeleon-face-eat-bite')
+    expect(urls).toContain('charmeleon-mud-eating')
+    expect(urls).toContain('charmeleon-hands-eating')
+    expect(urls).toContain('charmeleon-hands-eating-dirty')
+    expect(urls).toContain('charmeleon-mud-sleeping')
+    expect(urls).toContain('berry-charmander-whole')
+    expect(urls).toContain('berry-charmander-bitten')
+    expect(urls).toContain('berry-charmander-last')
+    expect(urls).toContain('tears-left')
+    expect(urls).toContain('tears-right')
+    expect(urls.join()).not.toMatch(
+      /charmander-(normal|happy|sad|hungry|dirty|sleeping|peeking|eat-)|eggshell-charmander/,
     )
     expect(new Set(urls).size).toBe(urls.length)
   })

@@ -15,14 +15,16 @@ import { CharmanderSprite, FlameGroundLight } from './CharmanderSprite.tsx'
 import { Creature } from './Creature.tsx'
 import { EggshellBits } from './EggshellBits.tsx'
 import {
-  CHARMANDER_EAT_FLAME,
   type CharmanderEatPoseKey,
   EAT_MESSAGE_DONE,
   type EatPhase,
   getBulbasaurEatVines,
+  getCharmanderEatFlame,
   getEatCrumbs,
   getEatDisplayMood,
   getEatStartMessage,
+  getHandEatBerry,
+  getLayeredHeldBerrySrc,
   TYPE_SPARK_COLORS,
 } from './metadata.ts'
 
@@ -251,6 +253,10 @@ export function EatAnimation({
   const useCreatureComponent =
     phase === 'appear' || (phase === 'sparkle' && !initialDirty)
 
+  const holdingBerry =
+    !isBulbasaur &&
+    (phase === 'bite1' || phase === 'chew1' || phase === 'bite2')
+  const handBerry = isBulbasaur ? null : getHandEatBerry(species, stage)
   const layeredPose: 'bite' | 'chew' | 'happy' =
     phase === 'sparkle'
       ? 'happy'
@@ -259,7 +265,13 @@ export function EatAnimation({
         : 'bite'
   const eatLayers = useCreatureComponent
     ? null
-    : getEatCreatureLayers(species, stage, layeredPose, initialDirty)
+    : getEatCreatureLayers(
+        species,
+        stage,
+        layeredPose,
+        initialDirty,
+        holdingBerry,
+      )
 
   // Resuelve la clave de pose y su sprite (limpio o sucio) cuando no se usa `<Creature />`.
   let eatPoseKey: CharmanderEatPoseKey = initialDirty ? 'biteDirty' : 'bite'
@@ -314,6 +326,13 @@ export function EatAnimation({
 
   // Baya subiendo en Charmander y Squirtle durante `appear` hacia sus manos.
   const showHandRisingBerry = !isBulbasaur && phase === 'appear'
+  const layeredHeldBerrySrc = getLayeredHeldBerrySrc(phase, berries)
+  const showLayeredHeldBerry =
+    !isBulbasaur &&
+    holdingBerry &&
+    eatLayers !== null &&
+    handBerry !== null &&
+    layeredHeldBerrySrc !== null
 
   // Capa de la baya de Bulbasaur: ocupa todo el recuadro para que los % de su
   // `translate` sean % del recuadro. La baya está dibujada en la boca y se lleva
@@ -395,7 +414,7 @@ export function EatAnimation({
             className="pointer-events-none absolute bottom-[6%] h-[10%] w-[64%] rounded-full bg-slate-900/15 blur-[2px]"
           />
           {isCharmander && isNight ? (
-            <FlameGroundLight pose="normal" animated={animated} />
+            <FlameGroundLight pose="normal" stage={stage} animated={animated} />
           ) : null}
           {eggshell ? (
             <EggshellBits species={species} timeOfDay={timeOfDay} />
@@ -403,24 +422,27 @@ export function EatAnimation({
           <div
             className={`relative z-10 h-full w-full ${poseAnimClass}`.trim()}
           >
-            {isCharmander ? (
-              <CharmanderSprite
-                src={eatPoseSrc}
-                alt=""
-                pose="normal"
-                flameCut={CHARMANDER_EAT_FLAME[eatPoseKey]}
-                isNight={isNight}
-                animated={animated}
-              />
-            ) : eatLayers ? (
+            {eatLayers ? (
               <>
-                <img
-                  src={eatLayers.body}
-                  alt=""
-                  draggable={false}
-                  decoding="async"
-                  className={`relative h-full w-full object-contain ${nightFilterClass}`.trim()}
-                />
+                {isCharmander ? (
+                  <CharmanderSprite
+                    src={eatLayers.body}
+                    alt=""
+                    pose="normal"
+                    stage={stage}
+                    flameCut={getCharmanderEatFlame(stage, eatPoseKey)}
+                    isNight={isNight}
+                    animated={animated}
+                  />
+                ) : (
+                  <img
+                    src={eatLayers.body}
+                    alt=""
+                    draggable={false}
+                    decoding="async"
+                    className={`relative h-full w-full object-contain ${nightFilterClass}`.trim()}
+                  />
+                )}
                 {eatLayers.face ? (
                   <img
                     src={eatLayers.face}
@@ -443,7 +465,46 @@ export function EatAnimation({
                     className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
                   />
                 ) : null}
+                {showLayeredHeldBerry && handBerry && layeredHeldBerrySrc ? (
+                  <img
+                    src={layeredHeldBerrySrc}
+                    alt=""
+                    aria-hidden="true"
+                    data-layer="eat-berry"
+                    draggable={false}
+                    decoding="async"
+                    className={`pointer-events-none absolute object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${nightFilterClass}`.trim()}
+                    style={{
+                      left: `${handBerry.center.x - handBerry.size / 2}%`,
+                      top: `${handBerry.center.y - handBerry.size / 2}%`,
+                      width: `${handBerry.size}%`,
+                      height: `${handBerry.size}%`,
+                      transform: `rotate(${handBerry.rotateDeg}deg)`,
+                    }}
+                  />
+                ) : null}
+                {showLayeredHeldBerry && eatLayers.hands ? (
+                  <img
+                    src={eatLayers.hands}
+                    alt=""
+                    aria-hidden="true"
+                    data-layer="creature-hands"
+                    draggable={false}
+                    decoding="async"
+                    className={`pointer-events-none absolute inset-0 h-full w-full object-contain ${nightFilterClass}`.trim()}
+                  />
+                ) : null}
               </>
+            ) : isCharmander ? (
+              <CharmanderSprite
+                src={eatPoseSrc}
+                alt=""
+                pose="normal"
+                stage={stage}
+                flameCut={getCharmanderEatFlame(stage, eatPoseKey)}
+                isNight={isNight}
+                animated={animated}
+              />
             ) : (
               <img
                 src={eatPoseSrc}
@@ -505,9 +566,27 @@ export function EatAnimation({
           data-layer="eat-berry"
           draggable={false}
           decoding="async"
-          className={`pointer-events-none absolute z-20 h-[26%] w-[26%] object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${
-            isCharmander ? 'bottom-[34%] left-[19%]' : 'bottom-[38%] left-[16%]'
+          className={`pointer-events-none absolute z-20 object-contain drop-shadow-[0_2px_2px_rgba(25,30,50,0.3)] ${
+            handBerry
+              ? ''
+              : `h-[26%] w-[26%] ${
+                  isCharmander
+                    ? 'bottom-[34%] left-[19%]'
+                    : 'bottom-[38%] left-[16%]'
+                }`
           } ${animated ? 'animate-eat-berry-rise-hand' : ''} ${nightFilterClass}`.trim()}
+          style={
+            handBerry
+              ? ({
+                  left: `${handBerry.center.x - handBerry.size / 2}%`,
+                  top: `${handBerry.center.y - handBerry.size / 2}%`,
+                  width: `${handBerry.size}%`,
+                  height: `${handBerry.size}%`,
+                  transform: `rotate(${handBerry.rotateDeg}deg)`,
+                  '--berry-rotate': `${handBerry.rotateDeg}deg`,
+                } as CSSProperties & Record<'--berry-rotate', string>)
+              : undefined
+          }
         />
       ) : null}
 
