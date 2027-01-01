@@ -92,6 +92,13 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **En la PR,** las imágenes nuevas se enseñan al lado de su original, ampliadas. Si son muchas, unas cuantas.
   - **Cómo se comprueba:** `npm run test` mira el peso, y `npm run test:e2e`, el tamaño de cada dibujo en el móvil más exigente y lo que se baja al abrir.
 - **Criatura nueva o redibujada: se compara antes de abrir la PR.** Se miran sus dibujos ampliados y se arregla lo que no cuadre, para no rehacerlos después de la revisión.
+  - **Los seis fallos que más se repiten.** Se copian en la PR y se marcan uno a uno:
+    - [ ] **El barro lleva piel o contorno** (#166, #168). Se limpia siempre con el programa de la revisión de la #168.
+    - [ ] **Hay motas, rayas o bordes claros** (#133, #166, #168). Se mira cada dibujo sobre un fondo de color fuerte.
+    - [ ] **La cara no tapa lo que hay debajo** (#166, #168). Se monta cada cara sobre cada cuerpo con el que sale.
+    - [ ] **Un recorte parte una pieza,** como las garras o los látigos (#133, #166). Se para la animación y se mira cada fotograma.
+    - [ ] **Una postura no coincide con las demás** (#133, #168). Todas salen del dibujo de pie: las partes que no cambian se copian de él, no se dibujan de cero.
+    - [ ] **Un arreglo deja otro fallo** (#166, #168). Se rehace la pieza entera, en vez de poner un parche encima, y se vuelven a mirar los otros cinco.
   - **Primero, el dibujo de pie.** Se compara con el oficial y se da por bueno antes de hacer las demás posturas y las capas, que salen de él. Así un fallo se arregla una vez y no en todas.
   - **Con el dibujo oficial:** forma y mirada de los ojos, uñas de manos y pies, orejas, cola, líneas de la barriga y del caparazón, y colores. El estilo es el nuestro, pero tiene que tener los mismos rasgos.
   - **Entre sus posturas:** de pie, comiendo, triste y dormida es la misma criatura. No cambian las uñas, la cola, las líneas ni los colores. Solo cambian la postura y la expresión.
