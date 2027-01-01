@@ -112,6 +112,7 @@ Juego de mascota virtual para móvil (PWA) con criaturas: cuidados, niveles, evo
   - **Las demás criaturas no cambian.** Si se toca algo que comparten, como la animación de comer, se comprueba que las otras siguen igual.
   - **Si algo se cambia a propósito,** se dice en la PR y por qué.
   - **En la PR,** una foto con el oficial y todas las posturas juntas, y una lista de lo que se ha mirado y lo que no.
+  - **Cómo se comprueba:** `npm run test:e2e` (`e2e/creatureLayers.e2e.ts`) falla si falta una capa, si un cuerpo o una cara tienen motas, si un cuerpo tiene el borde claro, si el barro lleva piel o se sale, o si la criatura da un salto al cambiar de postura. Las criaturas nuevas entran solas por el nombre de sus archivos. **Lo demás no lo ve ningún test y hay que mirarlo:** la mirada, las líneas de más, los restos pequeños, que la cara tape bien lo de debajo y las animaciones.
   - **Ejemplo:** el primer Wartortle tenía en triste la cola y la barriga de Squirtle, y los ojos demasiado redondos (#168).
 - **Todo está listo antes de que se vea.** Vale para todo el juego: pantallas, cuidados, evoluciones, minijuegos, combates y vitrina. Nada puede salir tarde, a trozos o con un color raro en medio.
   - **Se calcula antes de programarlo:** qué dibujos, letras y código hacen falta, desde qué pantalla se llega y cuánto tiempo hay para bajarlos. Se explica en la PR.
