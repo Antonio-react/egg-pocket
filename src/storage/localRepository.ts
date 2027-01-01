@@ -100,7 +100,10 @@ function isCreature(value: unknown): value is Creature {
     SPECIES_LIST.some((species) => species.id === value.speciesId) &&
     typeof value.id === 'string' &&
     typeof value.nickname === 'string' &&
-    (value.stage === 1 || value.stage === 2 || value.stage === 3) &&
+    (value.stage === 1 ||
+      value.stage === 2 ||
+      value.stage === 3 ||
+      value.stage === 4) &&
     typeof value.level === 'number' &&
     Number.isInteger(value.level) &&
     value.level >= 1 &&

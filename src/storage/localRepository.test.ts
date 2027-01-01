@@ -231,7 +231,8 @@ describe('load con la criatura incompleta o estropeada: empieza de cero', () => 
 
   it.each([
     ['una especie que no existe', 'speciesId', 'pikachu'],
-    ['una fase que no existe', 'stage', 4],
+    ['una fase que no existe', 'stage', 5],
+    ['la fase 0', 'stage', 0],
     ['el nivel 0', 'level', 0],
     ['un nivel negativo', 'level', -3],
     ['un nivel con decimales', 'level', 2.5],
@@ -268,7 +269,8 @@ describe('load con una criatura buena: no se pierde', () => {
     ['un Charmander', { speciesId: 'charmander' }],
     ['un Squirtle', { speciesId: 'squirtle' }],
     ['juvenil, con experiencia', { egg: null, stage: 2, level: 16, xp: 40 }],
-    ['adulta', { egg: null, stage: 3, level: 100 }],
+    ['adulta', { egg: null, stage: 3, level: 36 }],
+    ['mega, en el nivel máximo', { egg: null, stage: 4, level: 100 }],
     [
       'entrenada',
       {
